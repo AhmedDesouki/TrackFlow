@@ -1,0 +1,215 @@
+{
+  "_meta": {
+    "models": {
+      "activeTimer": "The currently running timer session. Only one can be active at a time. Null when no timer is running.",
+      "timeEntries": "Completed time entries logged for today, shown in the activity timeline. Each entry belongs to a project and optionally a task.",
+      "gapSuggestions": "Detected intervals of untracked time between entries. Surfaced as inline nudge cards on the timeline.",
+      "projects": "Available projects the user can assign to a timer or entry. Referenced from the Projects & Clients section.",
+      "tasks": "Available tasks within each project. Filtered by the selected project.",
+      "insightsSummary": "Aggregated data for today's insights sidebar: total hours, billable split, earnings estimate.",
+      "timesheetWeek": "The current week's timesheet grid — days as columns, project+task rows as entries."
+    },
+    "relationships": [
+      "Each timeEntry belongs to one project and optionally one task",
+      "Tasks are filtered to only those belonging to the selected project",
+      "activeTimer references the same project and task structure as timeEntries",
+      "gapSuggestions are derived from gaps between timeEntries and are not stored entities",
+      "insightsSummary is aggregated from today's timeEntries plus the running activeTimer duration",
+      "timesheetWeek rows reference the same projects and tasks as timeEntries"
+    ]
+  },
+
+  "activeTimer": {
+    "id": "timer-001",
+    "isRunning": true,
+    "startedAt": "2026-05-10T14:23:00Z",
+    "elapsedSeconds": 4920,
+    "description": "Refining the onboarding flow — step 3 copy and button states",
+    "project": {
+      "id": "proj-001",
+      "name": "Acme Corp Rebrand",
+      "color": "violet"
+    },
+    "task": {
+      "id": "task-003",
+      "name": "UI Copywriting"
+    },
+    "isBillable": true,
+    "hourlyRate": 95
+  },
+
+  "timeEntries": [
+    {
+      "id": "entry-001",
+      "startedAt": "2026-05-10T08:05:00Z",
+      "endedAt": "2026-05-10T09:42:00Z",
+      "durationSeconds": 5820,
+      "description": "Morning sync and sprint planning with the Acme team",
+      "project": {
+        "id": "proj-001",
+        "name": "Acme Corp Rebrand",
+        "color": "violet"
+      },
+      "task": {
+        "id": "task-001",
+        "name": "Team Meetings"
+      },
+      "isBillable": false,
+      "hourlyRate": null,
+      "earnings": null
+    },
+    {
+      "id": "entry-002",
+      "startedAt": "2026-05-10T09:50:00Z",
+      "endedAt": "2026-05-10T11:30:00Z",
+      "durationSeconds": 6000,
+      "description": "Wireframes for dashboard redesign — mobile breakpoints",
+      "project": {
+        "id": "proj-001",
+        "name": "Acme Corp Rebrand",
+        "color": "violet"
+      },
+      "task": {
+        "id": "task-002",
+        "name": "Wireframing"
+      },
+      "isBillable": true,
+      "hourlyRate": 95,
+      "earnings": 158.33
+    },
+    {
+      "id": "entry-003",
+      "startedAt": "2026-05-10T11:30:00Z",
+      "endedAt": "2026-05-10T12:15:00Z",
+      "durationSeconds": 2700,
+      "description": "Email back-and-forth on project scope changes",
+      "project": {
+        "id": "proj-002",
+        "name": "SaaS Platform MVP",
+        "color": "emerald"
+      },
+      "task": null,
+      "isBillable": false,
+      "hourlyRate": null,
+      "earnings": null
+    },
+    {
+      "id": "entry-004",
+      "startedAt": "2026-05-10T13:00:00Z",
+      "endedAt": "2026-05-10T14:20:00Z",
+      "durationSeconds": 4800,
+      "description": "API auth integration — JWT refresh token handling",
+      "project": {
+        "id": "proj-002",
+        "name": "SaaS Platform MVP",
+        "color": "emerald"
+      },
+      "task": {
+        "id": "task-005",
+        "name": "Backend Integration"
+      },
+      "isBillable": true,
+      "hourlyRate": 110,
+      "earnings": 146.67
+    }
+  ],
+
+  "gapSuggestions": [
+    {
+      "id": "gap-001",
+      "afterEntryId": "entry-003",
+      "beforeEntryId": "entry-004",
+      "startedAt": "2026-05-10T12:15:00Z",
+      "endedAt": "2026-05-10T13:00:00Z",
+      "durationSeconds": 2700,
+      "label": "45 min untracked"
+    }
+  ],
+
+  "projects": [
+    {
+      "id": "proj-001",
+      "name": "Acme Corp Rebrand",
+      "client": "Acme Corp",
+      "color": "violet",
+      "defaultRate": 95,
+      "tasks": [
+        { "id": "task-001", "name": "Team Meetings", "isBillable": false },
+        { "id": "task-002", "name": "Wireframing", "isBillable": true },
+        { "id": "task-003", "name": "UI Copywriting", "isBillable": true },
+        { "id": "task-004", "name": "Design Review", "isBillable": true }
+      ]
+    },
+    {
+      "id": "proj-002",
+      "name": "SaaS Platform MVP",
+      "client": "Helix Ventures",
+      "color": "emerald",
+      "defaultRate": 110,
+      "tasks": [
+        { "id": "task-005", "name": "Backend Integration", "isBillable": true },
+        { "id": "task-006", "name": "Frontend Components", "isBillable": true },
+        { "id": "task-007", "name": "QA & Testing", "isBillable": true }
+      ]
+    },
+    {
+      "id": "proj-003",
+      "name": "Internal Admin",
+      "client": null,
+      "color": "slate",
+      "defaultRate": null,
+      "tasks": [
+        { "id": "task-008", "name": "Invoicing & Admin", "isBillable": false },
+        { "id": "task-009", "name": "Personal Dev", "isBillable": false }
+      ]
+    }
+  ],
+
+  "insightsSummary": {
+    "date": "2026-05-10",
+    "totalSeconds": 19320,
+    "billableSeconds": 10800,
+    "nonBillableSeconds": 8520,
+    "billableRatio": 0.56,
+    "estimatedEarnings": 305.0,
+    "activeTimerIncluded": true,
+    "currency": "USD"
+  },
+
+  "timesheetWeek": {
+    "weekStarting": "2026-05-06",
+    "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "rows": [
+      {
+        "project": { "id": "proj-001", "name": "Acme Corp Rebrand", "color": "violet" },
+        "task": { "id": "task-002", "name": "Wireframing" },
+        "hours": [0, 3.5, 2, 1.5, 0, 0, 0],
+        "isBillable": true
+      },
+      {
+        "project": { "id": "proj-001", "name": "Acme Corp Rebrand", "color": "violet" },
+        "task": { "id": "task-001", "name": "Team Meetings" },
+        "hours": [1.5, 0, 1.5, 0, 1, 0, 0],
+        "isBillable": false
+      },
+      {
+        "project": { "id": "proj-002", "name": "SaaS Platform MVP", "color": "emerald" },
+        "task": { "id": "task-005", "name": "Backend Integration" },
+        "hours": [4, 2, 0, 3, 1.33, 0, 0],
+        "isBillable": true
+      },
+      {
+        "project": { "id": "proj-002", "name": "SaaS Platform MVP", "color": "emerald" },
+        "task": { "id": "task-006", "name": "Frontend Components" },
+        "hours": [0, 0, 3.5, 2, 0, 0, 0],
+        "isBillable": true
+      },
+      {
+        "project": { "id": "proj-003", "name": "Internal Admin", "color": "slate" },
+        "task": { "id": "task-008", "name": "Invoicing & Admin" },
+        "hours": [0.5, 0, 0, 0.5, 0.75, 0, 0],
+        "isBillable": false
+      }
+    ]
+  }
+}

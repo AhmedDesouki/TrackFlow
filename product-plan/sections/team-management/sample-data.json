@@ -1,0 +1,273 @@
+{
+  "_meta": {
+    "models": {
+      "TeamSummary": "Aggregated stats for the entire team shown in the overview strip — total members, how many are active today, idle count, and pending time-off request count.",
+      "TeamMember": "An employee or contractor tracked in Team Management. Extends the User/Employee concept with employment details, current-week activity, project assignments, all-time hour totals, and time-off history.",
+      "ProjectAssignment": "A project the team member is currently assigned to, denormalized with name and client for quick display without joining full project data.",
+      "AllTimeSummary": "Lifetime aggregates for a team member: total hours, billable hours, and estimated earnings from billable time.",
+      "TimeOffRequest": "A leave request submitted by a team member. Carries a type (vacation/sick/personal/other), date range, day count, optional reason, and an approval status."
+    },
+    "relationships": [
+      "TeamSummary is computed from all TeamMember records and their TimeOffRequests",
+      "TeamMember.projects is a denormalized list of ProjectAssignment records for fast rendering",
+      "TeamMember.timeOffRequests contains all requests for that member (any status)",
+      "TimeOffRequest belongs to a TeamMember (referenced by memberId and memberName)"
+    ]
+  },
+  "teamSummary": {
+    "totalMembers": 6,
+    "activeToday": 4,
+    "idleCount": 2,
+    "pendingTimeOffCount": 2
+  },
+  "members": [
+    {
+      "id": "m1",
+      "name": "Alice Chen",
+      "avatarInitials": "AC",
+      "avatarColor": "violet",
+      "role": "Senior Designer",
+      "employmentType": "full-time",
+      "email": "alice@trackflow.app",
+      "weeklyTargetHours": 40,
+      "weeklyLoggedHours": 38.5,
+      "hasActiveTimer": true,
+      "lastActiveAt": "2026-05-11T09:45:00Z",
+      "projects": [
+        { "id": "p1", "name": "Acme Corp Rebrand", "clientName": "Acme Corp", "colorAccent": "blue" },
+        { "id": "p7", "name": "Staff Training Materials", "clientName": "Meridian Health", "colorAccent": "amber" }
+      ],
+      "allTimeSummary": {
+        "totalHours": 847,
+        "billableHours": 721,
+        "estimatedEarnings": 68495
+      },
+      "timeOffRequests": []
+    },
+    {
+      "id": "m2",
+      "name": "Sam Park",
+      "avatarInitials": "SP",
+      "avatarColor": "blue",
+      "role": "Backend Engineer",
+      "employmentType": "full-time",
+      "email": "sam@trackflow.app",
+      "weeklyTargetHours": 40,
+      "weeklyLoggedHours": 32,
+      "hasActiveTimer": false,
+      "lastActiveAt": "2026-05-11T08:30:00Z",
+      "projects": [
+        { "id": "p3", "name": "SaaS Platform MVP", "clientName": "TechLaunch Inc", "colorAccent": "violet" }
+      ],
+      "allTimeSummary": {
+        "totalHours": 620,
+        "billableHours": 590,
+        "estimatedEarnings": 70800
+      },
+      "timeOffRequests": [
+        {
+          "id": "tor-3",
+          "memberId": "m2",
+          "memberName": "Sam Park",
+          "type": "sick",
+          "startDate": "2026-05-09",
+          "endDate": "2026-05-09",
+          "days": 1,
+          "status": "approved",
+          "reason": "Flu — doctor visit in the morning.",
+          "submittedAt": "2026-05-08T19:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "name": "Jess Lin",
+      "avatarInitials": "JL",
+      "avatarColor": "emerald",
+      "role": "Product Designer",
+      "employmentType": "full-time",
+      "email": "jess@trackflow.app",
+      "weeklyTargetHours": 40,
+      "weeklyLoggedHours": 40,
+      "hasActiveTimer": false,
+      "lastActiveAt": "2026-05-11T07:00:00Z",
+      "projects": [
+        { "id": "p3", "name": "SaaS Platform MVP", "clientName": "TechLaunch Inc", "colorAccent": "violet" },
+        { "id": "p4", "name": "Onboarding Flow Redesign", "clientName": "TechLaunch Inc", "colorAccent": "emerald" }
+      ],
+      "allTimeSummary": {
+        "totalHours": 512,
+        "billableHours": 471,
+        "estimatedEarnings": 56520
+      },
+      "timeOffRequests": [
+        {
+          "id": "tor-2",
+          "memberId": "m3",
+          "memberName": "Jess Lin",
+          "type": "personal",
+          "startDate": "2026-05-20",
+          "endDate": "2026-05-20",
+          "days": 1,
+          "status": "pending",
+          "reason": "Moving apartment — need the day to coordinate.",
+          "submittedAt": "2026-05-10T14:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "name": "Tyler Okonkwo",
+      "avatarInitials": "TO",
+      "avatarColor": "amber",
+      "role": "Full-Stack Developer",
+      "employmentType": "full-time",
+      "email": "tyler@trackflow.app",
+      "weeklyTargetHours": 40,
+      "weeklyLoggedHours": 14,
+      "hasActiveTimer": false,
+      "lastActiveAt": "2026-05-09T16:00:00Z",
+      "projects": [
+        { "id": "p3", "name": "SaaS Platform MVP", "clientName": "TechLaunch Inc", "colorAccent": "violet" }
+      ],
+      "allTimeSummary": {
+        "totalHours": 389,
+        "billableHours": 341,
+        "estimatedEarnings": 40920
+      },
+      "timeOffRequests": []
+    },
+    {
+      "id": "m5",
+      "name": "Marcus Webb",
+      "avatarInitials": "MW",
+      "avatarColor": "red",
+      "role": "Content Strategist",
+      "employmentType": "part-time",
+      "email": "marcus@trackflow.app",
+      "weeklyTargetHours": 20,
+      "weeklyLoggedHours": 4,
+      "hasActiveTimer": false,
+      "lastActiveAt": "2026-05-08T11:00:00Z",
+      "projects": [
+        { "id": "p1", "name": "Acme Corp Rebrand", "clientName": "Acme Corp", "colorAccent": "blue" },
+        { "id": "p7", "name": "Staff Training Materials", "clientName": "Meridian Health", "colorAccent": "amber" }
+      ],
+      "allTimeSummary": {
+        "totalHours": 284,
+        "billableHours": 212,
+        "estimatedEarnings": 19080
+      },
+      "timeOffRequests": [
+        {
+          "id": "tor-1",
+          "memberId": "m5",
+          "memberName": "Marcus Webb",
+          "type": "vacation",
+          "startDate": "2026-05-15",
+          "endDate": "2026-05-19",
+          "days": 5,
+          "status": "pending",
+          "reason": "Family trip — planned two months ago.",
+          "submittedAt": "2026-05-07T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "name": "Priya Sharma",
+      "avatarInitials": "PS",
+      "avatarColor": "slate",
+      "role": "Project Manager",
+      "employmentType": "full-time",
+      "email": "priya@trackflow.app",
+      "weeklyTargetHours": 40,
+      "weeklyLoggedHours": 37,
+      "hasActiveTimer": false,
+      "lastActiveAt": "2026-05-11T08:00:00Z",
+      "projects": [
+        { "id": "p1", "name": "Acme Corp Rebrand", "clientName": "Acme Corp", "colorAccent": "blue" },
+        { "id": "p3", "name": "SaaS Platform MVP", "clientName": "TechLaunch Inc", "colorAccent": "violet" },
+        { "id": "p4", "name": "Onboarding Flow Redesign", "clientName": "TechLaunch Inc", "colorAccent": "emerald" },
+        { "id": "p7", "name": "Staff Training Materials", "clientName": "Meridian Health", "colorAccent": "amber" }
+      ],
+      "allTimeSummary": {
+        "totalHours": 931,
+        "billableHours": 802,
+        "estimatedEarnings": 88220
+      },
+      "timeOffRequests": [
+        {
+          "id": "tor-4",
+          "memberId": "m6",
+          "memberName": "Priya Sharma",
+          "type": "vacation",
+          "startDate": "2026-06-02",
+          "endDate": "2026-06-06",
+          "days": 5,
+          "status": "approved",
+          "reason": "",
+          "submittedAt": "2026-04-28T10:00:00Z"
+        }
+      ]
+    }
+  ],
+  "timeOffRequests": [
+    {
+      "id": "tor-1",
+      "memberId": "m5",
+      "memberName": "Marcus Webb",
+      "avatarInitials": "MW",
+      "avatarColor": "red",
+      "type": "vacation",
+      "startDate": "2026-05-15",
+      "endDate": "2026-05-19",
+      "days": 5,
+      "status": "pending",
+      "reason": "Family trip — planned two months ago.",
+      "submittedAt": "2026-05-07T09:00:00Z"
+    },
+    {
+      "id": "tor-2",
+      "memberId": "m3",
+      "memberName": "Jess Lin",
+      "avatarInitials": "JL",
+      "avatarColor": "emerald",
+      "type": "personal",
+      "startDate": "2026-05-20",
+      "endDate": "2026-05-20",
+      "days": 1,
+      "status": "pending",
+      "reason": "Moving apartment — need the day to coordinate.",
+      "submittedAt": "2026-05-10T14:30:00Z"
+    },
+    {
+      "id": "tor-3",
+      "memberId": "m2",
+      "memberName": "Sam Park",
+      "avatarInitials": "SP",
+      "avatarColor": "blue",
+      "type": "sick",
+      "startDate": "2026-05-09",
+      "endDate": "2026-05-09",
+      "days": 1,
+      "status": "approved",
+      "reason": "Flu — doctor visit in the morning.",
+      "submittedAt": "2026-05-08T19:00:00Z"
+    },
+    {
+      "id": "tor-4",
+      "memberId": "m6",
+      "memberName": "Priya Sharma",
+      "avatarInitials": "PS",
+      "avatarColor": "slate",
+      "type": "vacation",
+      "startDate": "2026-06-02",
+      "endDate": "2026-06-06",
+      "days": 5,
+      "status": "approved",
+      "reason": "",
+      "submittedAt": "2026-04-28T10:00:00Z"
+    }
+  ]
+}

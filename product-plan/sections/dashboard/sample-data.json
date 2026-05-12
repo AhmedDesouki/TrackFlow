@@ -1,0 +1,219 @@
+{
+  "_meta": {
+    "models": {
+      "ActiveTimer": "The currently running timer session, if any. Null when no timer is active. Contains live elapsed time, project context, and billing info.",
+      "DaySummary": "Aggregated time stats for today — total hours, billable split, and estimated earnings. Used for the top stats cards.",
+      "WeekSummary": "Aggregated time stats for the current week with a per-day breakdown for the bar chart.",
+      "DayBreakdown": "A single day's hour totals within the WeekSummary. Seven entries (Mon–Sun), future days have zero seconds.",
+      "ActiveProject": "A project currently in 'active' status. Shown in the project grid with budget burn, deadline, and team info.",
+      "ActivityEvent": "A single item in the activity feed. Can be a time entry, timer start/stop, or a project status change."
+    },
+    "relationships": [
+      "ActiveTimer references a Project and Client by name (denormalized for fast display)",
+      "DaySummary and WeekSummary are computed aggregates derived from TimeEntries",
+      "ActiveProject is a subset of all Projects filtered to status=active",
+      "ActivityEvent references Project and Client by name and carries type-specific metadata"
+    ]
+  },
+  "activeTimer": {
+    "id": "timer-live-01",
+    "projectId": "p1",
+    "projectName": "Acme Corp Rebrand",
+    "clientName": "Acme Corp",
+    "description": "Refining brand guidelines — typography section and spacing rules",
+    "startedAt": "2026-05-11T09:45:00Z",
+    "elapsedSeconds": 5220,
+    "billable": true,
+    "hourlyRate": 95
+  },
+  "daySummary": {
+    "date": "2026-05-11",
+    "totalSeconds": 19800,
+    "billableSeconds": 16200,
+    "nonBillableSeconds": 3600,
+    "estimatedEarnings": 427.50,
+    "goalPercent": 66
+  },
+  "weekSummary": {
+    "weekStart": "2026-05-11",
+    "weekEnd": "2026-05-17",
+    "totalSeconds": 108000,
+    "billableSeconds": 84600,
+    "nonBillableSeconds": 23400,
+    "estimatedEarnings": 2812.50,
+    "dailyBreakdown": [
+      { "date": "2026-05-11", "totalSeconds": 19800, "billableSeconds": 16200 },
+      { "date": "2026-05-12", "totalSeconds": 28800, "billableSeconds": 25200 },
+      { "date": "2026-05-13", "totalSeconds": 25200, "billableSeconds": 18000 },
+      { "date": "2026-05-14", "totalSeconds": 21600, "billableSeconds": 16200 },
+      { "date": "2026-05-15", "totalSeconds": 12600, "billableSeconds": 9000 },
+      { "date": "2026-05-16", "totalSeconds": 0, "billableSeconds": 0 },
+      { "date": "2026-05-17", "totalSeconds": 0, "billableSeconds": 0 }
+    ]
+  },
+  "activeProjects": [
+    {
+      "id": "p1",
+      "name": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "status": "active",
+      "budget": { "type": "money", "amount": 15000 },
+      "hourlyRate": 95,
+      "loggedHours": 112,
+      "loggedAmount": 10640,
+      "billableHours": 97,
+      "deadline": "2026-06-30",
+      "teamMembers": ["Alice Chen", "Marcus Webb"],
+      "health": {
+        "burnPercent": 71,
+        "isOverBudget": false,
+        "daysUntilDeadline": 50
+      },
+      "colorAccent": "blue"
+    },
+    {
+      "id": "p3",
+      "name": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "status": "active",
+      "budget": { "type": "money", "amount": 22000 },
+      "hourlyRate": 120,
+      "loggedHours": 180,
+      "loggedAmount": 21600,
+      "billableHours": 160,
+      "deadline": "2026-05-25",
+      "teamMembers": ["Sam Park", "Jess Lin", "Tyler Okonkwo"],
+      "health": {
+        "burnPercent": 98,
+        "isOverBudget": false,
+        "daysUntilDeadline": 14
+      },
+      "colorAccent": "violet"
+    },
+    {
+      "id": "p4",
+      "name": "Onboarding Flow Redesign",
+      "clientName": "TechLaunch Inc",
+      "status": "active",
+      "budget": { "type": "time", "amount": 40 },
+      "hourlyRate": 120,
+      "loggedHours": 8,
+      "loggedAmount": 960,
+      "billableHours": 7,
+      "deadline": "2026-06-15",
+      "teamMembers": ["Jess Lin"],
+      "health": {
+        "burnPercent": 20,
+        "isOverBudget": false,
+        "daysUntilDeadline": 35
+      },
+      "colorAccent": "emerald"
+    },
+    {
+      "id": "p7",
+      "name": "Staff Training Materials",
+      "clientName": "Meridian Health",
+      "status": "active",
+      "budget": { "type": "time", "amount": 60 },
+      "hourlyRate": 110,
+      "loggedHours": 15,
+      "loggedAmount": 1650,
+      "billableHours": 12,
+      "deadline": "2026-07-01",
+      "teamMembers": ["Marcus Webb", "Alice Chen"],
+      "health": {
+        "burnPercent": 25,
+        "isOverBudget": false,
+        "daysUntilDeadline": 51
+      },
+      "colorAccent": "amber"
+    }
+  ],
+  "recentActivity": [
+    {
+      "id": "act-1",
+      "type": "timer-start",
+      "timestamp": "2026-05-11T09:45:00Z",
+      "title": "Timer started",
+      "description": "Refining brand guidelines — typography section and spacing rules",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "billable": true
+    },
+    {
+      "id": "act-2",
+      "type": "time-entry",
+      "timestamp": "2026-05-11T08:30:00Z",
+      "title": "Time logged",
+      "description": "API auth integration — JWT refresh token handling",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "durationSeconds": 5400,
+      "billable": true
+    },
+    {
+      "id": "act-3",
+      "type": "time-entry",
+      "timestamp": "2026-05-11T07:00:00Z",
+      "title": "Time logged",
+      "description": "Morning sync, email review, and sprint planning catch-up",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "durationSeconds": 5400,
+      "billable": false
+    },
+    {
+      "id": "act-4",
+      "type": "project-status",
+      "timestamp": "2026-05-10T17:15:00Z",
+      "title": "Budget threshold reached",
+      "description": "98% of $22,000 budget used — only $400 remaining before overrun.",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "severity": "warning"
+    },
+    {
+      "id": "act-5",
+      "type": "time-entry",
+      "timestamp": "2026-05-10T15:30:00Z",
+      "title": "Time logged",
+      "description": "Module design & layout — clinical EHR workflow diagrams",
+      "projectName": "Staff Training Materials",
+      "clientName": "Meridian Health",
+      "durationSeconds": 3240,
+      "billable": true
+    },
+    {
+      "id": "act-6",
+      "type": "timer-stop",
+      "timestamp": "2026-05-10T14:00:00Z",
+      "title": "Timer stopped",
+      "description": "Backend integration session completed",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "durationSeconds": 7200,
+      "billable": true
+    },
+    {
+      "id": "act-7",
+      "type": "time-entry",
+      "timestamp": "2026-05-10T11:00:00Z",
+      "title": "Time logged",
+      "description": "Wireframes for dashboard redesign — mobile breakpoints",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "durationSeconds": 6000,
+      "billable": true
+    },
+    {
+      "id": "act-8",
+      "type": "project-status",
+      "timestamp": "2026-05-09T16:00:00Z",
+      "title": "Deadline approaching",
+      "description": "SaaS Platform MVP is due in 14 days.",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "severity": "warning"
+    }
+  ]
+}

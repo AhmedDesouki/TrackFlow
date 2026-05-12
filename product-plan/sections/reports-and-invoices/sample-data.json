@@ -1,0 +1,460 @@
+{
+  "_meta": {
+    "models": {
+      "ReportFilters": "The active filter state for the report — date range, selected clients/projects, and billable toggle. Drives what data appears in all four report views.",
+      "ReportSummary": "Computed totals for the current filter scope: total/billable/non-billable seconds, earnings estimate, and billable percentage.",
+      "ReportEntry": "A single time entry as it appears in the Detailed report view. Contains project/client context, description, duration, billable flag, rate, and calculated amount.",
+      "ProjectBreakdown": "Aggregated time and earnings for one project within the report scope, plus a 7-point sparkline (one value per day of the week) for the inline chart.",
+      "ClientBreakdown": "Aggregated time and earnings rolled up to the client level, with project count.",
+      "MemberBreakdown": "Per-team-member totals showing hours, billable percentage, earnings, and number of projects worked on.",
+      "PeriodBreakdown": "Daily time totals used for the Weekly view and chart rendering.",
+      "Invoice": "A billing document for a client. Contains line items snapshotted from tracked hours, tax, totals, and a status lifecycle (draft → sent → paid / overdue).",
+      "LineItem": "One row in an invoice — typically maps to a project or a group of time entries. Has an editable description, hours, rate, and a computed amount."
+    },
+    "relationships": [
+      "ReportEntries are raw TimeEntries filtered by ReportFilters",
+      "ProjectBreakdown and ClientBreakdown are aggregated from ReportEntries",
+      "MemberBreakdown aggregates ReportEntries by team member",
+      "PeriodBreakdown aggregates ReportEntries by calendar day",
+      "Invoice belongs to a Client and its LineItems reference Projects/Tasks from the same period",
+      "Invoice.status transitions: draft → sent → paid; overdue is derived when dueDate has passed and status is still sent"
+    ]
+  },
+  "reportFilters": {
+    "dateRange": { "from": "2026-05-01", "to": "2026-05-11" },
+    "clientIds": [],
+    "projectIds": [],
+    "billable": "all"
+  },
+  "reportSummary": {
+    "totalSeconds": 367200,
+    "billableSeconds": 302400,
+    "nonBillableSeconds": 64800,
+    "estimatedEarnings": 8316.00,
+    "billablePercent": 82,
+    "entryCount": 31
+  },
+  "reportEntries": [
+    {
+      "id": "re-1",
+      "date": "2026-05-11",
+      "projectId": "p1",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "memberName": "Alice Chen",
+      "description": "Refining brand guidelines — typography section and spacing rules",
+      "durationSeconds": 5220,
+      "billable": true,
+      "hourlyRate": 95,
+      "amount": 137.86
+    },
+    {
+      "id": "re-2",
+      "date": "2026-05-11",
+      "projectId": "p3",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "memberName": "Sam Park",
+      "description": "API auth integration — JWT refresh token handling",
+      "durationSeconds": 5400,
+      "billable": true,
+      "hourlyRate": 120,
+      "amount": 180.00
+    },
+    {
+      "id": "re-3",
+      "date": "2026-05-11",
+      "projectId": "p1",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "memberName": "Marcus Webb",
+      "description": "Morning sync, email review, and sprint planning catch-up",
+      "durationSeconds": 5400,
+      "billable": false,
+      "hourlyRate": 0,
+      "amount": 0
+    },
+    {
+      "id": "re-4",
+      "date": "2026-05-10",
+      "projectId": "p7",
+      "projectName": "Staff Training Materials",
+      "clientName": "Meridian Health",
+      "memberName": "Marcus Webb",
+      "description": "Module design — clinical EHR workflow diagrams",
+      "durationSeconds": 3240,
+      "billable": true,
+      "hourlyRate": 110,
+      "amount": 99.00
+    },
+    {
+      "id": "re-5",
+      "date": "2026-05-10",
+      "projectId": "p3",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "memberName": "Jess Lin",
+      "description": "Backend integration session — payment gateway webhooks",
+      "durationSeconds": 7200,
+      "billable": true,
+      "hourlyRate": 120,
+      "amount": 240.00
+    },
+    {
+      "id": "re-6",
+      "date": "2026-05-10",
+      "projectId": "p1",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "memberName": "Alice Chen",
+      "description": "Wireframes for dashboard redesign — mobile breakpoints",
+      "durationSeconds": 6000,
+      "billable": true,
+      "hourlyRate": 95,
+      "amount": 158.33
+    },
+    {
+      "id": "re-7",
+      "date": "2026-05-09",
+      "projectId": "p4",
+      "projectName": "Onboarding Flow Redesign",
+      "clientName": "TechLaunch Inc",
+      "memberName": "Jess Lin",
+      "description": "User research synthesis and flow diagram updates",
+      "durationSeconds": 10800,
+      "billable": true,
+      "hourlyRate": 120,
+      "amount": 360.00
+    },
+    {
+      "id": "re-8",
+      "date": "2026-05-09",
+      "projectId": "p3",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "memberName": "Tyler Okonkwo",
+      "description": "Database schema review and migration planning",
+      "durationSeconds": 9000,
+      "billable": true,
+      "hourlyRate": 120,
+      "amount": 300.00
+    },
+    {
+      "id": "re-9",
+      "date": "2026-05-08",
+      "projectId": "p1",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "memberName": "Alice Chen",
+      "description": "Logo concepts round 2 — client presentation prep",
+      "durationSeconds": 14400,
+      "billable": true,
+      "hourlyRate": 95,
+      "amount": 380.00
+    },
+    {
+      "id": "re-10",
+      "date": "2026-05-08",
+      "projectId": "p7",
+      "projectName": "Staff Training Materials",
+      "clientName": "Meridian Health",
+      "memberName": "Alice Chen",
+      "description": "Video script writing for onboarding module 3",
+      "durationSeconds": 7200,
+      "billable": true,
+      "hourlyRate": 110,
+      "amount": 220.00
+    }
+  ],
+  "byProject": [
+    {
+      "projectId": "p1",
+      "projectName": "Acme Corp Rebrand",
+      "clientName": "Acme Corp",
+      "totalSeconds": 151200,
+      "billableSeconds": 129600,
+      "nonBillableSeconds": 21600,
+      "amount": 3420.00,
+      "entryCount": 13,
+      "weeklySeconds": [28800, 36000, 32400, 25200, 18000, 7200, 3600]
+    },
+    {
+      "projectId": "p3",
+      "projectName": "SaaS Platform MVP",
+      "clientName": "TechLaunch Inc",
+      "totalSeconds": 126000,
+      "billableSeconds": 118800,
+      "nonBillableSeconds": 7200,
+      "amount": 3960.00,
+      "entryCount": 10,
+      "weeklySeconds": [21600, 32400, 28800, 21600, 14400, 5400, 1800]
+    },
+    {
+      "projectId": "p7",
+      "projectName": "Staff Training Materials",
+      "clientName": "Meridian Health",
+      "totalSeconds": 54000,
+      "billableSeconds": 46800,
+      "nonBillableSeconds": 7200,
+      "amount": 1430.00,
+      "entryCount": 5,
+      "weeklySeconds": [3600, 7200, 14400, 10800, 9000, 7200, 1800]
+    },
+    {
+      "projectId": "p4",
+      "projectName": "Onboarding Flow Redesign",
+      "clientName": "TechLaunch Inc",
+      "totalSeconds": 36000,
+      "billableSeconds": 32400,
+      "nonBillableSeconds": 3600,
+      "amount": 1080.00,
+      "entryCount": 3,
+      "weeklySeconds": [0, 3600, 10800, 7200, 14400, 0, 0]
+    }
+  ],
+  "byClient": [
+    {
+      "clientId": "c1",
+      "clientName": "Acme Corp",
+      "totalSeconds": 151200,
+      "billableSeconds": 129600,
+      "amount": 3420.00,
+      "projectCount": 1,
+      "entryCount": 13
+    },
+    {
+      "clientId": "c2",
+      "clientName": "TechLaunch Inc",
+      "totalSeconds": 162000,
+      "billableSeconds": 151200,
+      "amount": 5040.00,
+      "projectCount": 2,
+      "entryCount": 13
+    },
+    {
+      "clientId": "c3",
+      "clientName": "Meridian Health",
+      "totalSeconds": 54000,
+      "billableSeconds": 46800,
+      "amount": 1430.00,
+      "projectCount": 1,
+      "entryCount": 5
+    }
+  ],
+  "byMember": [
+    {
+      "memberId": "m1",
+      "memberName": "Alice Chen",
+      "avatarInitials": "AC",
+      "totalSeconds": 126000,
+      "billableSeconds": 108000,
+      "billablePercent": 86,
+      "amount": 3010.00,
+      "projectCount": 3
+    },
+    {
+      "memberId": "m2",
+      "memberName": "Sam Park",
+      "avatarInitials": "SP",
+      "totalSeconds": 79200,
+      "billableSeconds": 72000,
+      "billablePercent": 91,
+      "amount": 2400.00,
+      "projectCount": 1
+    },
+    {
+      "memberId": "m3",
+      "memberName": "Jess Lin",
+      "avatarInitials": "JL",
+      "totalSeconds": 90000,
+      "billableSeconds": 82800,
+      "billablePercent": 92,
+      "amount": 2760.00,
+      "projectCount": 2
+    },
+    {
+      "memberId": "m4",
+      "memberName": "Tyler Okonkwo",
+      "avatarInitials": "TO",
+      "totalSeconds": 54000,
+      "billableSeconds": 46800,
+      "billablePercent": 87,
+      "amount": 1560.00,
+      "projectCount": 1
+    },
+    {
+      "memberId": "m5",
+      "memberName": "Marcus Webb",
+      "avatarInitials": "MW",
+      "totalSeconds": 18000,
+      "billableSeconds": 10800,
+      "billablePercent": 60,
+      "amount": 357.00,
+      "projectCount": 2
+    }
+  ],
+  "byPeriod": [
+    { "date": "2026-05-01", "label": "May 1", "totalSeconds": 28800, "billableSeconds": 25200 },
+    { "date": "2026-05-02", "label": "May 2", "totalSeconds": 36000, "billableSeconds": 32400 },
+    { "date": "2026-05-03", "label": "May 3", "totalSeconds": 0, "billableSeconds": 0 },
+    { "date": "2026-05-04", "label": "May 4", "totalSeconds": 0, "billableSeconds": 0 },
+    { "date": "2026-05-05", "label": "May 5", "totalSeconds": 43200, "billableSeconds": 36000 },
+    { "date": "2026-05-06", "label": "May 6", "totalSeconds": 39600, "billableSeconds": 36000 },
+    { "date": "2026-05-07", "label": "May 7", "totalSeconds": 32400, "billableSeconds": 28800 },
+    { "date": "2026-05-08", "label": "May 8", "totalSeconds": 43200, "billableSeconds": 39600 },
+    { "date": "2026-05-09", "label": "May 9", "totalSeconds": 54000, "billableSeconds": 50400 },
+    { "date": "2026-05-10", "label": "May 10", "totalSeconds": 57600, "billableSeconds": 50400 },
+    { "date": "2026-05-11", "label": "May 11", "totalSeconds": 32400, "billableSeconds": 25200 }
+  ],
+  "invoices": [
+    {
+      "id": "inv-1",
+      "invoiceNumber": "INV-2026-041",
+      "clientId": "c1",
+      "clientName": "Acme Corp",
+      "status": "sent",
+      "issueDate": "2026-05-01",
+      "dueDate": "2026-05-31",
+      "paidDate": null,
+      "lineItems": [
+        {
+          "id": "li-1",
+          "description": "Brand identity design — April sessions",
+          "projectName": "Acme Corp Rebrand",
+          "hours": 32,
+          "rate": 95,
+          "amount": 3040.00
+        },
+        {
+          "id": "li-2",
+          "description": "Client revision rounds and presentation prep",
+          "projectName": "Acme Corp Rebrand",
+          "hours": 8,
+          "rate": 95,
+          "amount": 760.00
+        }
+      ],
+      "subtotal": 3800.00,
+      "taxPercent": 10,
+      "taxAmount": 380.00,
+      "total": 4180.00,
+      "notes": "Payment due within 30 days. Thank you for your continued partnership."
+    },
+    {
+      "id": "inv-2",
+      "invoiceNumber": "INV-2026-040",
+      "clientId": "c2",
+      "clientName": "TechLaunch Inc",
+      "status": "overdue",
+      "issueDate": "2026-04-01",
+      "dueDate": "2026-04-30",
+      "paidDate": null,
+      "lineItems": [
+        {
+          "id": "li-3",
+          "description": "SaaS Platform MVP — backend development, March",
+          "projectName": "SaaS Platform MVP",
+          "hours": 62,
+          "rate": 120,
+          "amount": 7440.00
+        }
+      ],
+      "subtotal": 7440.00,
+      "taxPercent": 0,
+      "taxAmount": 0,
+      "total": 7440.00,
+      "notes": ""
+    },
+    {
+      "id": "inv-3",
+      "invoiceNumber": "INV-2026-039",
+      "clientId": "c3",
+      "clientName": "Meridian Health",
+      "status": "paid",
+      "issueDate": "2026-04-01",
+      "dueDate": "2026-04-30",
+      "paidDate": "2026-04-22",
+      "lineItems": [
+        {
+          "id": "li-4",
+          "description": "Staff training content design — modules 1–4",
+          "projectName": "Staff Training Materials",
+          "hours": 28,
+          "rate": 110,
+          "amount": 3080.00
+        },
+        {
+          "id": "li-5",
+          "description": "Review sessions and stakeholder feedback incorporation",
+          "projectName": "Staff Training Materials",
+          "hours": 6,
+          "rate": 110,
+          "amount": 660.00
+        }
+      ],
+      "subtotal": 3740.00,
+      "taxPercent": 10,
+      "taxAmount": 374.00,
+      "total": 4114.00,
+      "notes": "Pleasure working with the Meridian team."
+    },
+    {
+      "id": "inv-4",
+      "invoiceNumber": "INV-2026-042",
+      "clientId": "c2",
+      "clientName": "TechLaunch Inc",
+      "status": "draft",
+      "issueDate": "2026-05-11",
+      "dueDate": "2026-06-10",
+      "paidDate": null,
+      "lineItems": [
+        {
+          "id": "li-6",
+          "description": "SaaS Platform MVP — development sprint, May 1–11",
+          "projectName": "SaaS Platform MVP",
+          "hours": 45,
+          "rate": 120,
+          "amount": 5400.00
+        },
+        {
+          "id": "li-7",
+          "description": "Onboarding flow redesign — research and wireframes",
+          "projectName": "Onboarding Flow Redesign",
+          "hours": 10,
+          "rate": 120,
+          "amount": 1200.00
+        }
+      ],
+      "subtotal": 6600.00,
+      "taxPercent": 0,
+      "taxAmount": 0,
+      "total": 6600.00,
+      "notes": ""
+    },
+    {
+      "id": "inv-5",
+      "invoiceNumber": "INV-2026-038",
+      "clientId": "c1",
+      "clientName": "Acme Corp",
+      "status": "paid",
+      "issueDate": "2026-03-01",
+      "dueDate": "2026-03-31",
+      "paidDate": "2026-03-28",
+      "lineItems": [
+        {
+          "id": "li-8",
+          "description": "Initial brand discovery and competitor analysis",
+          "projectName": "Acme Corp Rebrand",
+          "hours": 20,
+          "rate": 95,
+          "amount": 1900.00
+        }
+      ],
+      "subtotal": 1900.00,
+      "taxPercent": 10,
+      "taxAmount": 190.00,
+      "total": 2090.00,
+      "notes": ""
+    }
+  ]
+}

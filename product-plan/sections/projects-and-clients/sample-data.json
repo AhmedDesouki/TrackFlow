@@ -1,0 +1,567 @@
+{
+  "_meta": {
+    "models": {
+      "Client": "A person or company that work is performed for. Top-level grouping for all projects and the eventual recipient of invoices.",
+      "Project": "A body of work for a client with a defined budget (time or money), hourly rate, deadline, and team. Accumulates time entries from the Time Tracker.",
+      "Task": "A unit of work within a project. Can act as a billing category (e.g. 'Design', 'Meetings') or a trackable deliverable (e.g. 'Brand Guidelines doc'). Carries billable flag, assignee, and estimated vs logged hours.",
+      "ClientTimeSummary": "Aggregated time and earnings for a client across all their projects, broken down per project for the Time Logged tab."
+    },
+    "relationships": [
+      "Client has many Projects",
+      "Project belongs to Client and has many Tasks",
+      "Project.health is derived from budget, loggedHours/loggedAmount, and deadline",
+      "ClientTimeSummary rolls up from all Projects belonging to that Client"
+    ]
+  },
+  "clients": [
+    {
+      "id": "c1",
+      "name": "Acme Corp",
+      "email": "projects@acmecorp.com",
+      "phone": "+1 (415) 882-4400",
+      "website": "acmecorp.com",
+      "industry": "Marketing",
+      "notes": "Long-standing client. Prefers weekly check-ins on Thursdays. Invoices net-30.",
+      "avatarColor": "blue",
+      "createdAt": "2025-01-12",
+      "projects": [
+        {
+          "id": "p1",
+          "clientId": "c1",
+          "name": "Acme Corp Rebrand",
+          "description": "Full brand identity refresh — logo, guidelines, typography, and digital asset library.",
+          "status": "active",
+          "budget": { "type": "money", "amount": 15000 },
+          "hourlyRate": 95,
+          "loggedHours": 112,
+          "loggedAmount": 10640,
+          "billableHours": 97,
+          "startDate": "2026-03-01",
+          "deadline": "2026-06-30",
+          "teamMembers": ["Alice Chen", "Marcus Webb"],
+          "health": {
+            "burnPercent": 71,
+            "isOverBudget": false,
+            "daysUntilDeadline": 51
+          },
+          "tasks": [
+            {
+              "id": "t1",
+              "projectId": "p1",
+              "name": "Discovery & Research",
+              "type": "category",
+              "status": "done",
+              "billable": true,
+              "assignee": "Alice Chen",
+              "estimatedHours": 20,
+              "loggedHours": 22,
+              "dueDate": "2026-04-15"
+            },
+            {
+              "id": "t2",
+              "projectId": "p1",
+              "name": "Logo Design",
+              "type": "deliverable",
+              "status": "done",
+              "billable": true,
+              "assignee": "Marcus Webb",
+              "estimatedHours": 15,
+              "loggedHours": 14,
+              "dueDate": "2026-04-30"
+            },
+            {
+              "id": "t3",
+              "projectId": "p1",
+              "name": "Brand Guidelines Document",
+              "type": "deliverable",
+              "status": "in-progress",
+              "billable": true,
+              "assignee": "Alice Chen",
+              "estimatedHours": 30,
+              "loggedHours": 22,
+              "dueDate": "2026-06-01"
+            },
+            {
+              "id": "t4",
+              "projectId": "p1",
+              "name": "Stakeholder Reviews",
+              "type": "category",
+              "status": "in-progress",
+              "billable": false,
+              "assignee": null,
+              "estimatedHours": 10,
+              "loggedHours": 8,
+              "dueDate": null
+            },
+            {
+              "id": "t5",
+              "projectId": "p1",
+              "name": "Final Asset Delivery",
+              "type": "deliverable",
+              "status": "open",
+              "billable": true,
+              "assignee": "Marcus Webb",
+              "estimatedHours": 8,
+              "loggedHours": 0,
+              "dueDate": "2026-06-25"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "clientId": "c1",
+          "name": "Website CMS Migration",
+          "description": "Migrate existing marketing site from WordPress to a headless CMS setup.",
+          "status": "on-hold",
+          "budget": { "type": "time", "amount": 80 },
+          "hourlyRate": 110,
+          "loggedHours": 45,
+          "loggedAmount": 4950,
+          "billableHours": 40,
+          "startDate": "2026-04-01",
+          "deadline": "2026-07-15",
+          "teamMembers": ["Sam Park"],
+          "health": {
+            "burnPercent": 56,
+            "isOverBudget": false,
+            "daysUntilDeadline": 66
+          },
+          "tasks": [
+            {
+              "id": "t14",
+              "projectId": "p2",
+              "name": "Content Audit",
+              "type": "deliverable",
+              "status": "done",
+              "billable": true,
+              "assignee": "Sam Park",
+              "estimatedHours": 12,
+              "loggedHours": 14,
+              "dueDate": "2026-04-20"
+            },
+            {
+              "id": "t15",
+              "projectId": "p2",
+              "name": "CMS Configuration",
+              "type": "deliverable",
+              "status": "in-progress",
+              "billable": true,
+              "assignee": "Sam Park",
+              "estimatedHours": 30,
+              "loggedHours": 24,
+              "dueDate": "2026-06-01"
+            },
+            {
+              "id": "t16",
+              "projectId": "p2",
+              "name": "Data Migration & Testing",
+              "type": "deliverable",
+              "status": "open",
+              "billable": true,
+              "assignee": "Sam Park",
+              "estimatedHours": 25,
+              "loggedHours": 0,
+              "dueDate": "2026-07-10"
+            }
+          ]
+        }
+      ],
+      "timeSummary": {
+        "totalHours": 157,
+        "billableHours": 137,
+        "nonBillableHours": 20,
+        "totalAmount": 15590,
+        "byProject": [
+          { "projectId": "p1", "projectName": "Acme Corp Rebrand", "hours": 112, "amount": 10640 },
+          { "projectId": "p2", "projectName": "Website CMS Migration", "hours": 45, "amount": 4950 }
+        ]
+      }
+    },
+    {
+      "id": "c2",
+      "name": "TechLaunch Inc",
+      "email": "hello@techlaunch.io",
+      "phone": "+1 (628) 555-0193",
+      "website": "techlaunch.io",
+      "industry": "SaaS",
+      "notes": "Fast-moving startup. Scope changes frequently — document all change requests carefully. Async-first team, Slack preferred.",
+      "avatarColor": "violet",
+      "createdAt": "2025-08-05",
+      "projects": [
+        {
+          "id": "p3",
+          "clientId": "c2",
+          "name": "SaaS Platform MVP",
+          "description": "End-to-end build of a B2B SaaS platform including auth, dashboard, API integrations, and billing module.",
+          "status": "active",
+          "budget": { "type": "money", "amount": 22000 },
+          "hourlyRate": 120,
+          "loggedHours": 180,
+          "loggedAmount": 21600,
+          "billableHours": 160,
+          "startDate": "2026-01-15",
+          "deadline": "2026-05-25",
+          "teamMembers": ["Sam Park", "Jess Lin", "Tyler Okonkwo"],
+          "health": {
+            "burnPercent": 98,
+            "isOverBudget": false,
+            "daysUntilDeadline": 15
+          },
+          "tasks": [
+            {
+              "id": "t6",
+              "projectId": "p3",
+              "name": "Backend Integration",
+              "type": "category",
+              "status": "in-progress",
+              "billable": true,
+              "assignee": "Sam Park",
+              "estimatedHours": 80,
+              "loggedHours": 90,
+              "dueDate": null
+            },
+            {
+              "id": "t7",
+              "projectId": "p3",
+              "name": "Frontend Components",
+              "type": "deliverable",
+              "status": "in-progress",
+              "billable": true,
+              "assignee": "Jess Lin",
+              "estimatedHours": 60,
+              "loggedHours": 55,
+              "dueDate": "2026-05-20"
+            },
+            {
+              "id": "t8",
+              "projectId": "p3",
+              "name": "API Documentation",
+              "type": "deliverable",
+              "status": "open",
+              "billable": false,
+              "assignee": "Tyler Okonkwo",
+              "estimatedHours": 15,
+              "loggedHours": 8,
+              "dueDate": null
+            },
+            {
+              "id": "t9",
+              "projectId": "p3",
+              "name": "QA & Testing",
+              "type": "category",
+              "status": "open",
+              "billable": true,
+              "assignee": null,
+              "estimatedHours": 25,
+              "loggedHours": 12,
+              "dueDate": "2026-05-23"
+            },
+            {
+              "id": "t10",
+              "projectId": "p3",
+              "name": "Deployment & Handoff",
+              "type": "deliverable",
+              "status": "open",
+              "billable": true,
+              "assignee": "Sam Park",
+              "estimatedHours": 20,
+              "loggedHours": 0,
+              "dueDate": "2026-05-25"
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "clientId": "c2",
+          "name": "Onboarding Flow Redesign",
+          "description": "Redesign the new-user onboarding experience with improved copy, step flow, and mobile responsiveness.",
+          "status": "active",
+          "budget": { "type": "time", "amount": 40 },
+          "hourlyRate": 120,
+          "loggedHours": 8,
+          "loggedAmount": 960,
+          "billableHours": 7,
+          "startDate": "2026-05-01",
+          "deadline": "2026-06-15",
+          "teamMembers": ["Jess Lin"],
+          "health": {
+            "burnPercent": 20,
+            "isOverBudget": false,
+            "daysUntilDeadline": 36
+          },
+          "tasks": [
+            {
+              "id": "t17",
+              "projectId": "p4",
+              "name": "User Research & Heuristics",
+              "type": "deliverable",
+              "status": "in-progress",
+              "billable": true,
+              "assignee": "Jess Lin",
+              "estimatedHours": 10,
+              "loggedHours": 8,
+              "dueDate": "2026-05-20"
+            },
+            {
+              "id": "t18",
+              "projectId": "p4",
+              "name": "Wireframes & Prototyping",
+              "type": "deliverable",
+              "status": "open",
+              "billable": true,
+              "assignee": "Jess Lin",
+              "estimatedHours": 20,
+              "loggedHours": 0,
+              "dueDate": "2026-06-05"
+            },
+            {
+              "id": "t19",
+              "projectId": "p4",
+              "name": "Copywriting",
+              "type": "deliverable",
+              "status": "open",
+              "billable": false,
+              "assignee": null,
+              "estimatedHours": 6,
+              "loggedHours": 0,
+              "dueDate": null
+            }
+          ]
+        },
+        {
+          "id": "p5",
+          "clientId": "c2",
+          "name": "Marketing Site v2",
+          "description": "Rebuilt marketing site with new messaging, case studies section, and improved performance.",
+          "status": "completed",
+          "budget": { "type": "money", "amount": 5500 },
+          "hourlyRate": 95,
+          "loggedHours": 56,
+          "loggedAmount": 5320,
+          "billableHours": 52,
+          "startDate": "2026-01-01",
+          "deadline": "2026-03-15",
+          "teamMembers": ["Marcus Webb", "Alice Chen"],
+          "health": {
+            "burnPercent": 97,
+            "isOverBudget": false,
+            "daysUntilDeadline": -56
+          },
+          "tasks": []
+        }
+      ],
+      "timeSummary": {
+        "totalHours": 244,
+        "billableHours": 219,
+        "nonBillableHours": 25,
+        "totalAmount": 27880,
+        "byProject": [
+          { "projectId": "p3", "projectName": "SaaS Platform MVP", "hours": 180, "amount": 21600 },
+          { "projectId": "p4", "projectName": "Onboarding Flow Redesign", "hours": 8, "amount": 960 },
+          { "projectId": "p5", "projectName": "Marketing Site v2", "hours": 56, "amount": 5320 }
+        ]
+      }
+    },
+    {
+      "id": "c3",
+      "name": "Meridian Health",
+      "email": "digital@meridianhealth.com",
+      "phone": "+1 (312) 774-9200",
+      "website": "meridianhealth.com",
+      "industry": "Healthcare",
+      "notes": "Strict confidentiality requirements — no client data in public repos or tools. Procurement team reviews all invoices before payment.",
+      "avatarColor": "green",
+      "createdAt": "2025-11-03",
+      "projects": [
+        {
+          "id": "p6",
+          "clientId": "c3",
+          "name": "Patient Portal UX Audit",
+          "description": "Comprehensive UX review of the existing patient portal with accessibility audit, usability testing, and a recommendations report.",
+          "status": "on-hold",
+          "budget": { "type": "money", "amount": 8500 },
+          "hourlyRate": 125,
+          "loggedHours": 24,
+          "loggedAmount": 3000,
+          "billableHours": 22,
+          "startDate": "2026-03-10",
+          "deadline": "2026-08-01",
+          "teamMembers": ["Alice Chen"],
+          "health": {
+            "burnPercent": 35,
+            "isOverBudget": false,
+            "daysUntilDeadline": 83
+          },
+          "tasks": [
+            {
+              "id": "t20",
+              "projectId": "p6",
+              "name": "Accessibility Audit",
+              "type": "deliverable",
+              "status": "done",
+              "billable": true,
+              "assignee": "Alice Chen",
+              "estimatedHours": 16,
+              "loggedHours": 18,
+              "dueDate": "2026-04-15"
+            },
+            {
+              "id": "t21",
+              "projectId": "p6",
+              "name": "Usability Testing Sessions",
+              "type": "category",
+              "status": "open",
+              "billable": true,
+              "assignee": "Alice Chen",
+              "estimatedHours": 24,
+              "loggedHours": 0,
+              "dueDate": "2026-07-01"
+            },
+            {
+              "id": "t22",
+              "projectId": "p6",
+              "name": "Recommendations Report",
+              "type": "deliverable",
+              "status": "open",
+              "billable": true,
+              "assignee": "Alice Chen",
+              "estimatedHours": 20,
+              "loggedHours": 0,
+              "dueDate": "2026-07-25"
+            }
+          ]
+        },
+        {
+          "id": "p7",
+          "clientId": "c3",
+          "name": "Staff Training Materials",
+          "description": "Design and produce digital training modules for clinical staff covering new EHR workflows.",
+          "status": "active",
+          "budget": { "type": "time", "amount": 60 },
+          "hourlyRate": 110,
+          "loggedHours": 15,
+          "loggedAmount": 1650,
+          "billableHours": 12,
+          "startDate": "2026-04-20",
+          "deadline": "2026-07-01",
+          "teamMembers": ["Marcus Webb", "Alice Chen"],
+          "health": {
+            "burnPercent": 25,
+            "isOverBudget": false,
+            "daysUntilDeadline": 52
+          },
+          "tasks": [
+            {
+              "id": "t11",
+              "projectId": "p7",
+              "name": "Content Outline",
+              "type": "deliverable",
+              "status": "done",
+              "billable": true,
+              "assignee": "Alice Chen",
+              "estimatedHours": 8,
+              "loggedHours": 6,
+              "dueDate": "2026-05-01"
+            },
+            {
+              "id": "t12",
+              "projectId": "p7",
+              "name": "Module Design & Layout",
+              "type": "deliverable",
+              "status": "in-progress",
+              "billable": true,
+              "assignee": "Marcus Webb",
+              "estimatedHours": 30,
+              "loggedHours": 9,
+              "dueDate": "2026-06-15"
+            },
+            {
+              "id": "t13",
+              "projectId": "p7",
+              "name": "Review Sessions",
+              "type": "category",
+              "status": "open",
+              "billable": false,
+              "assignee": null,
+              "estimatedHours": 10,
+              "loggedHours": 0,
+              "dueDate": null
+            }
+          ]
+        }
+      ],
+      "timeSummary": {
+        "totalHours": 39,
+        "billableHours": 34,
+        "nonBillableHours": 5,
+        "totalAmount": 4650,
+        "byProject": [
+          { "projectId": "p6", "projectName": "Patient Portal UX Audit", "hours": 24, "amount": 3000 },
+          { "projectId": "p7", "projectName": "Staff Training Materials", "hours": 15, "amount": 1650 }
+        ]
+      }
+    },
+    {
+      "id": "c4",
+      "name": "Nova Fintech",
+      "email": "dev@novafintech.com",
+      "phone": "+1 (212) 466-7810",
+      "website": "novafintech.com",
+      "industry": "Finance",
+      "notes": "Project wrapped successfully in Q1. May return for Phase 2 in Q3.",
+      "avatarColor": "amber",
+      "createdAt": "2025-09-22",
+      "projects": [
+        {
+          "id": "p8",
+          "clientId": "c4",
+          "name": "Analytics Dashboard MVP",
+          "description": "Build the initial analytics and reporting dashboard for portfolio managers, including real-time data feeds and customizable widgets.",
+          "status": "completed",
+          "budget": { "type": "money", "amount": 30000 },
+          "hourlyRate": 150,
+          "loggedHours": 196,
+          "loggedAmount": 29400,
+          "billableHours": 185,
+          "startDate": "2025-12-01",
+          "deadline": "2026-03-31",
+          "teamMembers": ["Sam Park", "Jess Lin", "Tyler Okonkwo", "Dana Reyes"],
+          "health": {
+            "burnPercent": 98,
+            "isOverBudget": false,
+            "daysUntilDeadline": -40
+          },
+          "tasks": []
+        }
+      ],
+      "timeSummary": {
+        "totalHours": 196,
+        "billableHours": 185,
+        "nonBillableHours": 11,
+        "totalAmount": 29400,
+        "byProject": [
+          { "projectId": "p8", "projectName": "Analytics Dashboard MVP", "hours": 196, "amount": 29400 }
+        ]
+      }
+    },
+    {
+      "id": "c5",
+      "name": "Greenwave Logistics",
+      "email": "ops@greenwave.co",
+      "phone": null,
+      "website": "greenwave.co",
+      "industry": "Logistics",
+      "notes": "",
+      "avatarColor": "emerald",
+      "createdAt": "2026-05-08",
+      "projects": [],
+      "timeSummary": {
+        "totalHours": 0,
+        "billableHours": 0,
+        "nonBillableHours": 0,
+        "totalAmount": 0,
+        "byProject": []
+      }
+    }
+  ]
+}
