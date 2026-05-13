@@ -16,6 +16,8 @@ dotnet_diagnostic.IDE0005.severity = warning
 
 [tests/**/*.cs]
 dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
 
 [src/**/Persistence/Migrations/*.cs]
 dotnet_diagnostic.CA1062.severity = none
