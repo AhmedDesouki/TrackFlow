@@ -25,6 +25,17 @@ description: "Task list template for feature implementation"
 - **Mobile**: `api/src/`, `ios/src/` or `android/src/`
 - Paths shown below assume single project - adjust based on plan.md structure
 
+**TrackFlow-specific paths (Onion / Clean Architecture):**
+
+- **Domain layer**: `src/TrackFlow.Domain/Entities/`, `src/TrackFlow.Domain/ValueObjects/`, `src/TrackFlow.Domain/Interfaces/`
+- **Application layer**: `src/TrackFlow.Application/DTOs/`, `src/TrackFlow.Application/Services/`, `src/TrackFlow.Application/Interfaces/`
+- **Infrastructure layer**: `src/TrackFlow.Infrastructure/Persistence/`, `src/TrackFlow.Infrastructure/Repositories/`
+- **API layer**: `src/TrackFlow.API/Controllers/`, `src/TrackFlow.API/Extensions/`
+- **Domain tests**: `tests/TrackFlow.Domain.Tests/` (unit, zero mocks)
+- **Application tests**: `tests/TrackFlow.Application.Tests/` (unit, Moq)
+- **API tests**: `tests/TrackFlow.API.Tests/` (integration, real SQL Server)
+- **Frontend wiring**: `frontend/src/` (wire pre-built `product-plan/` components to real API)
+
 <!-- 
   ============================================================================
   IMPORTANT: The tasks below are SAMPLE TASKS for illustration purposes only.

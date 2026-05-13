@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Health (Spec 000)
+  version: "1.0.0"
+  description: |
+    Liveness + dependency probe. Reports API status and SQL Server connectivity.
+    Spec reference: FR-017, SC-007. Anonymous; no auth required.
+
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Liveness and database connectivity check
+      security: []
+      responses:
+        "200":
+          description: API is up and the database is reachable.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+              example:
+                status: "healthy"
+                timestamp: "2026-05-13T14:23:01Z"
+                database:
+                  connected: true
+                  latencyMs: 12
+        "503":
+          description: API is up but a dependency is unhealthy. Body identifies which.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+              example:
+                status: "unhealthy"
+                timestamp: "2026-05-13T14:23:01Z"
+                database:
+                  connected: false
+                  latencyMs: 2000
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, timestamp, database]
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC instant the check was performed.
+        database:
+          type: object
+          required: [connected, latencyMs]
+          properties:
+            connected:
+              type: boolean
+            latencyMs:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Round-trip latency in milliseconds, or the timeout value if the connection failed.

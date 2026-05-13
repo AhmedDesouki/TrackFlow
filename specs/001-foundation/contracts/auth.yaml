@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Auth (Spec 000)
+  version: "1.0.0"
+  description: |
+    Identity-backed registration and login. JWT bearer with 8-hour lifetime (FR-025).
+    Password policy is enforced server-side per FR-026 (length ≥ 10, digit, lowercase).
+    Spec reference: User Story 2; FR-011, FR-012, FR-013, FR-025, FR-026, FR-027.
+
+paths:
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      summary: Create a new user account and return a JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+            example:
+              email: "alice@example.com"
+              password: "swift-river-7"
+      responses:
+        "201":
+          description: User created. JWT issued.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiIs..."
+                tokenType: "Bearer"
+                expiresAt: "2026-05-13T22:23:01Z"
+                userId: "9b3a1f2c-7b1d-4a13-9b30-7f1a2c3d4e5f"
+                email: "alice@example.com"
+        "400":
+          description: Validation failure (email malformed, password fails FR-026 policy, etc.)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "409":
+          description: Email already registered.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: Exchange credentials for a JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+            example:
+              email: "alice@example.com"
+              password: "swift-river-7"
+      responses:
+        "200":
+          description: Credentials accepted. JWT issued.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: |
+            Invalid credentials. Response body MUST NOT distinguish "user not found"
+            from "wrong password" (US2 AC3 — no information leak).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 256
+        password:
+          type: string
+          minLength: 10
+          description: Must contain at least one digit and one lowercase letter (FR-026).
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [accessToken, tokenType, expiresAt, userId, email]
+      properties:
+        accessToken: { type: string }
+        tokenType:
+          type: string
+          enum: [Bearer]
+        expiresAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC. Computed as `clock.UtcNow + 8h` (FR-025).
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+
+    ProblemDetails:
+      type: object
+      description: RFC 7807 problem details payload.
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors:
+          type: object
+          description: Map of field → list of validation messages (present on 400).
+          additionalProperties:
+            type: array
+            items: { type: string }

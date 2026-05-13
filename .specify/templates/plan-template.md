@@ -31,7 +31,16 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| I. Onion / Clean Architecture | Does this feature require a new project? If yes, justify in Complexity Tracking. | ☐ |
+| II. Rich Domain Models | Are domain behaviors in the entity, not the service? Are value objects used for rich concepts? | ☐ |
+| III. SOLID + DI | No `new` for services. Per-layer extension methods register all dependencies. | ☐ |
+| IV. LINQ Projections | Mapping done at query level? No AutoMapper? No post-materialization mapping? | ☐ |
+| V. Data Shapes as Contracts | Does the DTO exactly match `product-plan/data-shapes/` or the section's `types.ts`? | ☐ |
+| VI. Test Discipline | Domain = unit (no mocks), Application = mocked unit, API = integration (real DB). | ☐ |
+| VII. UI Locked | No new components invented. Sourcing only from `product-plan/shell/` and `product-plan/sections/`. | ☐ |
+| VIII. API-First | GUID IDs, `UpdatedAt`, `IsDeleted` present? No client-side business logic? JWT stateless? | ☐ |
 
 ## Project Structure
 
