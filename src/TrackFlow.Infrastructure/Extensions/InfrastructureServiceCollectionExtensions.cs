@@ -1,0 +1,79 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using TrackFlow.Application.Auth.Services;
+using TrackFlow.Application.Health.Services;
+using TrackFlow.Domain.Common;
+using TrackFlow.Infrastructure.Auth;
+using TrackFlow.Infrastructure.Cors;
+using TrackFlow.Infrastructure.Health;
+using TrackFlow.Infrastructure.Persistence;
+using TrackFlow.Infrastructure.Time;
+
+namespace TrackFlow.Infrastructure.Extensions;
+
+public static class InfrastructureServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<CorsOptions>()
+            .Bind(configuration.GetSection(CorsOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddDbContext<TrackFlowDbContext>(o =>
+            o.UseSqlServer(configuration.GetConnectionString("Default")
+                ?? throw new InvalidOperationException("ConnectionStrings:Default is missing.")));
+
+        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(opt =>
+        {
+            opt.Password.RequiredLength = 10;
+            opt.Password.RequireDigit = true;
+            opt.Password.RequireLowercase = true;
+            opt.Password.RequireUppercase = false;
+            opt.Password.RequireNonAlphanumeric = false;
+            opt.User.RequireUniqueEmail = true;
+        })
+        .AddEntityFrameworkStores<TrackFlowDbContext>()
+        .AddDefaultTokenProviders();
+
+        var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+            ?? throw new InvalidOperationException("Jwt section missing.");
+
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(o =>
+            {
+                o.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
+                    ValidateLifetime = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+                    ValidateIssuerSigningKey = true,
+                };
+            });
+
+        services.AddAuthorization();
+
+        services.AddSingleton<IClock, SystemClock>();
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<IDatabaseHealthChecker, DatabaseHealthChecker>();
+
+        return services;
+    }
+}
