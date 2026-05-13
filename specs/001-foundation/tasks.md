@@ -41,19 +41,19 @@ description: "Task list for Spec 000 — Foundation"
 
 **Purpose**: Repo-level files that every project depends on. No code yet.
 
-- [ ] T001 Create the directory skeleton at repo root: `src/`, `tests/`, `frontend/`. Verify with `ls` that each exists and is empty (other than `frontend/` which will be populated later).
+- [x] T001 Create the directory skeleton at repo root: `src/`, `tests/`, `frontend/`. Verify with `ls` that each exists and is empty (other than `frontend/` which will be populated later).
 
-- [ ] T002 [P] Create `.gitignore` at repo root covering both .NET and Node.js artifacts. Include at minimum: `bin/`, `obj/`, `*.user`, `node_modules/`, `dist/`, `.vs/`, `.vscode/*` (but keep `.vscode/settings.json` if present), `*.log`, `appsettings.*.local.json`, and the user-secrets-related `secrets.json` (defensive). Verify by checking the file exists and contains `node_modules/`.
+- [x] T002 [P] Create `.gitignore` at repo root covering both .NET and Node.js artifacts. Include at minimum: `bin/`, `obj/`, `*.user`, `node_modules/`, `dist/`, `.vs/`, `.vscode/*` (but keep `.vscode/settings.json` if present), `*.log`, `appsettings.*.local.json`, and the user-secrets-related `secrets.json` (defensive). Verify by checking the file exists and contains `node_modules/`.
 
-- [ ] T003 [P] Create `Directory.Build.props` at repo root with:
+- [x] T003 [P] Create `Directory.Build.props` at repo root with:
   - `<TargetFramework>net9.0</TargetFramework>`
   - `<Nullable>enable</Nullable>`
   - `<ImplicitUsings>enable</ImplicitUsings>`
   - `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` inside a `<PropertyGroup Condition="'$(IsTestProject)' != 'true'">` block (test projects keep warnings as warnings)
   - `<EnableNETAnalyzers>true</EnableNETAnalyzers>` and `<AnalysisMode>AllEnabledByDefault</AnalysisMode>`
-  Verify by running `dotnet build` (will succeed once projects exist; for now just confirm the file is at the repo root).
+    Verify by running `dotnet build` (will succeed once projects exist; for now just confirm the file is at the repo root).
 
-- [ ] T004 [P] Create `.editorconfig` at repo root. Required entries:
+- [x] T004 [P] Create `.editorconfig` at repo root. Required entries:
   - `root = true`
   - Default: 4-space indent for `*.cs`, 2-space for `*.{json,yml,yaml,ts,tsx,js,jsx,css}`
   - `dotnet_diagnostic.CA1062.severity = error` (validate non-null arguments)
@@ -61,9 +61,9 @@ description: "Task list for Spec 000 — Foundation"
   - `dotnet_diagnostic.CA2007.severity = error` (ConfigureAwait)
   - `dotnet_diagnostic.IDE0005.severity = warning` (unused usings)
   - For `tests/**/*.cs`: override `dotnet_diagnostic.CA1062.severity = none` (test args are deterministic)
-  Verify by reading the file back and confirming each rule line is present.
+    Verify by reading the file back and confirming each rule line is present.
 
-- [ ] T005 [P] Create `TrackFlow.sln` at repo root by running `dotnet new sln -n TrackFlow`. Verify the file `TrackFlow.sln` exists at the repo root.
+- [x] T005 [P] Create `TrackFlow.sln` at repo root by running `dotnet new sln -n TrackFlow`. Verify the file `TrackFlow.sln` exists at the repo root.
 
 **Checkpoint**: Repo-level files in place. No projects yet.
 
@@ -77,45 +77,50 @@ description: "Task list for Spec 000 — Foundation"
 
 ### 2.1 Domain project
 
-- [ ] T006 Create the Domain project: `dotnet new classlib -n TrackFlow.Domain -o src/TrackFlow.Domain -f net9.0`. Then `dotnet sln add src/TrackFlow.Domain/TrackFlow.Domain.csproj`. Delete the auto-generated `Class1.cs`. The Domain `.csproj` MUST have **no `PackageReference`** entries — Domain depends only on the BCL (Constitution I).
+- [x] T006 Create the Domain project: `dotnet new classlib -n TrackFlow.Domain -o src/TrackFlow.Domain -f net9.0`. Then `dotnet sln add src/TrackFlow.Domain/TrackFlow.Domain.csproj`. Delete the auto-generated `Class1.cs`. The Domain `.csproj` MUST have **no `PackageReference`** entries — Domain depends only on the BCL (Constitution I).
 
-- [ ] T007 [P] [US-ALL] Create `src/TrackFlow.Domain/Common/IClock.cs`:
+- [x] T007 [P] [US-ALL] Create `src/TrackFlow.Domain/Common/IClock.cs`:
+
   ```csharp
   namespace TrackFlow.Domain.Common;
   public interface IClock { DateTimeOffset UtcNow { get; } }
   ```
+
   Verify `dotnet build src/TrackFlow.Domain` succeeds.
 
-- [ ] T008 [P] [US-ALL] Create `src/TrackFlow.Domain/ValueObjects/Timestamps.cs`. Public surface:
+- [x] T008 [P] [US-ALL] Create `src/TrackFlow.Domain/ValueObjects/Timestamps.cs`. Public surface:
   - `public sealed record Timestamps`
   - Properties: `DateTimeOffset CreatedAt { get; }`, `DateTimeOffset UpdatedAt { get; private set; }`, `bool IsDeleted { get; private set; }`
   - Private constructor enforcing: both timestamps `Offset == TimeSpan.Zero`, `UpdatedAt >= CreatedAt`. Throw `ArgumentException` otherwise.
   - Static factory: `public static Timestamps New(IClock clock)` → returns instance with both timestamps = `clock.UtcNow`, `IsDeleted = false`. Throws `ArgumentNullException` if clock is null.
   - Method: `public Timestamps Touch(IClock clock)` → returns a NEW record (records are immutable; mutate via `with`) with `UpdatedAt = clock.UtcNow`, `IsDeleted` unchanged. Throws `InvalidOperationException` if already deleted.
   - Method: `public Timestamps MarkDeleted(IClock clock)` → returns new record with `UpdatedAt = clock.UtcNow`, `IsDeleted = true`. Throws `InvalidOperationException` if already deleted.
-  Verify `dotnet build src/TrackFlow.Domain` succeeds.
+    Verify `dotnet build src/TrackFlow.Domain` succeeds.
 
 ### 2.2 Application project
 
-- [ ] T009 Create the Application project: `dotnet new classlib -n TrackFlow.Application -o src/TrackFlow.Application -f net9.0`. Add it to the solution. Delete `Class1.cs`. Add a project reference to Domain: `dotnet add src/TrackFlow.Application reference src/TrackFlow.Domain`. Add NuGet packages (use versions compatible with .NET 9):
+- [x] T009 Create the Application project: `dotnet new classlib -n TrackFlow.Application -o src/TrackFlow.Application -f net9.0`. Add it to the solution. Delete `Class1.cs`. Add a project reference to Domain: `dotnet add src/TrackFlow.Application reference src/TrackFlow.Domain`. Add NuGet packages (use versions compatible with .NET 9):
   - `FluentValidation` (11.x)
   - `FluentValidation.DependencyInjectionExtensions` (11.x)
   - `Microsoft.Extensions.DependencyInjection.Abstractions` (9.x)
   - `Microsoft.Extensions.Options` (9.x)
 
-- [ ] T010 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/RegisterRequest.cs`:
+- [x] T010 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/RegisterRequest.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Auth.Dtos;
   public sealed record RegisterRequest(string Email, string Password);
   ```
 
-- [ ] T011 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/LoginRequest.cs`:
+- [x] T011 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/LoginRequest.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Auth.Dtos;
   public sealed record LoginRequest(string Email, string Password);
   ```
 
-- [ ] T012 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/AuthResponse.cs`:
+- [x] T012 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/AuthResponse.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Auth.Dtos;
   public sealed record AuthResponse(
@@ -125,15 +130,18 @@ description: "Task list for Spec 000 — Foundation"
       Guid UserId,
       string Email);
   ```
+
   Note: `TokenType` is always `"Bearer"`. The default JSON serializer will emit camelCase keys (`accessToken`, `tokenType`, `expiresAt`, `userId`, `email`) per Constitution V.
 
-- [ ] T013 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/WhoAmIResponse.cs`:
+- [x] T013 [P] [US2] Create `src/TrackFlow.Application/Auth/Dtos/WhoAmIResponse.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Auth.Dtos;
   public sealed record WhoAmIResponse(Guid UserId, string Email);
   ```
 
-- [ ] T014 [P] [US1] Create `src/TrackFlow.Application/Health/Dtos/HealthResponse.cs`:
+- [x] T014 [P] [US1] Create `src/TrackFlow.Application/Health/Dtos/HealthResponse.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Health.Dtos;
   public sealed record HealthResponse(
@@ -144,7 +152,8 @@ description: "Task list for Spec 000 — Foundation"
   public sealed record DatabaseHealth(bool Connected, int LatencyMs);
   ```
 
-- [ ] T015 [P] [US2] Create `src/TrackFlow.Application/Auth/Validators/RegisterRequestValidator.cs`:
+- [x] T015 [P] [US2] Create `src/TrackFlow.Application/Auth/Validators/RegisterRequestValidator.cs`:
+
   ```csharp
   using FluentValidation;
   using TrackFlow.Application.Auth.Dtos;
@@ -165,9 +174,10 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T016 [P] [US2] Create `src/TrackFlow.Application/Auth/Validators/LoginRequestValidator.cs` with rules: `Email` NotEmpty + EmailAddress; `Password` NotEmpty.
+- [x] T016 [P] [US2] Create `src/TrackFlow.Application/Auth/Validators/LoginRequestValidator.cs` with rules: `Email` NotEmpty + EmailAddress; `Password` NotEmpty.
 
-- [ ] T017 [P] [US2] Create `src/TrackFlow.Application/Auth/Services/IIdentityService.cs`:
+- [x] T017 [P] [US2] Create `src/TrackFlow.Application/Auth/Services/IIdentityService.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Auth.Services;
   public interface IIdentityService
@@ -186,7 +196,8 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T018 [P] [US2] Create `src/TrackFlow.Application/Auth/Services/IJwtTokenGenerator.cs`:
+- [x] T018 [P] [US2] Create `src/TrackFlow.Application/Auth/Services/IJwtTokenGenerator.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Auth.Services;
   public interface IJwtTokenGenerator
@@ -195,7 +206,8 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T019 [P] [US1] Create `src/TrackFlow.Application/Health/Services/IDatabaseHealthChecker.cs`:
+- [x] T019 [P] [US1] Create `src/TrackFlow.Application/Health/Services/IDatabaseHealthChecker.cs`:
+
   ```csharp
   namespace TrackFlow.Application.Health.Services;
   public interface IDatabaseHealthChecker
@@ -204,7 +216,8 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T020 [US2] Create `src/TrackFlow.Application/Auth/Services/IAuthService.cs`:
+- [x] T020 [US2] Create `src/TrackFlow.Application/Auth/Services/IAuthService.cs`:
+
   ```csharp
   using TrackFlow.Application.Auth.Dtos;
   namespace TrackFlow.Application.Auth.Services;
@@ -216,11 +229,12 @@ description: "Task list for Spec 000 — Foundation"
   public sealed record AuthOutcome(bool Succeeded, AuthResponse? Response, IReadOnlyList<string> Errors);
   ```
 
-- [ ] T021 [US2] Create `src/TrackFlow.Application/Auth/Services/AuthService.cs`. Constructor injects `IIdentityService`, `IJwtTokenGenerator`, `IValidator<RegisterRequest>`, `IValidator<LoginRequest>`, `IClock`. No `new` keyword on dependencies.
+- [x] T021 [US2] Create `src/TrackFlow.Application/Auth/Services/AuthService.cs`. Constructor injects `IIdentityService`, `IJwtTokenGenerator`, `IValidator<RegisterRequest>`, `IValidator<LoginRequest>`, `IClock`. No `new` keyword on dependencies.
   - `RegisterAsync`: validate → call `IIdentityService.CreateUserAsync` → on success, call `IJwtTokenGenerator.Generate` → return `AuthOutcome` with `AuthResponse`. On failure, return `AuthOutcome(false, null, errors)`.
   - `LoginAsync`: validate → call `IIdentityService.ValidateCredentialsAsync` → on success, call `IJwtTokenGenerator.Generate` → return `AuthOutcome`. On failure, return `AuthOutcome(false, null, ["Invalid credentials"])` (do NOT distinguish "user not found" from "wrong password" — US2 AC3).
 
-- [ ] T022 [US-ALL] Create `src/TrackFlow.Application/Extensions/ApplicationServiceCollectionExtensions.cs`:
+- [x] T022 [US-ALL] Create `src/TrackFlow.Application/Extensions/ApplicationServiceCollectionExtensions.cs`:
+
   ```csharp
   using FluentValidation;
   using Microsoft.Extensions.DependencyInjection;
@@ -239,11 +253,12 @@ description: "Task list for Spec 000 — Foundation"
       }
   }
   ```
+
   Verify `dotnet build src/TrackFlow.Application` succeeds.
 
 ### 2.3 Infrastructure project
 
-- [ ] T023 Create the Infrastructure project: `dotnet new classlib -n TrackFlow.Infrastructure -o src/TrackFlow.Infrastructure -f net9.0`. Add to solution. Delete `Class1.cs`. Add references: `dotnet add src/TrackFlow.Infrastructure reference src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet packages (versions compatible with .NET 9):
+- [x] T023 Create the Infrastructure project: `dotnet new classlib -n TrackFlow.Infrastructure -o src/TrackFlow.Infrastructure -f net9.0`. Add to solution. Delete `Class1.cs`. Add references: `dotnet add src/TrackFlow.Infrastructure reference src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet packages (versions compatible with .NET 9):
   - `Microsoft.EntityFrameworkCore.SqlServer` (9.x)
   - `Microsoft.EntityFrameworkCore.Design` (9.x) — for migrations
   - `Microsoft.AspNetCore.Identity.EntityFrameworkCore` (9.x)
@@ -252,7 +267,8 @@ description: "Task list for Spec 000 — Foundation"
   - `Microsoft.Extensions.Options.ConfigurationExtensions` (9.x)
   - `Microsoft.Extensions.Options.DataAnnotations` (9.x)
 
-- [ ] T024 [P] [US-ALL] Create `src/TrackFlow.Infrastructure/Persistence/ApplicationUser.cs`:
+- [x] T024 [P] [US-ALL] Create `src/TrackFlow.Infrastructure/Persistence/ApplicationUser.cs`:
+
   ```csharp
   using Microsoft.AspNetCore.Identity;
   namespace TrackFlow.Infrastructure.Persistence;
@@ -264,12 +280,13 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T025 [US-ALL] Create `src/TrackFlow.Infrastructure/Persistence/TrackFlowDbContext.cs`. Inherit from `IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>`. In `OnModelCreating`:
+- [x] T025 [US-ALL] Create `src/TrackFlow.Infrastructure/Persistence/TrackFlowDbContext.cs`. Inherit from `IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>`. In `OnModelCreating`:
   - Call `base.OnModelCreating(builder)`.
   - For `ApplicationUser`: configure `CreatedAt` and `UpdatedAt` as required; configure global query filter `e => !e.IsDeleted`.
-  Constructor accepts `DbContextOptions<TrackFlowDbContext>`.
+    Constructor accepts `DbContextOptions<TrackFlowDbContext>`.
 
-- [ ] T026 [P] [US2] Create `src/TrackFlow.Infrastructure/Auth/JwtOptions.cs`:
+- [x] T026 [P] [US2] Create `src/TrackFlow.Infrastructure/Auth/JwtOptions.cs`:
+
   ```csharp
   using System.ComponentModel.DataAnnotations;
   namespace TrackFlow.Infrastructure.Auth;
@@ -283,7 +300,8 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T027 [P] [US-ALL] Create `src/TrackFlow.Infrastructure/Cors/CorsOptions.cs`:
+- [x] T027 [P] [US-ALL] Create `src/TrackFlow.Infrastructure/Cors/CorsOptions.cs`:
+
   ```csharp
   using System.ComponentModel.DataAnnotations;
   namespace TrackFlow.Infrastructure.Cors;
@@ -294,7 +312,8 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T028 [P] [US-ALL] Create `src/TrackFlow.Infrastructure/Time/SystemClock.cs`:
+- [x] T028 [P] [US-ALL] Create `src/TrackFlow.Infrastructure/Time/SystemClock.cs`:
+
   ```csharp
   using TrackFlow.Domain.Common;
   namespace TrackFlow.Infrastructure.Time;
@@ -304,23 +323,25 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T029 [US2] Create `src/TrackFlow.Infrastructure/Auth/JwtTokenGenerator.cs`. Class implements `IJwtTokenGenerator`. Constructor injects `IOptions<JwtOptions>` and `IClock`. `Generate(userId, email)`:
+- [x] T029 [US2] Create `src/TrackFlow.Infrastructure/Auth/JwtTokenGenerator.cs`. Class implements `IJwtTokenGenerator`. Constructor injects `IOptions<JwtOptions>` and `IClock`. `Generate(userId, email)`:
   1. Build claims: `Sub` = userId.ToString(), `Email` = email, `Jti` = Guid.NewGuid().ToString().
   2. Compute `expiresAt = clock.UtcNow + TimeSpan.FromHours(options.AccessTokenLifetimeHours)`.
   3. Sign with `SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.SigningKey))` using `HmacSha256`.
   4. Return `(token, expiresAt)` via `JwtSecurityTokenHandler.WriteToken`.
 
-- [ ] T030 [US2] Create `src/TrackFlow.Infrastructure/Auth/IdentityService.cs`. Class implements `IIdentityService`. Constructor injects `UserManager<ApplicationUser>` and `IClock`.
+- [x] T030 [US2] Create `src/TrackFlow.Infrastructure/Auth/IdentityService.cs`. Class implements `IIdentityService`. Constructor injects `UserManager<ApplicationUser>` and `IClock`.
   - `CreateUserAsync`: build `new ApplicationUser { Id = Guid.NewGuid(), UserName = email, Email = email, CreatedAt = clock.UtcNow, UpdatedAt = clock.UtcNow, IsDeleted = false }`. Call `userManager.CreateAsync(user, password)`. Return `IdentityOperationResult.Success(user.Id, user.Email)` or `Failure(result.Errors.Select(e => e.Description).ToArray())`.
   - `ValidateCredentialsAsync`: `var user = await userManager.FindByEmailAsync(email); if (user is null || user.IsDeleted) return Failure("Invalid credentials"); var ok = await userManager.CheckPasswordAsync(user, password); return ok ? Success(user.Id, user.Email!) : Failure("Invalid credentials");`
   - `GetUserByEmailAsync`: returns `(user.Id, user.Email!)` if found and not deleted, else null.
 
-- [ ] T031 [P] [US1] Create `src/TrackFlow.Infrastructure/Health/DatabaseHealthChecker.cs`. Class implements `IDatabaseHealthChecker`. Constructor injects `TrackFlowDbContext`. `CheckAsync` measures `Stopwatch` around `await DbContext.Database.CanConnectAsync(ct)`; returns `(connected, (int)stopwatch.ElapsedMilliseconds)`. On exception, return `(false, (int)stopwatch.ElapsedMilliseconds)`.
+- [x] T031 [P] [US1] Create `src/TrackFlow.Infrastructure/Health/DatabaseHealthChecker.cs`. Class implements `IDatabaseHealthChecker`. Constructor injects `TrackFlowDbContext`. `CheckAsync` measures `Stopwatch` around `await DbContext.Database.CanConnectAsync(ct)`; returns `(connected, (int)stopwatch.ElapsedMilliseconds)`. On exception, return `(false, (int)stopwatch.ElapsedMilliseconds)`.
 
-- [ ] T032 [US-ALL] Create `src/TrackFlow.Infrastructure/Extensions/InfrastructureServiceCollectionExtensions.cs`. Public method:
+- [x] T032 [US-ALL] Create `src/TrackFlow.Infrastructure/Extensions/InfrastructureServiceCollectionExtensions.cs`. Public method:
+
   ```csharp
   public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
   ```
+
   Body must register, in order:
   1. `services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName)).ValidateDataAnnotations().ValidateOnStart();`
   2. `services.AddOptions<CorsOptions>().Bind(configuration.GetSection(CorsOptions.SectionName)).ValidateDataAnnotations().ValidateOnStart();`
@@ -347,9 +368,9 @@ description: "Task list for Spec 000 — Foundation"
   7. `services.AddScoped<IIdentityService, IdentityService>();`
   8. `services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();`
   9. `services.AddScoped<IDatabaseHealthChecker, DatabaseHealthChecker>();`
-  Return `services`.
+     Return `services`.
 
-- [ ] T033 [US-ALL] Generate the initial migration. From repo root:
+- [x] T033 [US-ALL] Generate the initial migration. From repo root:
   ```text
   dotnet ef migrations add InitialIdentitySchema \
       --project src/TrackFlow.Infrastructure \
@@ -360,17 +381,21 @@ description: "Task list for Spec 000 — Foundation"
 
 ### 2.4 API project
 
-- [ ] T034 Create the API project: `dotnet new webapi -n TrackFlow.API -o src/TrackFlow.API -f net9.0 --use-controllers --no-openapi`. Add to solution. Add references: `dotnet add src/TrackFlow.API reference src/TrackFlow.Infrastructure src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet packages: `Serilog.AspNetCore` (8.x), `Serilog.Sinks.Console` (6.x), `Swashbuckle.AspNetCore` (6.x).
+- [x] T034 Create the API project: `dotnet new webapi -n TrackFlow.API -o src/TrackFlow.API -f net9.0 --use-controllers --no-openapi`. Add to solution. Add references: `dotnet add src/TrackFlow.API reference src/TrackFlow.Infrastructure src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet packages: `Serilog.AspNetCore` (8.x), `Serilog.Sinks.Console` (6.x), `Swashbuckle.AspNetCore` (6.x).
 
-- [ ] T035 [P] [US-ALL] Replace `src/TrackFlow.API/appsettings.json` with:
+- [x] T035 [P] [US-ALL] Replace `src/TrackFlow.API/appsettings.json` with:
+
   ```json
   {
     "Serilog": {
       "MinimumLevel": {
         "Default": "Information",
-        "Override": { "Microsoft": "Warning", "Microsoft.Hosting.Lifetime": "Information" }
+        "Override": {
+          "Microsoft": "Warning",
+          "Microsoft.Hosting.Lifetime": "Information"
+        }
       },
-      "WriteTo": [ { "Name": "Console" } ]
+      "WriteTo": [{ "Name": "Console" }]
     },
     "Jwt": {
       "SigningKey": "",
@@ -383,27 +408,32 @@ description: "Task list for Spec 000 — Foundation"
     "AllowedHosts": "*"
   }
   ```
+
   Note: `SigningKey`, `ConnectionStrings:Default`, and `Cors:AllowedOrigins` are filled in via user-secrets at runtime per `quickstart.md`. An empty value triggers `ValidateOnStart()` failure — that is intentional.
 
-- [ ] T036 [P] [US-ALL] Create `src/TrackFlow.API/appsettings.Development.json`:
+- [x] T036 [P] [US-ALL] Create `src/TrackFlow.API/appsettings.Development.json`:
+
   ```json
   {
     "Serilog": { "MinimumLevel": { "Default": "Debug" } }
   }
   ```
 
-- [ ] T037 [US-ALL] Create `src/TrackFlow.API/Extensions/PresentationServiceCollectionExtensions.cs`. Public method:
+- [x] T037 [US-ALL] Create `src/TrackFlow.API/Extensions/PresentationServiceCollectionExtensions.cs`. Public method:
+
   ```csharp
   public static IServiceCollection AddPresentationServices(this IServiceCollection services, IConfiguration configuration)
   ```
+
   Body:
   1. `services.AddControllers();`
   2. `services.AddEndpointsApiExplorer();`
   3. `services.AddSwaggerGen();`
   4. `services.AddCors(opt => opt.AddPolicy("TrackFlowDefault", b => { var origins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>(); b.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials(); }));`
-  Return `services`. The CORS policy name `"TrackFlowDefault"` is referenced by Program.cs.
+     Return `services`. The CORS policy name `"TrackFlowDefault"` is referenced by Program.cs.
 
-- [ ] T038 [US-ALL] Replace `src/TrackFlow.API/Program.cs` with the composition root. Exact body:
+- [x] T038 [US-ALL] Replace `src/TrackFlow.API/Program.cs` with the composition root. Exact body:
+
   ```csharp
   using Serilog;
   using TrackFlow.API.Extensions;
@@ -439,6 +469,7 @@ description: "Task list for Spec 000 — Foundation"
 
   public partial class Program { }
   ```
+
   The `public partial class Program { }` line is REQUIRED so `WebApplicationFactory<Program>` (in API tests) can find the entry-point class.
 
 **Checkpoint**: Foundation ready. Run `dotnet build` at repo root — all four production projects MUST build with zero warnings. Test projects come in Phase 5 (US3).
@@ -451,7 +482,7 @@ description: "Task list for Spec 000 — Foundation"
 
 **Independent Test**: Run `dotnet run --project src/TrackFlow.API`. Then `curl https://localhost:7271/api/v1/health` (or whichever port `launchSettings.json` assigns). Expect HTTP 200 with `status: "healthy"` and `database.connected: true` when SQL Server is reachable.
 
-- [ ] T039 [US1] Create `src/TrackFlow.API/Controllers/HealthController.cs`. Class is `[ApiController] [Route("api/v1/health")]`, inherits `ControllerBase`. Constructor injects `IDatabaseHealthChecker` and `IClock`. Single action:
+- [x] T039 [US1] Create `src/TrackFlow.API/Controllers/HealthController.cs`. Class is `[ApiController] [Route("api/v1/health")]`, inherits `ControllerBase`. Constructor injects `IDatabaseHealthChecker` and `IClock`. Single action:
   ```csharp
   [HttpGet]
   public async Task<IActionResult> Get(CancellationToken ct)
@@ -476,7 +507,8 @@ description: "Task list for Spec 000 — Foundation"
 
 **Independent Test**: With the API running, `POST /api/v1/auth/register` with valid email + password → 201 with `accessToken`. Then `GET /api/v1/whoami` with `Authorization: Bearer <token>` → 200 with `{ userId, email }`. With an invalid token → 401.
 
-- [ ] T040 [US2] Create `src/TrackFlow.API/Controllers/AuthController.cs`. Class is `[ApiController] [Route("api/v1/auth")]`, inherits `ControllerBase`. Constructor injects `IAuthService`. Two actions:
+- [x] T040 [US2] Create `src/TrackFlow.API/Controllers/AuthController.cs`. Class is `[ApiController] [Route("api/v1/auth")]`, inherits `ControllerBase`. Constructor injects `IAuthService`. Two actions:
+
   ```csharp
   [HttpPost("register")]
   public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken ct)
@@ -498,7 +530,8 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T041 [US2] Create `src/TrackFlow.API/Controllers/WhoAmIController.cs`. Class is `[ApiController] [Route("api/v1/whoami")] [Authorize]`, inherits `ControllerBase`. Single action:
+- [x] T041 [US2] Create `src/TrackFlow.API/Controllers/WhoAmIController.cs`. Class is `[ApiController] [Route("api/v1/whoami")] [Authorize]`, inherits `ControllerBase`. Single action:
+
   ```csharp
   [HttpGet]
   public IActionResult Get()
@@ -513,7 +546,7 @@ description: "Task list for Spec 000 — Foundation"
   }
   ```
 
-- [ ] T042 [US2] Verify end-to-end auth flow via the curl steps in `specs/001-foundation/quickstart.md` (the "End-to-end auth smoke test" section). Both calls must succeed.
+- [x] T042 [US2] Verify end-to-end auth flow via the curl steps in `specs/001-foundation/quickstart.md` (the "End-to-end auth smoke test" section). Both calls must succeed.
 
 **Checkpoint US2**: At this point a developer can register, obtain a JWT, and reach a protected endpoint. US2 is demonstrable.
 
@@ -525,44 +558,44 @@ description: "Task list for Spec 000 — Foundation"
 
 **Independent Test**: From the repo root, `dotnet test`. All three test projects must pass at least one test each. `DependencyRuleTests` must fail the build if an inward-dependency rule is broken.
 
-- [ ] T043 [US3] Create the Domain test project: `dotnet new xunit -n TrackFlow.Domain.Tests -o tests/TrackFlow.Domain.Tests -f net9.0`. Add to solution. Add reference: `dotnet add tests/TrackFlow.Domain.Tests reference src/TrackFlow.Domain`. Add NuGet: `FluentAssertions` (6.x or 7.x). Delete the auto-generated test file.
+- [x] T043 [US3] Create the Domain test project: `dotnet new xunit -n TrackFlow.Domain.Tests -o tests/TrackFlow.Domain.Tests -f net9.0`. Add to solution. Add reference: `dotnet add tests/TrackFlow.Domain.Tests reference src/TrackFlow.Domain`. Add NuGet: `FluentAssertions` (6.x or 7.x). Delete the auto-generated test file.
 
-- [ ] T044 [P] [US3] Create `tests/TrackFlow.Domain.Tests/ValueObjects/TimestampsTests.cs`. xUnit test class. Include at minimum these tests:
+- [x] T044 [P] [US3] Create `tests/TrackFlow.Domain.Tests/ValueObjects/TimestampsTests.cs`. xUnit test class. Include at minimum these tests:
   - `New_WithFakeClock_SetsBothTimestampsToClockUtcNow()` — uses an in-test `FakeClock` (anonymous class implementing `IClock`) to assert the deterministic timestamp.
   - `New_WithNullClock_Throws()` — asserts `ArgumentNullException`.
   - `Touch_WhenDeleted_Throws()` — call `MarkDeleted` then `Touch` → `InvalidOperationException`.
   - `MarkDeleted_SetsIsDeletedTrueAndUpdatesUpdatedAt()`.
-  Use FluentAssertions (`result.Should().Be(...)`).
-  Verify `dotnet test tests/TrackFlow.Domain.Tests` passes.
+    Use FluentAssertions (`result.Should().Be(...)`).
+    Verify `dotnet test tests/TrackFlow.Domain.Tests` passes.
 
-- [ ] T045 [US3] Create the Application test project: `dotnet new xunit -n TrackFlow.Application.Tests -o tests/TrackFlow.Application.Tests -f net9.0`. Add to solution. Add references: `dotnet add tests/TrackFlow.Application.Tests reference src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet: `Moq` (4.x), `FluentAssertions` (6.x or 7.x). Delete auto-generated test file.
+- [x] T045 [US3] Create the Application test project: `dotnet new xunit -n TrackFlow.Application.Tests -o tests/TrackFlow.Application.Tests -f net9.0`. Add to solution. Add references: `dotnet add tests/TrackFlow.Application.Tests reference src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet: `Moq` (4.x), `FluentAssertions` (6.x or 7.x). Delete auto-generated test file.
 
-- [ ] T046 [P] [US3] Create `tests/TrackFlow.Application.Tests/Auth/AuthServiceTests.cs`. xUnit class. Include at minimum:
+- [x] T046 [P] [US3] Create `tests/TrackFlow.Application.Tests/Auth/AuthServiceTests.cs`. xUnit class. Include at minimum:
   - `RegisterAsync_WithValidRequest_ReturnsAuthResponse()` — mock `IIdentityService.CreateUserAsync` to return `Success(userId, email)`; mock `IJwtTokenGenerator.Generate` to return a fixed token; mock validators to return `ValidationResult` with no errors; assert the outcome contains the expected AuthResponse.
   - `RegisterAsync_WithInvalidEmail_ReturnsFailureWithoutCallingIdentity()` — make the validator return an error; assert `IIdentityService.CreateUserAsync` is never called (Moq `Verify(..., Times.Never)`).
   - `LoginAsync_WhenIdentityFails_ReturnsGenericErrorWithoutLeak()` — mock `ValidateCredentialsAsync` to return Failure; assert the outcome's Errors contains exactly `"Invalid credentials"` (no specific detail leak).
-  Verify `dotnet test tests/TrackFlow.Application.Tests` passes.
+    Verify `dotnet test tests/TrackFlow.Application.Tests` passes.
 
-- [ ] T047 [US3] Create the API test project: `dotnet new xunit -n TrackFlow.API.Tests -o tests/TrackFlow.API.Tests -f net9.0`. Add to solution. Add references: `dotnet add tests/TrackFlow.API.Tests reference src/TrackFlow.API src/TrackFlow.Infrastructure src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet: `Microsoft.AspNetCore.Mvc.Testing` (9.x), `FluentAssertions` (6.x or 7.x), `NetArchTest.Rules` (1.x). Delete auto-generated test file.
+- [x] T047 [US3] Create the API test project: `dotnet new xunit -n TrackFlow.API.Tests -o tests/TrackFlow.API.Tests -f net9.0`. Add to solution. Add references: `dotnet add tests/TrackFlow.API.Tests reference src/TrackFlow.API src/TrackFlow.Infrastructure src/TrackFlow.Application src/TrackFlow.Domain`. Add NuGet: `Microsoft.AspNetCore.Mvc.Testing` (9.x), `FluentAssertions` (6.x or 7.x), `NetArchTest.Rules` (1.x). Delete auto-generated test file.
 
-- [ ] T048 [US3] Create `tests/TrackFlow.API.Tests/TrackFlowApiFactory.cs`. Class inherits `WebApplicationFactory<Program>`, implements `IAsyncLifetime`.
+- [x] T048 [US3] Create `tests/TrackFlow.API.Tests/TrackFlowApiFactory.cs`. Class inherits `WebApplicationFactory<Program>`, implements `IAsyncLifetime`.
   - Override `ConfigureWebHost` to replace the `TrackFlowDbContext` registration with one whose connection string comes from environment variable `TRACKFLOW_TEST_CONNECTION` (fallback `Server=(localdb)\\MSSQLLocalDB;Database=TrackFlow_test;Trusted_Connection=True;MultipleActiveResultSets=true`).
   - Also override the configuration to provide a valid `Jwt:SigningKey` (e.g., a 64-char fixed string), `Jwt:Issuer = "test"`, `Jwt:Audience = "test"`, `Cors:AllowedOrigins = ["http://localhost:5173"]` so `ValidateOnStart` passes.
   - `InitializeAsync`: get the `TrackFlowDbContext` from a scoped service provider; call `await db.Database.MigrateAsync()` (tests are allowed to migrate automatically — only the runtime API is forbidden from doing so).
   - `DisposeAsync`: call `await db.Database.EnsureDeletedAsync()` to drop the test database.
 
-- [ ] T049 [P] [US3] Create `tests/TrackFlow.API.Tests/Health/HealthEndpointTests.cs`. xUnit class implements `IClassFixture<TrackFlowApiFactory>`. Test `Get_Health_ReturnsHealthy_WhenDatabaseIsReachable`:
+- [x] T049 [P] [US3] Create `tests/TrackFlow.API.Tests/Health/HealthEndpointTests.cs`. xUnit class implements `IClassFixture<TrackFlowApiFactory>`. Test `Get_Health_ReturnsHealthy_WhenDatabaseIsReachable`:
   - Use `factory.CreateClient()` to GET `/api/v1/health`.
   - Assert status 200.
   - Assert body deserializes to `HealthResponse` with `Status == "healthy"` and `Database.Connected == true`.
 
-- [ ] T050 [P] [US3] Create `tests/TrackFlow.API.Tests/Architecture/DependencyRuleTests.cs`. xUnit class. Tests using `NetArchTest.Rules`:
+- [x] T050 [P] [US3] Create `tests/TrackFlow.API.Tests/Architecture/DependencyRuleTests.cs`. xUnit class. Tests using `NetArchTest.Rules`:
   - `Domain_MustNotDependOn_OtherTrackFlowAssemblies` — `Types.InAssembly(typeof(TrackFlow.Domain.Common.IClock).Assembly).Should().NotHaveDependencyOnAny("TrackFlow.Application", "TrackFlow.Infrastructure", "TrackFlow.API")`.
   - `Application_MustNotDependOn_InfrastructureOrApi` — similar pattern.
   - `Infrastructure_MustNotDependOn_Api` — similar pattern.
-  Each test asserts `result.IsSuccessful` and prints any failing types via FluentAssertions.
+    Each test asserts `result.IsSuccessful` and prints any failing types via FluentAssertions.
 
-- [ ] T051 [US3] Run `dotnet test` from the repo root. All three test projects must build and all listed tests must pass. If the API test fixture cannot reach SQL Server, set `TRACKFLOW_TEST_CONNECTION` to a working connection string and re-run.
+- [x] T051 [US3] Run `dotnet test` from the repo root. All three test projects must build and all listed tests must pass. If the API test fixture cannot reach SQL Server, set `TRACKFLOW_TEST_CONNECTION` to a working connection string and re-run.
 
 **Checkpoint US3**: All three test projects run cleanly. Architecture rule violations are now blocked at test time.
 
@@ -574,56 +607,72 @@ description: "Task list for Spec 000 — Foundation"
 
 **Independent Test**: From the `frontend/` directory, `npm run dev`. Open the printed URL. Verify the heading is in Space Grotesk, body in Inter, the numeric sample in JetBrains Mono, and a violet accent is visible.
 
-- [ ] T052 [US4] Scaffold the frontend with Vite: from the repo root, run `npm create vite@latest frontend -- --template react-ts`. If the `frontend/` directory already exists and is empty, this should populate it. Then `cd frontend && npm install`. Verify `frontend/package.json` exists and lists `react`, `react-dom`, `typescript`, `vite`.
+- [x] T052 [US4] Scaffold the frontend with Vite: from the repo root, run `npm create vite@latest frontend -- --template react-ts`. If the `frontend/` directory already exists and is empty, this should populate it. Then `cd frontend && npm install`. Verify `frontend/package.json` exists and lists `react`, `react-dom`, `typescript`, `vite`.
 
-- [ ] T053 [P] [US4] Install Tailwind CSS v4 in the frontend: `cd frontend && npm install -D tailwindcss @tailwindcss/vite`. Update `frontend/vite.config.ts` to add the plugin:
+- [x] T053 [P] [US4] Install Tailwind CSS v4 in the frontend: `cd frontend && npm install -D tailwindcss @tailwindcss/vite`. Update `frontend/vite.config.ts` to add the plugin:
+
   ```ts
-  import tailwindcss from '@tailwindcss/vite';
+  import tailwindcss from "@tailwindcss/vite";
   export default defineConfig({
-      plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss()],
   });
   ```
 
-- [ ] T054 [P] [US4] Replace `frontend/src/index.css` (or create it) with:
+- [x] T054 [P] [US4] Replace `frontend/src/index.css` (or create it) with:
+
   ```css
   @import "tailwindcss";
   @import "../../product-plan/design-system/tokens.css";
   ```
+
   Note the relative path uses `../../` to reach `product-plan/`. The `product-plan/design-system/tokens.css` file MUST NOT be modified.
 
-- [ ] T055 [P] [US4] Edit `frontend/index.html` `<head>` to add Google Fonts links (per `product-plan/design-system/fonts.md`):
+- [x] T055 [P] [US4] Edit `frontend/index.html` `<head>` to add Google Fonts links (per `product-plan/design-system/fonts.md`):
+
   ```html
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
   ```
+
   Change `<title>` to `TrackFlow`.
 
-- [ ] T056 [US4] Replace `frontend/src/App.tsx` with a placeholder that uses the three fonts and the violet token. Exact content:
+- [x] T056 [US4] Replace `frontend/src/App.tsx` with a placeholder that uses the three fonts and the violet token. Exact content:
+
   ```tsx
   export default function App() {
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900 p-8">
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif' }} className="text-3xl font-bold text-violet-600">
+        <h1
+          style={{ fontFamily: "Space Grotesk, sans-serif" }}
+          className="text-3xl font-bold text-violet-600"
+        >
           TrackFlow
         </h1>
-        <p style={{ fontFamily: 'Inter, sans-serif' }} className="mt-4">
+        <p style={{ fontFamily: "Inter, sans-serif" }} className="mt-4">
           Foundation scaffold is alive. The backend lives at /api/v1.
         </p>
-        <p style={{ fontFamily: 'JetBrains Mono, monospace' }} className="mt-2 text-slate-600">
+        <p
+          style={{ fontFamily: "JetBrains Mono, monospace" }}
+          className="mt-2 text-slate-600"
+        >
           00:00:00
         </p>
       </div>
     );
   }
   ```
+
   Verify `cd frontend && npm run dev` starts a server and the page renders with all three fonts and a violet heading.
 
-- [ ] T057 [US4] Verify a `product-plan/` import resolves without modifying that directory. Add a single import to `frontend/src/main.tsx` (above the existing imports):
+- [x] T057 [US4] Verify a `product-plan/` import resolves without modifying that directory. Add a single import to `frontend/src/main.tsx` (above the existing imports):
   ```ts
   // Verifies the product-plan/ import path is configured correctly.
   // This import has no runtime effect — it only validates the module resolves.
-  import type {} from '../../product-plan/data-shapes/overview';
+  import type {} from "../../product-plan/data-shapes/overview";
   ```
   Run `npm run dev` again — no error means the path is wired.
 
@@ -635,11 +684,11 @@ description: "Task list for Spec 000 — Foundation"
 
 **Purpose**: Final verification and cleanup. No new functionality.
 
-- [ ] T058 Run the full demo script from `specs/001-foundation/quickstart.md` (the "Demo script" section at the bottom). All six steps must succeed in order. This is the Definition of Done per Constitution / CLAUDE.md rule #12.
+- [x] T058 Run the full demo script from `specs/001-foundation/quickstart.md` (the "Demo script" section at the bottom). All six steps must succeed in order. This is the Definition of Done per Constitution / CLAUDE.md rule #12.
 
-- [ ] T059 [P] Update `CHANGELOG.md` at repo root (create if missing) with a single line: `- Spec 000 — Foundation: solution scaffold, EF Core + Identity + JWT, layer tests, frontend scaffold.` Per ROADMAP Operating Rule #10.
+- [x] T059 [P] Update `CHANGELOG.md` at repo root (create if missing) with a single line: `- Spec 000 — Foundation: solution scaffold, EF Core + Identity + JWT, layer tests, frontend scaffold.` Per ROADMAP Operating Rule #10.
 
-- [ ] T060 [P] Mark the Spec 000 status as ✅ Complete in `ROADMAP.md` (change `**Status:** ☐ Not Started` to `**Status:** ✅ Complete` under the "Spec 000 — Foundation" heading).
+- [x] T060 [P] Mark the Spec 000 status as ✅ Complete in `ROADMAP.md` (change `**Status:** ☐ Not Started` to `**Status:** ✅ Complete` under the "Spec 000 — Foundation" heading).
 
 ---
 
@@ -658,12 +707,12 @@ description: "Task list for Spec 000 — Foundation"
 
 ### User story dependencies
 
-| Story | Depends on | Can begin after |
-|---|---|---|
-| US1 (P1, MVP) | Phase 2 | T038 commits cleanly |
-| US2 (P2) | Phase 2 | T038 commits cleanly |
-| US3 (P3) | Phase 2 + US1 + US2 code merged (tests reference the controllers) | T041 commits cleanly |
-| US4 (P3) | Phase 1 | T005 commits cleanly |
+| Story         | Depends on                                                        | Can begin after      |
+| ------------- | ----------------------------------------------------------------- | -------------------- |
+| US1 (P1, MVP) | Phase 2                                                           | T038 commits cleanly |
+| US2 (P2)      | Phase 2                                                           | T038 commits cleanly |
+| US3 (P3)      | Phase 2 + US1 + US2 code merged (tests reference the controllers) | T041 commits cleanly |
+| US4 (P3)      | Phase 1                                                           | T005 commits cleanly |
 
 ### Parallel opportunities
 
@@ -708,12 +757,12 @@ Task: T014 HealthResponse record   → src/TrackFlow.Application/Health/Dtos/Hea
 
 ### Parallel team strategy
 
-| Developer | Lane |
-|---|---|
-| A | US1 (HealthController) + Phase 7 polish |
-| B | US2 (AuthController, WhoAmIController) |
-| C | US3 (all three test projects) |
-| D | US4 (frontend scaffold) |
+| Developer | Lane                                    |
+| --------- | --------------------------------------- |
+| A         | US1 (HealthController) + Phase 7 polish |
+| B         | US2 (AuthController, WhoAmIController)  |
+| C         | US3 (all three test projects)           |
+| D         | US4 (frontend scaffold)                 |
 
 All four can start as soon as Phase 2 closes. Phase 1 + Phase 2 should be done by a single developer (B is fine) to avoid project-file merge conflicts.
 

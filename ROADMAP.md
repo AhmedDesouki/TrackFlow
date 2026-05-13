@@ -68,7 +68,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 000 — Foundation
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Create .NET solution with 4 projects (Domain, Application, Infrastructure, API)
