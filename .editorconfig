@@ -17,6 +17,13 @@ dotnet_diagnostic.IDE0005.severity = warning
 [tests/**/*.cs]
 dotnet_diagnostic.CA1062.severity = none
 
+[src/**/Persistence/Migrations/*.cs]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1814.severity = none
+
+[src/TrackFlow.API/**/*.cs]
+dotnet_diagnostic.CA1515.severity = none
+
 [*.{json,yml,yaml,ts,tsx,js,jsx,css}]
 indent_style = space
 indent_size = 2
