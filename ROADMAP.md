@@ -87,7 +87,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 001 — Shell
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Integrate the exported `AppShell`, `MainNav`, and `UserMenu` components

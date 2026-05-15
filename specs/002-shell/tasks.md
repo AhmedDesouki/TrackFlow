@@ -245,13 +245,13 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 ### Tests for US1
 
-- [ ] T017 [P] [US1] Create `frontend/src/__tests__/auth/sessionStorage.test.ts`. Cover: (a) `writeSession` + `readSession` round-trips a valid session; (b) `readSession` returns `null` when the key is absent; (c) `readSession` returns `null` and calls `removeItem` when JSON is malformed; (d) `readSession` returns `null` when `tokenType !== 'Bearer'`; (e) `readSession` returns `null` when `expiresAt` is in the past. Use `vi.useFakeTimers()` to control `Date.now()` for case (e). Acceptance: all 5 cases pass.
-- [ ] T018 [P] [US1] Create `frontend/src/__tests__/auth/returnTo.test.ts`. Cover every example row in `contracts/routes.md` "Examples" table for `validateReturnTo`: `null`, `""`, `/dashboard`, `/projects`, `/projects/123`, `//evil.example/dashboard`, `https://evil.example/dashboard`, `javascript:alert(1)`, `/admin`, `dashboard`. Each assertion checks the exact return value (`'/dashboard'` for the failure cases; the input string for the success cases). Acceptance: 10 cases pass.
-- [ ] T019 [P] [US1] Create `frontend/src/__tests__/routes/ProtectedRoute.test.tsx`. Render `<MemoryRouter initialEntries={['/dashboard']}><AuthProvider><Routes>...</Routes></AuthProvider></MemoryRouter>` with two cases: (a) no session in localStorage → expect the rendered output to contain the navigation marker `to=/login?returnTo=%2Fdashboard` (use `useLocation` in a probe component to assert), (b) session present in localStorage → expect the child `<div data-testid="protected">ok</div>` to render. Acceptance: both cases pass.
+- [x] T017 [P] [US1] Create `frontend/src/__tests__/auth/sessionStorage.test.ts`. Cover: (a) `writeSession` + `readSession` round-trips a valid session; (b) `readSession` returns `null` when the key is absent; (c) `readSession` returns `null` and calls `removeItem` when JSON is malformed; (d) `readSession` returns `null` when `tokenType !== 'Bearer'`; (e) `readSession` returns `null` when `expiresAt` is in the past. Use `vi.useFakeTimers()` to control `Date.now()` for case (e). Acceptance: all 5 cases pass.
+- [x] T018 [P] [US1] Create `frontend/src/__tests__/auth/returnTo.test.ts`. Cover every example row in `contracts/routes.md` "Examples" table for `validateReturnTo`: `null`, `""`, `/dashboard`, `/projects`, `/projects/123`, `//evil.example/dashboard`, `https://evil.example/dashboard`, `javascript:alert(1)`, `/admin`, `dashboard`. Each assertion checks the exact return value (`'/dashboard'` for the failure cases; the input string for the success cases). Acceptance: 10 cases pass.
+- [x] T019 [P] [US1] Create `frontend/src/__tests__/routes/ProtectedRoute.test.tsx`. Render `<MemoryRouter initialEntries={['/dashboard']}><AuthProvider><Routes>...</Routes></AuthProvider></MemoryRouter>` with two cases: (a) no session in localStorage → expect the rendered output to contain the navigation marker `to=/login?returnTo=%2Fdashboard` (use `useLocation` in a probe component to assert), (b) session present in localStorage → expect the child `<div data-testid="protected">ok</div>` to render. Acceptance: both cases pass.
 
 ### Implementation for US1
 
-- [ ] T020 [US1] Create `frontend/src/pages/auth/SignInPage.tsx` — the public `/login` page. Skeleton:
+- [x] T020 [US1] Create `frontend/src/pages/auth/SignInPage.tsx` — the public `/login` page. Skeleton:
 
   ```tsx
   import { useState } from 'react'
@@ -296,7 +296,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: file exists; the page renders without runtime errors; all the locked tokens are present.
 
-- [ ] T021 [US1] Create `frontend/src/pages/sections/DashboardStub.tsx`. Skeleton:
+- [x] T021 [US1] Create `frontend/src/pages/sections/DashboardStub.tsx`. Skeleton:
 
   ```tsx
   import { LayoutDashboard } from 'lucide-react'
@@ -317,7 +317,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: file exists; uses only locked tokens (violet/slate) and locked fonts; no new icons beyond `lucide-react` (R-012).
 
-- [ ] T022 [US1] Edit `frontend/src/routes/AppRouter.tsx` to register the public `/login` route and a protected `/dashboard` route. Update the `createBrowserRouter` call's array so it contains, in order:
+- [x] T022 [US1] Edit `frontend/src/routes/AppRouter.tsx` to register the public `/login` route and a protected `/dashboard` route. Update the `createBrowserRouter` call's array so it contains, in order:
 
   ```ts
   { path: '/',          element: <RootRedirect /> },                                  // small helper component below
@@ -333,9 +333,9 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Also add a `RootRedirect` component inside the same file: it reads `useAuth().session` and `useAuth().isLoading`; if loading returns `null`; if session exists returns `<Navigate to="/dashboard" replace />`; else returns `<Navigate to="/login" replace />`. Imports needed at the top of the file: `SignInPage`, `DashboardStub`, `useAuth`. Acceptance: navigating to `/` while signed out lands on `/login`; signing in routes to `/dashboard` showing the shell + user menu.
 
-- [ ] T023 [US1] Create `frontend/src/__tests__/auth/SignInPage.test.tsx`. Cover: (a) renders the email and password labels and the submit button; (b) submitting valid credentials calls the API client (mock `signIn` on a wrapping `<AuthProvider>` substitute, OR mock `globalThis.fetch` to return 200 with a fake AuthResponse), and on success the URL navigates to the validated `returnTo` or `/dashboard`; (c) on a 401 credential result, the alert contains the exact text "Incorrect email or password."; (d) on a thrown fetch (offline simulation), the alert contains "We couldn't reach TrackFlow. Please try again." and the submit button is re-enabled (no auto-retry observable in the next 100ms); (e) the submit button is disabled while a submission is pending. Use `@testing-library/react` + `userEvent`. Acceptance: 5 cases pass; no test relies on real network.
-- [ ] T024 [US1] Create `frontend/src/__tests__/a11y/signin.axe.test.tsx`. Render `<MemoryRouter><SignInPage /></MemoryRouter>` and run `await axe(container, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa'] } })`; assert `expect(results).toHaveNoViolations()`. Acceptance: passes with zero violations (SC-010).
-- [ ] T025 [US1] Manual demo step: run `dotnet run --project src/TrackFlow.API` in one terminal and `cd frontend && npm run dev` in another. With a pre-registered account (or one created via Swagger / curl to `/api/v1/auth/register`), navigate to `http://localhost:5173/`, observe the redirect to `/login`, sign in, observe the redirect to `/dashboard` with the shell, the email-derived name in the user menu, and Dashboard active. Acceptance: every step in this demo flow succeeds; quickstart.md section "1." (pre-existing-account variant) passes.
+- [x] T023 [US1] Create `frontend/src/__tests__/auth/SignInPage.test.tsx`. Cover: (a) renders the email and password labels and the submit button; (b) submitting valid credentials calls the API client (mock `signIn` on a wrapping `<AuthProvider>` substitute, OR mock `globalThis.fetch` to return 200 with a fake AuthResponse), and on success the URL navigates to the validated `returnTo` or `/dashboard`; (c) on a 401 credential result, the alert contains the exact text "Incorrect email or password."; (d) on a thrown fetch (offline simulation), the alert contains "We couldn't reach TrackFlow. Please try again." and the submit button is re-enabled (no auto-retry observable in the next 100ms); (e) the submit button is disabled while a submission is pending. Use `@testing-library/react` + `userEvent`. Acceptance: 5 cases pass; no test relies on real network.
+- [x] T024 [US1] Create `frontend/src/__tests__/a11y/signin.axe.test.tsx`. Render `<MemoryRouter><SignInPage /></MemoryRouter>` and run `await axe(container, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa'] } })`; assert `expect(results).toHaveNoViolations()`. Acceptance: passes with zero violations (SC-010).
+- [x] T025 [US1] Manual demo step: run `dotnet run --project src/TrackFlow.API` in one terminal and `cd frontend && npm run dev` in another. With a pre-registered account (or one created via Swagger / curl to `/api/v1/auth/register`), navigate to `http://localhost:5173/`, observe the redirect to `/login`, sign in, observe the redirect to `/dashboard` with the shell, the email-derived name in the user menu, and Dashboard active. Acceptance: every step in this demo flow succeeds; quickstart.md section "1." (pre-existing-account variant) passes.
 
 **Checkpoint**: US1 is independently demoable. The MVP slice is complete.
 
@@ -349,11 +349,11 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 ### Tests for US2
 
-- [ ] T026 [P] [US2] Create `frontend/src/__tests__/auth/passwordPolicy.test.ts`. Cover: (a) `"swift-river-7"` → `{ ok: true, reasons: [] }`; (b) `"short9a"` → `ok: false` with reason mentioning length; (c) `"no-digits-here"` → `ok: false` with reason mentioning digit; (d) `"NODIGITSORLOWER1"` → `ok: false` with reason mentioning lowercase; (e) `"x".repeat(9) + "1"` → `ok: false`, reason length-related (boundary at exactly 9). Acceptance: all 5 cases pass.
+- [x] T026 [P] [US2] Create `frontend/src/__tests__/auth/passwordPolicy.test.ts`. Cover: (a) `"swift-river-7"` → `{ ok: true, reasons: [] }`; (b) `"short9a"` → `ok: false` with reason mentioning length; (c) `"no-digits-here"` → `ok: false` with reason mentioning digit; (d) `"NODIGITSORLOWER1"` → `ok: false` with reason mentioning lowercase; (e) `"x".repeat(9) + "1"` → `ok: false`, reason length-related (boundary at exactly 9). Acceptance: all 5 cases pass.
 
 ### Implementation for US2
 
-- [ ] T027 [P] [US2] Create `frontend/src/auth/passwordPolicy.ts`. Skeleton:
+- [x] T027 [P] [US2] Create `frontend/src/auth/passwordPolicy.ts`. Skeleton:
 
   ```ts
   export interface PasswordCheck { ok: boolean; reasons: string[] }
@@ -368,7 +368,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Mirrors Foundation server policy (R-005 in Foundation; R-009 in this spec; FR-013). Acceptance: file exports `PasswordCheck` and `validatePassword`.
 
-- [ ] T028 [US2] Create `frontend/src/pages/auth/RegisterPage.tsx` — the public `/register` page. Same layout/styling rules as `SignInPage` (locked tokens, locked fonts, centered card). Skeleton:
+- [x] T028 [US2] Create `frontend/src/pages/auth/RegisterPage.tsx` — the public `/register` page. Same layout/styling rules as `SignInPage` (locked tokens, locked fonts, centered card). Skeleton:
 
   ```tsx
   import { useState } from 'react'
@@ -404,11 +404,11 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: file exists; renders without errors; all alerts have `role="alert"`.
 
-- [ ] T029 [US2] Register the `/register` route in `frontend/src/routes/AppRouter.tsx`. Add `{ path: '/register', element: <RegisterPage /> }` immediately after the `/login` entry in the route array. Import `RegisterPage`. Acceptance: navigating to `/register` while signed out renders the page; signing up routes to `/dashboard`.
+- [x] T029 [US2] Register the `/register` route in `frontend/src/routes/AppRouter.tsx`. Add `{ path: '/register', element: <RegisterPage /> }` immediately after the `/login` entry in the route array. Import `RegisterPage`. Acceptance: navigating to `/register` while signed out renders the page; signing up routes to `/dashboard`.
 
-- [ ] T030 [US2] Create `frontend/src/__tests__/auth/RegisterPage.test.tsx`. Cover: (a) renders the email and password fields and the password-policy bullet list when the password is non-empty; (b) submit button is disabled when password fails the policy; (c) on a successful submit (mocked `register` returning `ok`) the URL navigates to `/dashboard`; (d) on a 409 the alert text matches exactly "An account with that email already exists. Try signing in instead."; (e) on a transport error the alert text matches "We couldn't reach TrackFlow. Please try again.". Acceptance: 5 cases pass.
+- [x] T030 [US2] Create `frontend/src/__tests__/auth/RegisterPage.test.tsx`. Cover: (a) renders the email and password fields and the password-policy bullet list when the password is non-empty; (b) submit button is disabled when password fails the policy; (c) on a successful submit (mocked `register` returning `ok`) the URL navigates to `/dashboard`; (d) on a 409 the alert text matches exactly "An account with that email already exists. Try signing in instead."; (e) on a transport error the alert text matches "We couldn't reach TrackFlow. Please try again.". Acceptance: 5 cases pass.
 
-- [ ] T031 [US2] Create `frontend/src/__tests__/a11y/register.axe.test.tsx`. Same shape as T024 but for `<RegisterPage />`. Acceptance: zero violations.
+- [x] T031 [US2] Create `frontend/src/__tests__/a11y/register.axe.test.tsx`. Same shape as T024 but for `<RegisterPage />`. Acceptance: zero violations.
 
 **Checkpoint**: New users can self-onboard end-to-end.
 
@@ -422,15 +422,15 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 ### Implementation for US3
 
-- [ ] T032 [P] [US3] Create `frontend/src/pages/sections/TimeTrackerStub.tsx`. Same template as `DashboardStub` from T021 but: icon `Timer` from `lucide-react`; heading "Time Tracker"; paragraph "Time-tracking ships in Spec 002 — Time Tracker. This placeholder confirms the route resolves inside the authenticated shell." Acceptance: file exists; uses only locked tokens.
-- [ ] T033 [P] [US3] Create `frontend/src/pages/sections/ProjectsStub.tsx`. Icon `FolderKanban`; heading "Projects & Clients"; paragraph mentions Spec 003.
-- [ ] T034 [P] [US3] Create `frontend/src/pages/sections/ReportsStub.tsx`. Icon `FileBarChart2`; heading "Reports & Invoices"; paragraph mentions Spec 005.
-- [ ] T035 [P] [US3] Create `frontend/src/pages/sections/TeamStub.tsx`. Icon `Users2`; heading "Team Management"; paragraph mentions Spec 006.
-- [ ] T036 [P] [US3] Create `frontend/src/pages/sections/NotificationsStub.tsx`. Icon `Bell`; heading "Notifications"; paragraph: "A real notifications feed ships in a later spec. The badge will display real unread counts then; for now it stays empty."
-- [ ] T037 [P] [US3] Create `frontend/src/pages/NotFoundStub.tsx`. Icon `Compass` (or another lucide icon); heading "Page not found"; paragraph "The page you were looking for doesn't exist. Use the navigation to get somewhere useful."
-- [ ] T038 [US3] Edit `frontend/src/routes/AppRouter.tsx` to register the remaining five section routes and the catch-all. Inside the protected route children array, append: `{ path: 'time-tracker', element: <TimeTrackerStub /> }, { path: 'projects', element: <ProjectsStub /> }, { path: 'reports', element: <ReportsStub /> }, { path: 'team', element: <TeamStub /> }, { path: 'notifications', element: <NotificationsStub /> }`. Add a sibling protected route entry with `{ path: '*', element: <NotFoundStub /> }` so unknown protected paths render the in-shell 404. Import all six new components. Acceptance: clicking each nav item routes correctly; an unknown URL like `/wat` while signed in renders `NotFoundStub` inside the shell.
-- [ ] T039 [US3] Create `frontend/src/__tests__/routes/ShellLayout.test.tsx`. Cover: (a) at `/dashboard`, the `NavigationItem[]` passed to `<AppShell>` has `isActive: true` exactly on Dashboard; (b) at `/projects`, only Projects & Clients is active; (c) at `/projects/123` (prefix match), Projects & Clients is still active (R-010); (d) at `/wat`, no item is active (`isActive === false` everywhere). Strategy: spy on the `<AppShell>` props by partially mocking `'../../../product-plan/shell/components'` with a stub that records `props.navigationItems` to a test variable. Acceptance: 4 cases pass.
-- [ ] T040 [US3] Create `frontend/src/__tests__/a11y/sections.axe.test.tsx`. For each of the six section stubs and the `NotFoundStub`, render the component (wrapped in `<MemoryRouter>` and a minimal stand-in for the shell — a div with the page's `lang` attribute) and run the same axe scan as T024. Acceptance: each screen reports zero violations.
+- [x] T032 [P] [US3] Create `frontend/src/pages/sections/TimeTrackerStub.tsx`. Same template as `DashboardStub` from T021 but: icon `Timer` from `lucide-react`; heading "Time Tracker"; paragraph "Time-tracking ships in Spec 002 — Time Tracker. This placeholder confirms the route resolves inside the authenticated shell." Acceptance: file exists; uses only locked tokens.
+- [x] T033 [P] [US3] Create `frontend/src/pages/sections/ProjectsStub.tsx`. Icon `FolderKanban`; heading "Projects & Clients"; paragraph mentions Spec 003.
+- [x] T034 [P] [US3] Create `frontend/src/pages/sections/ReportsStub.tsx`. Icon `FileBarChart2`; heading "Reports & Invoices"; paragraph mentions Spec 005.
+- [x] T035 [P] [US3] Create `frontend/src/pages/sections/TeamStub.tsx`. Icon `Users2`; heading "Team Management"; paragraph mentions Spec 006.
+- [x] T036 [P] [US3] Create `frontend/src/pages/sections/NotificationsStub.tsx`. Icon `Bell`; heading "Notifications"; paragraph: "A real notifications feed ships in a later spec. The badge will display real unread counts then; for now it stays empty."
+- [x] T037 [P] [US3] Create `frontend/src/pages/NotFoundStub.tsx`. Icon `Compass` (or another lucide icon); heading "Page not found"; paragraph "The page you were looking for doesn't exist. Use the navigation to get somewhere useful."
+- [x] T038 [US3] Edit `frontend/src/routes/AppRouter.tsx` to register the remaining five section routes and the catch-all. Inside the protected route children array, append: `{ path: 'time-tracker', element: <TimeTrackerStub /> }, { path: 'projects', element: <ProjectsStub /> }, { path: 'reports', element: <ReportsStub /> }, { path: 'team', element: <TeamStub /> }, { path: 'notifications', element: <NotificationsStub /> }`. Add a sibling protected route entry with `{ path: '*', element: <NotFoundStub /> }` so unknown protected paths render the in-shell 404. Import all six new components. Acceptance: clicking each nav item routes correctly; an unknown URL like `/wat` while signed in renders `NotFoundStub` inside the shell.
+- [x] T039 [US3] Create `frontend/src/__tests__/routes/ShellLayout.test.tsx`. Cover: (a) at `/dashboard`, the `NavigationItem[]` passed to `<AppShell>` has `isActive: true` exactly on Dashboard; (b) at `/projects`, only Projects & Clients is active; (c) at `/projects/123` (prefix match), Projects & Clients is still active (R-010); (d) at `/wat`, no item is active (`isActive === false` everywhere). Strategy: spy on the `<AppShell>` props by partially mocking `'../../../product-plan/shell/components'` with a stub that records `props.navigationItems` to a test variable. Acceptance: 4 cases pass.
+- [x] T040 [US3] Create `frontend/src/__tests__/a11y/sections.axe.test.tsx`. For each of the six section stubs and the `NotFoundStub`, render the component (wrapped in `<MemoryRouter>` and a minimal stand-in for the shell — a div with the page's `lang` attribute) and run the same axe scan as T024. Acceptance: each screen reports zero violations.
 
 **Checkpoint**: Navigation is the spine the rest of Phase 1 depends on. After this checkpoint, US4 and US5 finish the spec.
 
@@ -444,8 +444,8 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 ### Implementation for US4
 
-- [ ] T041 [US4] Verify `frontend/src/shell/ShellLayout.tsx` from T012 already wires `onLogout` to call `signOut()` and then `navigate('/login')`. If it does, this task is a no-op except to add an inline code comment `// FR-016 / FR-021` next to that handler. If the wiring is missing, add it now. Acceptance: clicking "Sign out" in a manual demo clears the localStorage key and routes to `/login` in one user gesture.
-- [ ] T042 [US4] Create `frontend/src/__tests__/routes/signOut.test.tsx`. Render the shell wrapped in `<MemoryRouter initialEntries={['/dashboard']}>` with a pre-populated session in `localStorage`. Find the sign-out trigger by its accessible role/name and click. Assert: (a) `localStorage.getItem('trackflow.session.v1')` is `null` after the click; (b) the rendered URL location is `/login`. Use `userEvent.setup()`. Acceptance: both assertions pass.
+- [x] T041 [US4] Verify `frontend/src/shell/ShellLayout.tsx` from T012 already wires `onLogout` to call `signOut()` and then `navigate('/login')`. If it does, this task is a no-op except to add an inline code comment `// FR-016 / FR-021` next to that handler. If the wiring is missing, add it now. Acceptance: clicking "Sign out" in a manual demo clears the localStorage key and routes to `/login` in one user gesture.
+- [x] T042 [US4] Create `frontend/src/__tests__/routes/signOut.test.tsx`. Render the shell wrapped in `<MemoryRouter initialEntries={['/dashboard']}>` with a pre-populated session in `localStorage`. Find the sign-out trigger by its accessible role/name and click. Assert: (a) `localStorage.getItem('trackflow.session.v1')` is `null` after the click; (b) the rendered URL location is `/login`. Use `userEvent.setup()`. Acceptance: both assertions pass.
 
 **Checkpoint**: Sign-out is end-to-end safe.
 
@@ -459,8 +459,8 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 ### Implementation for US5
 
-- [ ] T043 [US5] Confirm `frontend/src/auth/sessionStorage.ts` (T007) already implements the "expiresAt in the past → return null + clear" branch. If a test or code review reveals it doesn't, fix it now and re-run the sessionStorage tests from T017. Acceptance: T017 case (e) passes.
-- [ ] T044 [US5] Extend `frontend/src/api/client.ts` (T010) with an exported helper `attachSessionInvalidator(onInvalidate: () => void)`. When the helper is registered, any `postJson`/`getJson` call that returns a 401 also invokes `onInvalidate()` once. Skeleton:
+- [x] T043 [US5] Confirm `frontend/src/auth/sessionStorage.ts` (T007) already implements the "expiresAt in the past → return null + clear" branch. If a test or code review reveals it doesn't, fix it now and re-run the sessionStorage tests from T017. Acceptance: T017 case (e) passes.
+- [x] T044 [US5] Extend `frontend/src/api/client.ts` (T010) with an exported helper `attachSessionInvalidator(onInvalidate: () => void)`. When the helper is registered, any `postJson`/`getJson` call that returns a 401 also invokes `onInvalidate()` once. Skeleton:
 
   ```ts
   let invalidator: (() => void) | null = null
@@ -471,15 +471,15 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Edit `frontend/src/auth/AuthContext.tsx` (T011) to call `attachSessionInvalidator(() => { clearSession(); setSession(null) })` inside a `useEffect` on mount. Acceptance: when a protected API call returns 401 after sign-in, the in-memory `session` becomes `null` and the localStorage key is removed.
 
-- [ ] T045 [US5] Confirm that `ProtectedRoute.tsx` (T013) already encodes `location.pathname + location.search` into the `returnTo` query parameter when redirecting. If it doesn't, add it now. Acceptance: redirecting from `/projects?x=1` produces `/login?returnTo=%2Fprojects%3Fx%3D1`.
-- [ ] T046 [US5] Create `frontend/src/__tests__/auth/sessionExpiry.test.tsx`. Cover three scenarios:
+- [x] T045 [US5] Confirm that `ProtectedRoute.tsx` (T013) already encodes `location.pathname + location.search` into the `returnTo` query parameter when redirecting. If it doesn't, add it now. Acceptance: redirecting from `/projects?x=1` produces `/login?returnTo=%2Fprojects%3Fx%3D1`.
+- [x] T046 [US5] Create `frontend/src/__tests__/auth/sessionExpiry.test.tsx`. Cover three scenarios:
   - (a) **Reload-after-expiry**: write a session into `localStorage` with `expiresAt` in the past; render `<AppRouter>` (mock `BrowserRouter` with `<MemoryRouter initialEntries={['/projects']}>`); after the initial `AuthProvider` effect, assert the rendered URL is `/login?returnTo=%2Fprojects`.
   - (b) **Mid-session 401**: write a valid session; render the protected `/dashboard`; simulate a `fetch` mock returning 401 on a call to `/api/v1/whoami`; assert `localStorage.getItem('trackflow.session.v1')` is `null` afterward; assert the URL becomes `/login?returnTo=%2Fdashboard`.
   - (c) **Healthy reload**: write a valid future-dated session; render the protected `/dashboard`; assert the dashboard heading is in the DOM (no redirect).
 
   Acceptance: all three cases pass.
 
-- [ ] T047 [US5] Edit `frontend/src/__tests__/a11y/allScreens.axe.test.tsx` (create this file if T024/T031/T040 chose to leave it un-consolidated) to assert WCAG 2.1 AA on the authenticated `ShellLayout` wrapping each section stub with a mock session, plus the in-shell `NotFoundStub`. The acceptance is one consolidated a11y file that runs every screen scan — combine if you wish, or keep one-per-screen; the SC-010 gate is that zero violations are emitted across all spec-introduced screens. Acceptance: `npm test` passes the a11y block end-to-end.
+- [x] T047 [US5] Edit `frontend/src/__tests__/a11y/allScreens.axe.test.tsx` (create this file if T024/T031/T040 chose to leave it un-consolidated) to assert WCAG 2.1 AA on the authenticated `ShellLayout` wrapping each section stub with a mock session, plus the in-shell `NotFoundStub`. The acceptance is one consolidated a11y file that runs every screen scan — combine if you wish, or keep one-per-screen; the SC-010 gate is that zero violations are emitted across all spec-introduced screens. Acceptance: `npm test` passes the a11y block end-to-end.
 
 **Checkpoint**: All five user stories are independently demonstrable and the WCAG 2.1 AA gate is satisfied.
 
@@ -487,13 +487,13 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T048 [P] Add an `.env.example` file to `frontend/.env.example` documenting `VITE_API_BASE_URL` (default `http://localhost:5141`). Acceptance: file exists; not git-ignored.
-- [ ] T049 [P] Update `frontend/.gitignore` if needed to keep `frontend/.env` ignored while committing `frontend/.env.example`. Acceptance: `.env` is ignored, `.env.example` is tracked.
-- [ ] T050 Confirm the Foundation `Cors:AllowedOrigins` list in `src/TrackFlow.API/appsettings.Development.json` includes `http://localhost:5173` (the Vite dev origin). If absent, add it to the local config only and open a note for the Foundation spec to be amended; **do not silently edit a Foundation contract** (A-009). Acceptance: from a clean `dotnet run`, the frontend sign-in form succeeds without a CORS error.
-- [ ] T051 Append a line to the top of `CHANGELOG.md` (create it at the repo root if it does not exist): `- Spec 001 — Shell: authenticated shell, register/sign-in/sign-out, six section stubs, returnTo allow-list, WCAG 2.1 AA gate on CI.` Acceptance: file exists; the new line is the first non-heading bullet.
-- [ ] T052 Update `ROADMAP.md` Spec 001 — Shell status from `☐ Not Started` to `✅ Complete` (line 90 of `ROADMAP.md`). Acceptance: the line reads `**Status:** ✅ Complete`.
-- [ ] T053 Run the full quickstart demo end-to-end against a fresh `dotnet ef database update` + fresh frontend install. Walk through all 8 steps in `specs/002-shell/quickstart.md`. Acceptance: every step succeeds with no manual workarounds. If any step fails, do NOT close the spec — file a follow-up task.
-- [ ] T054 Run `dotnet test` from the repo root and `npm test` from `frontend/`. Both must report zero failures and the a11y block must report zero violations. Acceptance: green on both.
+- [x] T048 [P] Add an `.env.example` file to `frontend/.env.example` documenting `VITE_API_BASE_URL` (default `http://localhost:5141`). Acceptance: file exists; not git-ignored.
+- [x] T049 [P] Update `frontend/.gitignore` if needed to keep `frontend/.env` ignored while committing `frontend/.env.example`. Acceptance: `.env` is ignored, `.env.example` is tracked.
+- [x] T050 Confirm the Foundation `Cors:AllowedOrigins` list in `src/TrackFlow.API/appsettings.Development.json` includes `http://localhost:5173` (the Vite dev origin). If absent, add it to the local config only and open a note for the Foundation spec to be amended; **do not silently edit a Foundation contract** (A-009). Acceptance: from a clean `dotnet run`, the frontend sign-in form succeeds without a CORS error.
+- [x] T051 Append a line to the top of `CHANGELOG.md` (create it at the repo root if it does not exist): `- Spec 001 — Shell: authenticated shell, register/sign-in/sign-out, six section stubs, returnTo allow-list, WCAG 2.1 AA gate on CI.` Acceptance: file exists; the new line is the first non-heading bullet.
+- [x] T052 Update `ROADMAP.md` Spec 001 — Shell status from `☐ Not Started` to `✅ Complete` (line 90 of `ROADMAP.md`). Acceptance: the line reads `**Status:** ✅ Complete`.
+- [x] T053 Run the full quickstart demo end-to-end against a fresh `dotnet ef database update` + fresh frontend install. Walk through all 8 steps in `specs/002-shell/quickstart.md`. Acceptance: every step succeeds with no manual workarounds. If any step fails, do NOT close the spec — file a follow-up task.
+- [x] T054 Run `dotnet test` from the repo root and `npm test` from `frontend/`. Both must report zero failures and the a11y block must report zero violations. Acceptance: green on both.
 
 ---
 
