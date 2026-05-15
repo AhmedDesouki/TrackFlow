@@ -1,0 +1,91 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render } from '@testing-library/react'
+import { axe } from 'vitest-axe'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from '../../auth/AuthContext'
+import { ShellLayout } from '../../shell/ShellLayout'
+import { DashboardStub } from '../../pages/sections/DashboardStub'
+import { TimeTrackerStub } from '../../pages/sections/TimeTrackerStub'
+import { ProjectsStub } from '../../pages/sections/ProjectsStub'
+import { ReportsStub } from '../../pages/sections/ReportsStub'
+import { TeamStub } from '../../pages/sections/TeamStub'
+import { NotificationsStub } from '../../pages/sections/NotificationsStub'
+import { NotFoundStub } from '../../pages/NotFoundStub'
+import { writeSession } from '../../auth/sessionStorage'
+import type { Session } from '../../auth/sessionStorage'
+import type { NavigationItem } from '../../../../product-plan/shell/components'
+
+vi.mock('../../../../product-plan/shell/components', () => ({
+  AppShell: ({ children }: { navigationItems: NavigationItem[]; children: React.ReactNode }) => (
+    <div lang="en" data-testid="shell">{children}</div>
+  ),
+}))
+
+const axeOptions = {
+  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+} as const
+
+const futureDate = new Date(Date.now() + 3600 * 1000)
+const session: Session = {
+  accessToken: 'tok',
+  tokenType: 'Bearer',
+  userId: 'uid',
+  email: 'test@example.com',
+  expiresAt: futureDate,
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  writeSession(session)
+})
+
+function renderInShell(path: string, Element: React.ComponentType) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <Routes>
+          <Route element={<ShellLayout />}>
+            <Route path={path} element={<Element />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>
+  )
+}
+
+describe('Authenticated shell screens — WCAG 2.1 AA', () => {
+  it('DashboardStub in shell has no violations', async () => {
+    const { container } = renderInShell('/dashboard', DashboardStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+
+  it('TimeTrackerStub in shell has no violations', async () => {
+    const { container } = renderInShell('/time-tracker', TimeTrackerStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+
+  it('ProjectsStub in shell has no violations', async () => {
+    const { container } = renderInShell('/projects', ProjectsStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+
+  it('ReportsStub in shell has no violations', async () => {
+    const { container } = renderInShell('/reports', ReportsStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+
+  it('TeamStub in shell has no violations', async () => {
+    const { container } = renderInShell('/team', TeamStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+
+  it('NotificationsStub in shell has no violations', async () => {
+    const { container } = renderInShell('/notifications', NotificationsStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+
+  it('NotFoundStub in shell has no violations', async () => {
+    const { container } = renderInShell('/wat', NotFoundStub)
+    expect(await axe(container, axeOptions)).toHaveNoViolations()
+  })
+})
