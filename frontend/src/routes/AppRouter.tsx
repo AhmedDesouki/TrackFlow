@@ -6,6 +6,12 @@ import { useAuth } from '../auth/AuthContext'
 import { SignInPage } from '../pages/auth/SignInPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { DashboardStub } from '../pages/sections/DashboardStub'
+import { TimeTrackerStub } from '../pages/sections/TimeTrackerStub'
+import { ProjectsStub } from '../pages/sections/ProjectsStub'
+import { ReportsStub } from '../pages/sections/ReportsStub'
+import { TeamStub } from '../pages/sections/TeamStub'
+import { NotificationsStub } from '../pages/sections/NotificationsStub'
+import { NotFoundStub } from '../pages/NotFoundStub'
 
 function RootRedirect() {
   const { session, isLoading } = useAuth()
@@ -22,10 +28,15 @@ const router = createBrowserRouter([
     path: '/',
     element: <ProtectedRoute><ShellLayout /></ProtectedRoute>,
     children: [
-      { path: 'dashboard', element: <DashboardStub /> },
+      { path: 'dashboard',     element: <DashboardStub /> },
+      { path: 'time-tracker',  element: <TimeTrackerStub /> },
+      { path: 'projects',      element: <ProjectsStub /> },
+      { path: 'reports',       element: <ReportsStub /> },
+      { path: 'team',          element: <TeamStub /> },
+      { path: 'notifications', element: <NotificationsStub /> },
+      { path: '*',             element: <NotFoundStub /> },
     ],
   },
-  // remaining section routes added in T038
 ])
 
 export function AppRouter() {
