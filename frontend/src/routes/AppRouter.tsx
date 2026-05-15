@@ -4,6 +4,7 @@ import { ProtectedRoute } from './ProtectedRoute'
 import { ShellLayout } from '../shell/ShellLayout'
 import { useAuth } from '../auth/AuthContext'
 import { SignInPage } from '../pages/auth/SignInPage'
+import { RegisterPage } from '../pages/auth/RegisterPage'
 import { DashboardStub } from '../pages/sections/DashboardStub'
 
 function RootRedirect() {
@@ -16,6 +17,7 @@ function RootRedirect() {
 const router = createBrowserRouter([
   { path: '/', element: <RootRedirect /> },
   { path: '/login', element: <SignInPage /> },
+  { path: '/register', element: <RegisterPage /> },
   {
     path: '/',
     element: <ProtectedRoute><ShellLayout /></ProtectedRoute>,
