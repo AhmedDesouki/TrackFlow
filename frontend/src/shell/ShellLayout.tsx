@@ -8,7 +8,9 @@ export function ShellLayout() {
   const navigate = useNavigate()
   const { session, signOut } = useAuth()
   const active = deriveActiveItem(pathname)
-  const items: NavigationItem[] = NAV_ITEMS_BASE.map(i => ({ ...i, isActive: i === active }))
+  const items: NavigationItem[] = NAV_ITEMS_BASE
+    .filter(i => i.href !== '/notifications')
+    .map(i => ({ ...i, isActive: i === active }))
   const name = session ? session.email.split('@')[0] : 'User'
   return (
     <AppShell
