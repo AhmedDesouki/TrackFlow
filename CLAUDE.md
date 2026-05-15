@@ -151,15 +151,18 @@ Every architectural decision should keep these possible:
 
 <!-- SPECKIT START -->
 
-**Active spec**: `001-foundation` — Spec 000 — Foundation (Phase 1).
+**Active spec**: `002-shell` — Spec 001 — Shell (Phase 1).
 
 For technologies, project structure, conventions, and shell commands relevant to the
 currently active spec, read in order:
 
-1. `specs/001-foundation/plan.md` — Technical Context, Constitution Check, source layout
-2. `specs/001-foundation/research.md` — package choices and rationale (R-001 to R-014)
-3. `specs/001-foundation/data-model.md` — `Timestamps` value object, `ApplicationUser`, DTOs
-4. `specs/001-foundation/contracts/` — OpenAPI shapes for `/api/v1/health`, `/api/v1/auth/*`, `/api/v1/whoami`
-5. `specs/001-foundation/quickstart.md` — first-run commands and demo script
+1. `specs/002-shell/plan.md` — Technical Context, Constitution Check, frontend layout
+2. `specs/002-shell/research.md` — router, test stack, a11y gate, storage choices (R-001 to R-013)
+3. `specs/002-shell/data-model.md` — client-side `Session`, `NavigationItem`, `ApiResult` types
+4. `specs/002-shell/contracts/` — `session-storage.md`, `routes.md` (incl. `returnTo` allow-list), `a11y-ci.md`
+5. `specs/002-shell/quickstart.md` — first-run commands and the 8-step demo script
+
+Foundation spec (`specs/001-foundation/`) remains the source of truth for the API surface
+this spec consumes; do not silently amend it.
 
 <!-- SPECKIT END -->
