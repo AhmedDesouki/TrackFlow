@@ -36,10 +36,10 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 **Purpose**: Install the dependencies, set up the test runner, and create the empty directory tree.
 
-- [ ] T001 Add runtime + dev dependencies in `frontend/package.json` by running this single command from the `frontend/` directory: `npm install react-router-dom@^6.28.0 && npm install -D vitest@^2 @testing-library/react@^16 @testing-library/user-event@^14 @testing-library/jest-dom@^6 jsdom@^25 vitest-axe@^0.1`. Acceptance: `frontend/package.json` lists `react-router-dom` under `dependencies` and the five test packages under `devDependencies`; `frontend/package-lock.json` is updated; no other dependency changes.
-- [ ] T002 Add the `test` script to `frontend/package.json`. In the `scripts` block, append `"test": "vitest run"` and `"test:watch": "vitest"`. Acceptance: `npm test` from `frontend/` invokes Vitest (it will report "no tests" until later tasks add them).
-- [ ] T003 Configure Vitest by editing `frontend/vite.config.ts`. Add a `test` section: `test: { environment: 'jsdom', globals: true, setupFiles: ['./vitest.setup.ts'] }`. Also add `/// <reference types="vitest" />` as the first line. Acceptance: `npm test` runs without complaining about missing config; jsdom is used.
-- [ ] T004 [P] Create `frontend/vitest.setup.ts` with the exact content below. This registers `@testing-library/jest-dom` matchers and the `vitest-axe` accessibility matcher globally. Skeleton:
+- [x] T001 Add runtime + dev dependencies in `frontend/package.json` by running this single command from the `frontend/` directory: `npm install react-router-dom@^6.28.0 && npm install -D vitest@^2 @testing-library/react@^16 @testing-library/user-event@^14 @testing-library/jest-dom@^6 jsdom@^25 vitest-axe@^0.1`. Acceptance: `frontend/package.json` lists `react-router-dom` under `dependencies` and the five test packages under `devDependencies`; `frontend/package-lock.json` is updated; no other dependency changes.
+- [x] T002 Add the `test` script to `frontend/package.json`. In the `scripts` block, append `"test": "vitest run"` and `"test:watch": "vitest"`. Acceptance: `npm test` from `frontend/` invokes Vitest (it will report "no tests" until later tasks add them).
+- [x] T003 Configure Vitest by editing `frontend/vite.config.ts`. Add a `test` section: `test: { environment: 'jsdom', globals: true, setupFiles: ['./vitest.setup.ts'] }`. Also add `/// <reference types="vitest" />` as the first line. Acceptance: `npm test` runs without complaining about missing config; jsdom is used.
+- [x] T004 [P] Create `frontend/vitest.setup.ts` with the exact content below. This registers `@testing-library/jest-dom` matchers and the `vitest-axe` accessibility matcher globally. Skeleton:
 
   ```ts
   import '@testing-library/jest-dom/vitest'
@@ -50,8 +50,8 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: The file exists; `npm test` does not error on missing modules.
 
-- [ ] T005 [P] Create the empty directory tree under `frontend/src/`: `api/`, `auth/`, `routes/`, `shell/`, `pages/auth/`, `pages/sections/`. Add a `.gitkeep` file to each so the empty folders are committed. Acceptance: `git status` shows six new `.gitkeep` files under those directories.
-- [ ] T006 [P] Create the test directory tree under `frontend/src/__tests__/`: `auth/`, `routes/`, `a11y/`. Add a `.gitkeep` file to each. Acceptance: `git status` shows three new `.gitkeep` files under those directories.
+- [x] T005 [P] Create the empty directory tree under `frontend/src/`: `api/`, `auth/`, `routes/`, `shell/`, `pages/auth/`, `pages/sections/`. Add a `.gitkeep` file to each so the empty folders are committed. Acceptance: `git status` shows six new `.gitkeep` files under those directories.
+- [x] T006 [P] Create the test directory tree under `frontend/src/__tests__/`: `auth/`, `routes/`, `a11y/`. Add a `.gitkeep` file to each. Acceptance: `git status` shows three new `.gitkeep` files under those directories.
 
 ---
 
@@ -59,7 +59,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
 **Purpose**: Type definitions, infrastructure modules, and the empty router scaffold that every user story depends on. **No user-story work may begin until this phase is complete.**
 
-- [ ] T007 Create `frontend/src/auth/sessionStorage.ts` with three exported functions and the `Session` type. Skeleton:
+- [x] T007 Create `frontend/src/auth/sessionStorage.ts` with three exported functions and the `Session` type. Skeleton:
 
   ```ts
   export interface Session {
@@ -77,7 +77,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Behaviors per `contracts/session-storage.md`: `readSession()` returns `null` if the key is absent, malformed JSON, missing fields, has `tokenType !== 'Bearer'`, or `expiresAt <= now`; in the invalid cases it calls `clearSession()` first. `writeSession()` JSON-encodes the session with `expiresAt.toISOString()`. `clearSession()` calls `localStorage.removeItem(KEY)`. Acceptance: file exports the four symbols; no other side effects.
 
-- [ ] T008 Create `frontend/src/auth/returnTo.ts` with the `validateReturnTo` function. Skeleton:
+- [x] T008 Create `frontend/src/auth/returnTo.ts` with the `validateReturnTo` function. Skeleton:
 
   ```ts
   const ALLOW = ['dashboard', 'time-tracker', 'projects', 'reports', 'team', 'notifications'] as const
@@ -88,7 +88,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Apply exactly the seven rules listed in `contracts/routes.md` under "`returnTo` allow-list" (null, empty, no leading `/`, `//`, contains `:`, first segment not in `ALLOW`, otherwise return `raw`). Acceptance: file exports `validateReturnTo` only.
 
-- [ ] T009 Create `frontend/src/routes/routeTable.ts` exporting the shared navigation source of truth. Skeleton:
+- [x] T009 Create `frontend/src/routes/routeTable.ts` exporting the shared navigation source of truth. Skeleton:
 
   ```ts
   export interface NavItemBase { label: string; href: string }
@@ -107,7 +107,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: Both `NAV_ITEMS_BASE` and `deriveActiveItem` are exported; the array is in the exact label/order shown.
 
-- [ ] T010 Create `frontend/src/api/client.ts` exporting `ApiResult<T>` and a thin `request` function. Skeleton:
+- [x] T010 Create `frontend/src/api/client.ts` exporting `ApiResult<T>` and a thin `request` function. Skeleton:
 
   ```ts
   export type ApiResult<T> =
@@ -123,7 +123,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Behaviors: Build `${BASE_URL}${path}`. Set `Content-Type: application/json` on POSTs. If `accessToken` is provided, set `Authorization: Bearer ${accessToken}`. Wrap `fetch` in a `try/catch` — any thrown error returns `{ kind: 'transport', reason: 'offline' }`. On `response.ok`, parse JSON and return `{ kind: 'ok', value }`. On 401 return `{ kind: 'credential', status: 401 }`. On 400 or 409 parse the body as `ProblemDetails` and return `{ kind: 'validation', status, errors: problem.errors ?? {}, problem }`. On 5xx return `{ kind: 'transport', reason: 'server-error' }`. On other 4xx fall through to `{ kind: 'transport', reason: 'server-error' }`. Acceptance: matches `contracts/routes.md` "API client behavior on auth boundaries" table.
 
-- [ ] T011 Create `frontend/src/auth/AuthContext.tsx` with the provider and the `useAuth` hook. Skeleton:
+- [x] T011 Create `frontend/src/auth/AuthContext.tsx` with the provider and the `useAuth` hook. Skeleton:
 
   ```tsx
   import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
@@ -153,7 +153,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: `useAuth()` throws a clear error when called without a provider in the tree.
 
-- [ ] T012 Create `frontend/src/shell/ShellLayout.tsx` that wraps `<AppShell>` from `product-plan/`. Skeleton:
+- [x] T012 Create `frontend/src/shell/ShellLayout.tsx` that wraps `<AppShell>` from `product-plan/`. Skeleton:
 
   ```tsx
   import { useLocation, useNavigate, Outlet } from 'react-router-dom'
@@ -183,7 +183,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Notes: Do NOT modify `product-plan/shell/components/AppShell.tsx` (Constitution VII). Import path goes up three levels from `frontend/src/shell/`. Acceptance: `ShellLayout` renders without prop errors when wrapped in `<AuthProvider>` and `<MemoryRouter>`.
 
-- [ ] T013 Create `frontend/src/routes/ProtectedRoute.tsx`. Skeleton:
+- [x] T013 Create `frontend/src/routes/ProtectedRoute.tsx`. Skeleton:
 
   ```tsx
   import { Navigate, useLocation } from 'react-router-dom'
@@ -204,7 +204,7 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: When `session === null` and `isLoading === false`, the component renders `<Navigate>` to `/login?returnTo=…` with the current path encoded. When `session` is non-null, it renders its children.
 
-- [ ] T014 Create `frontend/src/routes/AppRouter.tsx` with the empty router scaffold — user-story phases will register routes inside it. Skeleton:
+- [x] T014 Create `frontend/src/routes/AppRouter.tsx` with the empty router scaffold — user-story phases will register routes inside it. Skeleton:
 
   ```tsx
   import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
@@ -229,9 +229,9 @@ This spec is **frontend-only**. All file paths are relative to the repo root (`D
 
   Acceptance: `import { AppRouter } from './routes/AppRouter'` succeeds; the router has at minimum the `/` redirect; subsequent tasks edit this file to add more routes.
 
-- [ ] T015 Edit `frontend/src/main.tsx` so the app mounts `<AppRouter />` instead of the placeholder `<App />`. Replace the existing `<StrictMode><App /></StrictMode>` with `<StrictMode><AppRouter /></StrictMode>`. Remove the `import App from './App.tsx'` line and replace with `import { AppRouter } from './routes/AppRouter'`. Keep the `import './index.css'` line and the `import type {} from '../../product-plan/data-shapes/overview'` reference (it validates the path resolves). Acceptance: `npm run dev` boots without runtime errors; the page redirects from `/` to `/dashboard` (which currently 404s because routes haven't been registered yet — that's expected here).
+- [x] T015 Edit `frontend/src/main.tsx` so the app mounts `<AppRouter />` instead of the placeholder `<App />`. Replace the existing `<StrictMode><App /></StrictMode>` with `<StrictMode><AppRouter /></StrictMode>`. Remove the `import App from './App.tsx'` line and replace with `import { AppRouter } from './routes/AppRouter'`. Keep the `import './index.css'` line and the `import type {} from '../../product-plan/data-shapes/overview'` reference (it validates the path resolves). Acceptance: `npm run dev` boots without runtime errors; the page redirects from `/` to `/dashboard` (which currently 404s because routes haven't been registered yet — that's expected here).
 
-- [ ] T016 Delete `frontend/src/App.tsx`. It is no longer mounted and remains as confusing dead code. Acceptance: file is removed; `npm run dev` still builds.
+- [x] T016 Delete `frontend/src/App.tsx`. It is no longer mounted and remains as confusing dead code. Acceptance: file is removed; `npm run dev` still builds.
 
 **Checkpoint**: Foundation ready — every user story below can now register routes, call the API client, and rely on `useAuth()`.
 

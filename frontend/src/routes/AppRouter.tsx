@@ -3,6 +3,8 @@ import { AuthProvider } from '../auth/AuthContext'
 import { ProtectedRoute } from './ProtectedRoute'
 import { ShellLayout } from '../shell/ShellLayout'
 import { useAuth } from '../auth/AuthContext'
+import { SignInPage } from '../pages/auth/SignInPage'
+import { DashboardStub } from '../pages/sections/DashboardStub'
 
 function RootRedirect() {
   const { session, isLoading } = useAuth()
@@ -13,7 +15,15 @@ function RootRedirect() {
 
 const router = createBrowserRouter([
   { path: '/', element: <RootRedirect /> },
-  // user-story phases will add /login, /register, the six section routes, and the catch-all here
+  { path: '/login', element: <SignInPage /> },
+  {
+    path: '/',
+    element: <ProtectedRoute><ShellLayout /></ProtectedRoute>,
+    children: [
+      { path: 'dashboard', element: <DashboardStub /> },
+    ],
+  },
+  // remaining section routes added in T038
 ])
 
 export function AppRouter() {
