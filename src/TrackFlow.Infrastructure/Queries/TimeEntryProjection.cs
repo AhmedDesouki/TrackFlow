@@ -40,4 +40,24 @@ public sealed class TimeEntryProjection(TrackFlowDbContext db) : ITimeEntryProje
 
         return list;
     }
+
+    public Task<TimeEntryDto?> GetEntryDtoAsync(Guid entryId, Guid userId, CancellationToken ct) =>
+        (from e in db.TimeEntries
+         where e.Id == entryId && e.UserId == userId && !e.IsDeleted
+         join p in db.Projects on e.ProjectId equals p.Id into ps
+         from p in ps.DefaultIfEmpty()
+         join pt in db.ProjectTasks on e.ProjectTaskId equals pt.Id into pts
+         from pt in pts.DefaultIfEmpty()
+         select new TimeEntryDto(
+             e.Id,
+             e.Range.StartedAt,
+             e.Range.EndedAt,
+             (long)EF.Functions.DateDiffSecond(e.Range.StartedAt, e.Range.EndedAt),
+             e.Description,
+             p != null ? new ProjectRefDto(p.Id, p.Name, p.Color) : null,
+             pt != null ? new TaskRefDto(pt.Id, pt.Name) : null,
+             e.IsBillable,
+             e.HourlyRate != null ? (decimal?)e.HourlyRate.Amount : null,
+             e.Earnings != null ? (decimal?)e.Earnings.Amount : null))
+        .FirstOrDefaultAsync(ct);
 }

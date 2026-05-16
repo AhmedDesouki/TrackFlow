@@ -3,16 +3,27 @@ using FluentValidation;
 using Moq;
 using TrackFlow.Application.TimeTracking;
 using TrackFlow.Application.TimeTracking.DTOs;
+using TrackFlow.Application.TimeTracking.Overlap;
+using TrackFlow.Domain.Abstractions;
 
 namespace TrackFlow.Application.Tests.TimeTracking;
 
 public sealed class TimeEntryServiceTests
 {
     private readonly Mock<ITimeEntryProjection> _projectionMock = new();
+    private readonly Mock<ITimeEntryRepository> _repoMock = new();
+    private readonly Mock<IProjectRepository> _projectsMock = new();
+    private readonly Mock<IActiveTimerRepository> _timersMock = new();
+    private readonly Mock<IClock> _clockMock = new();
     private readonly Guid _userId = Guid.NewGuid();
     private readonly DateOnly _today = new(2026, 5, 16);
 
-    private TimeEntryService CreateSut() => new(_projectionMock.Object);
+    private TimeEntryService CreateSut() => new(
+        _projectionMock.Object,
+        _repoMock.Object,
+        _projectsMock.Object,
+        new EntryOverlapDetector(_repoMock.Object, _timersMock.Object),
+        _clockMock.Object);
 
     private static TimeEntryDto MakeDto(DateTimeOffset start) => new(
         Guid.NewGuid(), start, start.AddHours(1), 3600, "work", null, null, false, null, null);
