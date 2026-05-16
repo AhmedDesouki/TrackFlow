@@ -268,6 +268,132 @@ public sealed class TimeEntryServiceTests
             .Should().ThrowAsync<NotFoundException>();
     }
 
+    // ── EditAsync ─────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task EditAsync_EntryNotFound_ThrowsNotFoundException()
+    {
+        _repoMock
+            .Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((TimeEntry?)null);
+
+        await CreateSut().Invoking(s => s.EditAsync(
+            _userId, Guid.NewGuid(),
+            new UpdateTimeEntryRequest(null, null, "updated", null, null, null, null),
+            CancellationToken.None))
+            .Should().ThrowAsync<NotFoundException>();
+    }
+
+    [Fact]
+    public async Task EditAsync_DescriptionChangeOnly_NoOverlapCheckPerformed()
+    {
+        var entry = CreateTestEntry();
+        _repoMock
+            .Setup(r => r.GetByIdAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+        _repoMock
+            .Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        _projectionMock
+            .Setup(p => p.GetEntryDtoAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeDto(entry.Range.StartedAt));
+
+        await CreateSut().EditAsync(
+            _userId, entry.Id,
+            new UpdateTimeEntryRequest(null, null, "new description", null, null, null, null),
+            CancellationToken.None);
+
+        entry.Description.Should().Be("new description");
+        _repoMock.Verify(
+            r => r.AnyOverlapAsync(It.IsAny<Guid>(), It.IsAny<TimeRange>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task EditAsync_IntervalChange_OverlapCheckedWithSelfExclude()
+    {
+        var entry = CreateTestEntry();
+        _repoMock
+            .Setup(r => r.GetByIdAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+        _repoMock
+            .Setup(r => r.AnyOverlapAsync(_userId, It.IsAny<TimeRange>(), entry.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        _timersMock
+            .Setup(t => t.GetByUserAsync(_userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ActiveTimer?)null);
+        _repoMock
+            .Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        _projectionMock
+            .Setup(p => p.GetEntryDtoAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeDto(entry.Range.StartedAt));
+
+        await CreateSut().EditAsync(
+            _userId, entry.Id,
+            new UpdateTimeEntryRequest(
+                new DateTimeOffset(2026, 5, 16, 11, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2026, 5, 16, 12, 0, 0, TimeSpan.Zero),
+                null, null, null, null, null),
+            CancellationToken.None);
+
+        _repoMock.Verify(
+            r => r.AnyOverlapAsync(_userId, It.IsAny<TimeRange>(), entry.Id, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task EditAsync_IntervalChangeWithOverlap_ThrowsOverlapException()
+    {
+        var entry = CreateTestEntry();
+        _repoMock
+            .Setup(r => r.GetByIdAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+        _repoMock
+            .Setup(r => r.AnyOverlapAsync(_userId, It.IsAny<TimeRange>(), entry.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        _timersMock
+            .Setup(t => t.GetByUserAsync(_userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ActiveTimer?)null);
+
+        await CreateSut().Invoking(s => s.EditAsync(
+            _userId, entry.Id,
+            new UpdateTimeEntryRequest(
+                new DateTimeOffset(2026, 5, 16, 11, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2026, 5, 16, 12, 0, 0, TimeSpan.Zero),
+                null, null, null, null, null),
+            CancellationToken.None))
+            .Should().ThrowAsync<OverlapException>();
+    }
+
+    [Fact]
+    public async Task EditAsync_HourlyRateChange_RecomputesEarnings()
+    {
+        SetupClock();
+        var range = new TimeRange(
+            new DateTimeOffset(2026, 5, 16, 9, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 5, 16, 10, 0, 0, TimeSpan.Zero));
+        var entry = TimeEntry.CreateManual(_userId, range, "work", null, null, true, new Money(50m, "USD"), _clockMock.Object);
+
+        _repoMock
+            .Setup(r => r.GetByIdAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+        _repoMock
+            .Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        _projectionMock
+            .Setup(p => p.GetEntryDtoAsync(entry.Id, _userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MakeDto(entry.Range.StartedAt));
+
+        await CreateSut().EditAsync(
+            _userId, entry.Id,
+            new UpdateTimeEntryRequest(null, null, null, null, null, true, 100m),
+            CancellationToken.None);
+
+        entry.HourlyRate!.Amount.Should().Be(100m);
+        entry.Earnings!.Amount.Should().BeApproximately(100m, 0.01m); // 1 h × $100/h
+    }
+
     // ── helpers ───────────────────────────────────────────────────────────────
 
     private void SetupClock()
