@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -54,10 +55,16 @@ public sealed class TimesheetController : ControllerBase
         }
         catch (ConfirmationRequiredException ex)
         {
-            return Problem(
-                statusCode: 409,
-                title: "Confirmation required.",
-                detail: $"confirmationRequired:{ex.CandidateCount}");
+            var pd = new ValidationProblemDetails(
+                new Dictionary<string, string[]>
+                {
+                    ["confirmationRequired"] = [ex.CandidateCount.ToString(CultureInfo.InvariantCulture)],
+                })
+            {
+                Status = 409,
+                Title = "Confirmation required.",
+            };
+            return new ObjectResult(pd) { StatusCode = 409 };
         }
         catch (NotFoundException)
         {
