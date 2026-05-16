@@ -22,6 +22,10 @@ public sealed record Timestamps
         IsDeleted = isDeleted;
     }
 
+    // EF Core uses this constructor — IsDeleted is Ignored in all entity configurations
+    private Timestamps(DateTimeOffset createdAt, DateTimeOffset updatedAt)
+        : this(createdAt, updatedAt, false) { }
+
     public static Timestamps New(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
