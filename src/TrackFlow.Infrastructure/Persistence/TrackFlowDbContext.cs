@@ -1,12 +1,20 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TrackFlow.Domain.Projects;
+using TrackFlow.Domain.TimeTracking;
 
 namespace TrackFlow.Infrastructure.Persistence;
 
 public sealed class TrackFlowDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public TrackFlowDbContext(DbContextOptions<TrackFlowDbContext> options) : base(options) { }
+
+    public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
+    public DbSet<ActiveTimer> ActiveTimers => Set<ActiveTimer>();
+    public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectTask> ProjectTasks => Set<ProjectTask>();
+    public DbSet<GapDismissal> GapDismissals => Set<GapDismissal>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -19,5 +27,7 @@ public sealed class TrackFlowDbContext : IdentityDbContext<ApplicationUser, Iden
             b.Property(u => u.UpdatedAt).IsRequired();
             b.HasQueryFilter(u => !u.IsDeleted);
         });
+
+        builder.ApplyConfigurationsFromAssembly(typeof(TrackFlowDbContext).Assembly);
     }
 }

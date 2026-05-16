@@ -7,11 +7,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using TrackFlow.Application.Auth.Services;
 using TrackFlow.Application.Health.Services;
+using TrackFlow.Application.Projects;
+using TrackFlow.Application.TimeTracking;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Infrastructure.Auth;
 using TrackFlow.Infrastructure.Cors;
 using TrackFlow.Infrastructure.Health;
 using TrackFlow.Infrastructure.Persistence;
+using TrackFlow.Infrastructure.Persistence.Repositories;
+using TrackFlow.Infrastructure.Queries;
 using TrackFlow.Infrastructure.Time;
 
 namespace TrackFlow.Infrastructure.Extensions;
@@ -80,6 +84,17 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IDatabaseHealthChecker, DatabaseHealthChecker>();
+
+        services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
+        services.AddScoped<IActiveTimerRepository, ActiveTimerRepository>();
+        services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IProjectTaskRepository, ProjectTaskRepository>();
+        services.AddScoped<IGapDismissalRepository, GapDismissalRepository>();
+
+        services.AddScoped<IProjectReader, ProjectReader>();
+        services.AddScoped<IInsightsQuery, InsightsTodayQuery>();
+        services.AddScoped<IGapsQuery, GapsTodayQuery>();
+        services.AddScoped<ITimesheetService, TimesheetWeekQuery>();
 
         return services;
     }
