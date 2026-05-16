@@ -124,4 +124,213 @@ public sealed class TimeEntryEndpointsTests : IClassFixture<TrackFlowApiFactory>
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    // ── POST /api/v1/time-entries ────────────────────────────────────────────
+
+    [Fact]
+    public async Task Create_HappyPath_Returns201WithDto()
+    {
+        var client = await LoginedClientAsync();
+
+        var response = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(9, 10));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = JsonSerializer.Deserialize<JsonElement>(
+            await response.Content.ReadAsStringAsync(), Json);
+        body.TryGetProperty("id", out _).Should().BeTrue();
+        body.GetProperty("durationSeconds").GetInt64().Should().Be(3600);
+    }
+
+    [Fact]
+    public async Task Create_Unauthenticated_Returns401()
+    {
+        var response = await _factory.CreateClient()
+            .PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload());
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Create_InvalidInterval_Returns400()
+    {
+        var client = await LoginedClientAsync();
+
+        // endedAt == startedAt → rejected by FluentValidation before reaching domain
+        var payload = new
+        {
+            startedAt = new DateTimeOffset(DateTimeOffset.UtcNow.Year, DateTimeOffset.UtcNow.Month,
+                DateTimeOffset.UtcNow.Day, 10, 0, 0, TimeSpan.Zero),
+            endedAt   = new DateTimeOffset(DateTimeOffset.UtcNow.Year, DateTimeOffset.UtcNow.Month,
+                DateTimeOffset.UtcNow.Day, 10, 0, 0, TimeSpan.Zero),
+            description = "bad interval",
+            isBillable  = false,
+        };
+        var response = await client.PostAsJsonAsync("/api/v1/time-entries", payload);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_BillableWithoutRate_Returns400()
+    {
+        var client = await LoginedClientAsync();
+
+        var payload = new
+        {
+            startedAt = new DateTimeOffset(DateTimeOffset.UtcNow.Year, DateTimeOffset.UtcNow.Month,
+                DateTimeOffset.UtcNow.Day, 9, 0, 0, TimeSpan.Zero),
+            endedAt   = new DateTimeOffset(DateTimeOffset.UtcNow.Year, DateTimeOffset.UtcNow.Month,
+                DateTimeOffset.UtcNow.Day, 10, 0, 0, TimeSpan.Zero),
+            description = "billable no rate",
+            isBillable  = true,
+        };
+        var response = await client.PostAsJsonAsync("/api/v1/time-entries", payload);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_OverlappingEntry_Returns409()
+    {
+        var client = await LoginedClientAsync();
+
+        var first = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(9, 10));
+        first.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        // 9:00–11:00 overlaps the existing 9:00–10:00 entry
+        var response = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(9, 11));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Create_OverlappingTimer_Returns409()
+    {
+        var client = await LoginedClientAsync();
+        await client.PostAsJsonAsync("/api/v1/timer/start", new { });
+
+        // Entry whose window spans the timer's start time
+        var now = DateTimeOffset.UtcNow;
+        var payload = new
+        {
+            startedAt = now.AddHours(-1),
+            endedAt   = now.AddMinutes(30),
+            description = "spans timer",
+            isBillable  = false,
+        };
+        var response = await client.PostAsJsonAsync("/api/v1/time-entries", payload);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+        // Cleanup
+        await Task.Delay(1100);
+        await client.PostAsync(new Uri("/api/v1/timer/stop", UriKind.Relative), null);
+    }
+
+    // ── PATCH /api/v1/time-entries/{id} ─────────────────────────────────────
+
+    [Fact]
+    public async Task Update_HappyPath_Returns200WithUpdatedDescription()
+    {
+        var client = await LoginedClientAsync();
+
+        var create = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(9, 10));
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
+        var id = JsonSerializer.Deserialize<JsonElement>(
+            await create.Content.ReadAsStringAsync(), Json).GetProperty("id").GetString();
+
+        var response = await client.PatchAsJsonAsync(
+            $"/api/v1/time-entries/{id}", new { description = "updated" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = JsonSerializer.Deserialize<JsonElement>(
+            await response.Content.ReadAsStringAsync(), Json);
+        body.GetProperty("description").GetString().Should().Be("updated");
+    }
+
+    [Fact]
+    public async Task Update_NotFound_Returns404()
+    {
+        var client = await LoginedClientAsync();
+
+        var response = await client.PatchAsJsonAsync(
+            $"/api/v1/time-entries/{Guid.NewGuid()}", new { description = "x" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Update_Unauthenticated_Returns401()
+    {
+        var response = await _factory.CreateClient()
+            .PatchAsJsonAsync($"/api/v1/time-entries/{Guid.NewGuid()}", new { description = "x" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Update_OverlappingInterval_Returns409()
+    {
+        var client = await LoginedClientAsync();
+
+        // Entry A: 9:00–10:00
+        var createA = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(9, 10));
+        createA.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        // Entry B: 11:00–12:00
+        var createB = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(11, 12));
+        createB.StatusCode.Should().Be(HttpStatusCode.Created);
+        var idB = JsonSerializer.Deserialize<JsonElement>(
+            await createB.Content.ReadAsStringAsync(), Json).GetProperty("id").GetString();
+
+        // Move entry B to 9:30–10:30 → overlaps entry A
+        var now = DateTimeOffset.UtcNow;
+        var response = await client.PatchAsJsonAsync(
+            $"/api/v1/time-entries/{idB}",
+            new
+            {
+                startedAt = new DateTimeOffset(now.Year, now.Month, now.Day, 9, 30, 0, TimeSpan.Zero),
+                endedAt   = new DateTimeOffset(now.Year, now.Month, now.Day, 10, 30, 0, TimeSpan.Zero),
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    // ── DELETE /api/v1/time-entries/{id} ────────────────────────────────────
+
+    [Fact]
+    public async Task Delete_HappyPath_Returns204()
+    {
+        var client = await LoginedClientAsync();
+
+        var create = await client.PostAsJsonAsync("/api/v1/time-entries", MakeEntryPayload(9, 10));
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
+        var id = JsonSerializer.Deserialize<JsonElement>(
+            await create.Content.ReadAsStringAsync(), Json).GetProperty("id").GetString();
+
+        var response = await client.DeleteAsync(
+            new Uri($"/api/v1/time-entries/{id}", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Delete_NotFound_Returns404()
+    {
+        var client = await LoginedClientAsync();
+
+        var response = await client.DeleteAsync(
+            new Uri($"/api/v1/time-entries/{Guid.NewGuid()}", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Delete_Unauthenticated_Returns401()
+    {
+        var response = await _factory.CreateClient()
+            .DeleteAsync(new Uri($"/api/v1/time-entries/{Guid.NewGuid()}", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
 }
