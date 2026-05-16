@@ -20,7 +20,6 @@ import {
   updateTask,
   deleteTask,
   dismissGap,
-  updateTimesheetCell,
   type StartTimerBody,
   type UpdateTimerBody,
   type CreateTimeEntryBody,
@@ -29,7 +28,6 @@ import {
   type UpdateProjectBody,
   type CreateTaskBody,
   type UpdateTaskBody,
-  type UpdateTimesheetCellBody,
 } from '../api/timeTracker'
 import { detectTimeZone, todayLocalDate, currentMondayLocalDate } from '../lib/timezone'
 
@@ -215,18 +213,4 @@ export function useGapMutations() {
   return { dismissMutation }
 }
 
-export function useTimesheetMutations() {
-  const { session } = useAuth()
-  const qc = useQueryClient()
-  const token = session!.accessToken
-
-  const updateCellMutation = useMutation({
-    mutationFn: (body: UpdateTimesheetCellBody) => updateTimesheetCell(token, body),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['timesheet'] })
-      void qc.invalidateQueries({ queryKey: ['time-entries'] })
-    },
-  })
-
-  return { updateCellMutation }
-}
+export { useTimesheetMutations } from './useTimesheetMutations'
