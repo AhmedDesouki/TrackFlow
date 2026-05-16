@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TrackFlow.Application.Auth.Services;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 
 namespace TrackFlow.Infrastructure.Auth;
 

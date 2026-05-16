@@ -151,18 +151,19 @@ Every architectural decision should keep these possible:
 
 <!-- SPECKIT START -->
 
-**Active spec**: `002-shell` — Spec 001 — Shell (Phase 1).
+**Active spec**: `003-time-tracker` — Spec 002 — Time Tracker (Phase 1).
 
 For technologies, project structure, conventions, and shell commands relevant to the
 currently active spec, read in order:
 
-1. `specs/002-shell/plan.md` — Technical Context, Constitution Check, frontend layout
-2. `specs/002-shell/research.md` — router, test stack, a11y gate, storage choices (R-001 to R-013)
-3. `specs/002-shell/data-model.md` — client-side `Session`, `NavigationItem`, `ApiResult` types
-4. `specs/002-shell/contracts/` — `session-storage.md`, `routes.md` (incl. `returnTo` allow-list), `a11y-ci.md`
-5. `specs/002-shell/quickstart.md` — first-run commands and the 8-step demo script
+1. `specs/003-time-tracker/plan.md` — Technical Context, Constitution Check, Onion + frontend layout
+2. `specs/003-time-tracker/research.md` — time zone, idempotent timer start, overlap detection, cell PATCH atomicity, TanStack Query strategy (R-001 to R-019)
+3. `specs/003-time-tracker/data-model.md` — `TimeEntry`, `ActiveTimer`, `Project`, `ProjectTask`, `GapDismissal` plus value objects `TimeRange` and `Money`; EF Core schema and LINQ projection points
+4. `specs/003-time-tracker/contracts/` — `time-entries.yaml`, `timer.yaml`, `projects.yaml`, `insights.yaml`, `gaps.yaml`, `timesheet.yaml`, `time-zone.md`
+5. `specs/003-time-tracker/quickstart.md` — EF migration commands, frontend setup, the 11-step end-of-spec demo script
 
-Foundation spec (`specs/001-foundation/`) remains the source of truth for the API surface
-this spec consumes; do not silently amend it.
+Spec 001 — Shell (`specs/002-shell/`) ships the route, the session, and the a11y CI
+gate this spec extends; Spec 000 — Foundation (`specs/001-foundation/`) ships the auth
+surface; do not silently amend either.
 
 <!-- SPECKIT END -->

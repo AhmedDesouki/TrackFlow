@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using TrackFlow.Application.Auth.Services;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 using TrackFlow.Infrastructure.Persistence;
 
 namespace TrackFlow.Infrastructure.Auth;

@@ -1,4 +1,4 @@
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 
 namespace TrackFlow.Infrastructure.Time;
 

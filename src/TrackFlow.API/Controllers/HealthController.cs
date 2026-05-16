@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TrackFlow.Application.Health.Dtos;
 using TrackFlow.Application.Health.Services;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 
 namespace TrackFlow.API.Controllers;
 

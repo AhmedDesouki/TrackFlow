@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Insights (Spec 002)
+  version: "1.0.0"
+  description: |
+    Derived read-only aggregate for the user's current local day (FR-019).
+    The body conforms to `InsightsSummary` in `product-plan/sections/time-tracker/types.ts`.
+
+    The frontend layers per-second client-side extrapolation on top of this
+    response so the figures stay in sync with the running timer between
+    refetches (research R-006, R-010). The server's payload is the baseline.
+
+paths:
+  /api/v1/insights/today:
+    get:
+      operationId: getInsightsToday
+      summary: Daily totals (hours, billable %, estimated earnings) for the user's local day
+      tags: [insights]
+      parameters:
+        - in: query
+          name: timeZone
+          required: true
+          schema: { type: string, example: "America/New_York" }
+          description: IANA time-zone identifier. Used to compute "today" per research R-001.
+      responses:
+        "200":
+          description: Insights summary.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InsightsSummary" }
+        "400":
+          description: Unknown `timeZone`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    InsightsSummary:
+      type: object
+      required: [date, totalSeconds, billableSeconds, nonBillableSeconds, billableRatio, estimatedEarnings, activeTimerIncluded, currency]
+      properties:
+        date:
+          type: string
+          format: date
+          description: The user's local date (yyyy-MM-dd) that the summary covers.
+        totalSeconds: { type: integer, minimum: 0 }
+        billableSeconds: { type: integer, minimum: 0 }
+        nonBillableSeconds: { type: integer, minimum: 0 }
+        billableRatio:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: |
+            `billableSeconds / totalSeconds`. `0` when `totalSeconds` is `0`.
+        estimatedEarnings: { type: number, minimum: 0 }
+        activeTimerIncluded:
+          type: boolean
+          description: |
+            `true` when a billable timer was running at the moment of the read and its
+            contribution was included in `billableSeconds` / `estimatedEarnings`.
+        currency:
+          type: string
+          enum: [USD]
+          description: ISO 4217 currency code. Phase 1 always `"USD"` (A-003).
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

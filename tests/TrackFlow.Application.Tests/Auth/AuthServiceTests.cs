@@ -4,7 +4,7 @@ using FluentValidation.Results;
 using Moq;
 using TrackFlow.Application.Auth.Dtos;
 using TrackFlow.Application.Auth.Services;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 
 namespace TrackFlow.Application.Tests.Auth;
 

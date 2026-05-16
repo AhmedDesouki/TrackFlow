@@ -1,0 +1,181 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Time Entries (Spec 002)
+  version: "1.0.0"
+  description: |
+    Completed time-entry CRUD. The list endpoint serves the activity timeline
+    (FR-013); writes flow from manual entry (FR-008), inline edit (FR-009), and
+    soft-delete (FR-010). Overlap detection (FR-011) is server-side via the
+    half-open interval predicate documented in research R-004.
+
+paths:
+  /api/v1/time-entries:
+    get:
+      operationId: listTimeEntries
+      summary: List the authenticated user's non-deleted entries for a local day
+      tags: [time-entries]
+      parameters:
+        - in: query
+          name: localDate
+          required: true
+          schema: { type: string, format: date, example: "2026-05-15" }
+          description: The user's local calendar day (yyyy-MM-dd).
+        - in: query
+          name: timeZone
+          required: true
+          schema: { type: string, example: "America/New_York" }
+          description: |
+            IANA time-zone identifier. Used to compute the UTC half-open interval
+            covering the user's local day (research R-001).
+      responses:
+        "200":
+          description: Entries for the requested local day, ordered by `startedAt` desc.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TimeEntry" }
+        "400":
+          description: Malformed `localDate` or unknown `timeZone`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+    post:
+      operationId: createTimeEntry
+      summary: Create a manual time entry
+      tags: [time-entries]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTimeEntryRequest" }
+      responses:
+        "201":
+          description: Entry created.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/time-entries/{id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimeEntry" }
+        "400":
+          description: Validation failure (end <= start, billable without rate, unknown project, etc.).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "409":
+          description: |
+            Interval overlaps an existing non-deleted entry or the active timer (FR-011).
+            The problem details include `errors.interval` with the conflict reason.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/time-entries/{id}:
+    patch:
+      operationId: updateTimeEntry
+      summary: Inline-edit a completed entry's fields
+      tags: [time-entries]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTimeEntryRequest" }
+      responses:
+        "200":
+          description: Updated entry returned with recomputed `durationSeconds` and (if billable) `earnings`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimeEntry" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: Entry does not exist for this user, or is soft-deleted.
+        "409":
+          description: Updated interval overlaps another non-deleted entry or the active timer.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+    delete:
+      operationId: deleteTimeEntry
+      summary: Soft-delete a completed entry
+      tags: [time-entries]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Entry soft-deleted (IsDeleted = true; UpdatedAt bumped).
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: Entry does not exist for this user, or is already soft-deleted.
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TimeEntry:
+      $ref: "./timer.yaml#/components/schemas/TimeEntry"
+
+    CreateTimeEntryRequest:
+      type: object
+      required: [startedAt, endedAt, isBillable]
+      properties:
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time, description: Strictly after `startedAt`. }
+        description: { type: string, maxLength: 2000 }
+        projectId: { type: string, format: uuid, nullable: true }
+        taskId: { type: string, format: uuid, nullable: true }
+        isBillable: { type: boolean }
+        hourlyRate:
+          type: number
+          nullable: true
+          description: |
+            Snapshot of the hourly rate. When `isBillable: true` and omitted, the
+            server snapshots the project's `defaultHourlyRate`. When `isBillable: false`
+            it MUST be `null` (or absent).
+
+    UpdateTimeEntryRequest:
+      type: object
+      description: |
+        All fields optional; missing fields are NOT updated. Interval edits MUST
+        keep `endedAt > startedAt`. Changing `isBillable` may require a new rate
+        snapshot per the rules in `CreateTimeEntryRequest`.
+      properties:
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        description: { type: string, maxLength: 2000 }
+        projectId: { type: string, format: uuid, nullable: true }
+        taskId: { type: string, format: uuid, nullable: true }
+        isBillable: { type: boolean }
+        hourlyRate: { type: number, nullable: true }
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Projects and Tasks (Spec 002 minimal)
+  version: "1.0.0"
+  description: |
+    Lightweight project + task management introduced by Spec 002 — Time Tracker
+    per the Q1 clarification (FR-028, FR-028a). Spec 003 — Projects and Clients
+    extends the same entities with `client`, `description`, `status`, `budget`,
+    `deadline`, and `teamMembers` (FR-028b); the surfaces introduced here MUST
+    remain valid contracts after that extension.
+
+    `ProjectOption.client` is always `null` in Phase 1.
+
+paths:
+  /api/v1/projects:
+    get:
+      operationId: listProjects
+      summary: List the authenticated user's non-deleted projects, each with its tasks
+      tags: [projects]
+      responses:
+        "200":
+          description: Projects with embedded tasks. Shape matches `ProjectOption` from `types.ts`.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProjectOption" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+    post:
+      operationId: createProject
+      summary: Create a project
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProjectRequest" }
+      responses:
+        "201":
+          description: Project created.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/projects/{id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectOption" }
+        "400":
+          description: Validation failure (empty name, off-palette color, negative rate).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+  /api/v1/projects/{id}:
+    patch:
+      operationId: updateProject
+      summary: Rename a project, change its color, or update its default hourly rate
+      tags: [projects]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProjectRequest" }
+      responses:
+        "200":
+          description: Updated project.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectOption" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: Project does not exist for this user, or is soft-deleted.
+
+    delete:
+      operationId: deleteProject
+      summary: Soft-delete a project
+      description: |
+        Soft-deletes the project. If the user's active timer references the deleted
+        project, the timer's `project`/`task` references are detached but the timer
+        continues running (FR-028a edge case). Completed entries that reference the
+        deleted project KEEP their reference — the project remains readable but is
+        not selectable in dropdowns going forward.
+      tags: [projects]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Project soft-deleted. }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Project does not exist for this user. }
+
+  /api/v1/projects/{projectId}/tasks:
+    post:
+      operationId: createProjectTask
+      summary: Add a task under a project
+      tags: [tasks]
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTaskRequest" }
+      responses:
+        "201":
+          description: Task created.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/tasks/{id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskOption" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: Project does not exist for this user, or is soft-deleted.
+
+  /api/v1/tasks/{id}:
+    patch:
+      operationId: updateTask
+      summary: Rename a task or toggle its billable flag
+      tags: [tasks]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTaskRequest" }
+      responses:
+        "200":
+          description: Updated task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskOption" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: Task does not exist for this user.
+
+    delete:
+      operationId: deleteTask
+      summary: Soft-delete a task
+      tags: [tasks]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Task soft-deleted. }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Task does not exist for this user. }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ProjectOption:
+      type: object
+      required: [id, name, client, color, defaultRate, tasks]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        client:
+          type: string
+          nullable: true
+          description: |
+            Always `null` in Phase 1 (Spec 003 will populate it when clients exist).
+        color: { type: string, enum: [violet, amber, emerald, sky, rose, slate] }
+        defaultRate: { type: number, nullable: true }
+        tasks:
+          type: array
+          items: { $ref: "#/components/schemas/TaskOption" }
+
+    TaskOption:
+      type: object
+      required: [id, name, isBillable]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        isBillable: { type: boolean }
+
+    CreateProjectRequest:
+      type: object
+      required: [name, color]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        color: { type: string, enum: [violet, amber, emerald, sky, rose, slate] }
+        defaultHourlyRate: { type: number, nullable: true, minimum: 0 }
+
+    UpdateProjectRequest:
+      type: object
+      description: All fields optional; missing fields are not updated.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        color: { type: string, enum: [violet, amber, emerald, sky, rose, slate] }
+        defaultHourlyRate: { type: number, nullable: true, minimum: 0 }
+
+    CreateTaskRequest:
+      type: object
+      required: [name, isBillable]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        isBillable: { type: boolean }
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        isBillable: { type: boolean }
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

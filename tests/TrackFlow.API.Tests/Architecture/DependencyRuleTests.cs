@@ -8,7 +8,7 @@ public sealed class DependencyRuleTests
     [Fact]
     public void Domain_MustNotDependOn_OtherTrackFlowAssemblies()
     {
-        var result = Types.InAssembly(typeof(TrackFlow.Domain.Common.IClock).Assembly)
+        var result = Types.InAssembly(typeof(TrackFlow.Domain.Abstractions.IClock).Assembly)
             .Should()
             .NotHaveDependencyOnAny(
                 "TrackFlow.Application",

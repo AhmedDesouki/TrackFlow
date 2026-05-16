@@ -1,6 +1,6 @@
 using FluentValidation;
 using TrackFlow.Application.Auth.Dtos;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 
 namespace TrackFlow.Application.Auth.Services;
 

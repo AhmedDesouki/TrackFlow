@@ -1,5 +1,5 @@
 using FluentAssertions;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.ValueObjects;
 
 namespace TrackFlow.Domain.Tests.ValueObjects;

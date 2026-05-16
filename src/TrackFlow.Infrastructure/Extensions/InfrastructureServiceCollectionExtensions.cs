@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using TrackFlow.Application.Auth.Services;
 using TrackFlow.Application.Health.Services;
-using TrackFlow.Domain.Common;
+using TrackFlow.Domain.Abstractions;
 using TrackFlow.Infrastructure.Auth;
 using TrackFlow.Infrastructure.Cors;
 using TrackFlow.Infrastructure.Health;
