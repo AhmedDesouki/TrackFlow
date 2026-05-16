@@ -24,8 +24,15 @@ export function TimeTracker({
   onGapLog,
   onGapDismiss,
   onTimesheetCellUpdate,
+  initialTab = 'tracker',
+  onTabChange,
 }: TimeTrackerProps) {
-  const [tab, setTab] = useState<ActiveTab>('tracker')
+  const [tab, setTab] = useState<ActiveTab>(initialTab)
+
+  const handleTabChange = (id: ActiveTab) => {
+    setTab(id)
+    onTabChange?.(id)
+  }
 
   const tabs = [
     { id: 'tracker' as const, label: 'Tracker', Icon: Timer },
@@ -81,7 +88,7 @@ export function TimeTracker({
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
-              onClick={() => setTab(id)}
+              onClick={() => handleTabChange(id)}
               className={[
                 'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-all border-b-2 -mb-px',
                 tab === id

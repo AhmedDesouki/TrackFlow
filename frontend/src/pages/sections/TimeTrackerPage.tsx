@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { TimeTracker } from '../../../../product-plan/sections/time-tracker/components'
 import { ManageProjectsModal } from './ManageProjectsModal'
+import { ConfirmCellReplaceDialog } from '../time-tracker/ConfirmCellReplaceDialog'
 import type {
   ActiveTimer,
   TimeEntry,
@@ -19,8 +20,8 @@ import {
   useTimerMutations,
   useTimeEntryMutations,
   useGapMutations,
-  useTimesheetMutations,
 } from '../../hooks/useTimeTracker'
+import { useTimesheetMutations } from '../../hooks/useTimesheetMutations'
 import { todayLocalDate, currentMondayLocalDate, detectTimeZone } from '../../lib/timezone'
 
 const tz = detectTimeZone()
@@ -43,7 +44,11 @@ const FALLBACK_TIMESHEET: TimesheetWeek = {
 }
 
 export function TimeTrackerPage() {
-  const [manageOpen, setManageOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const viewParam = searchParams.get('view')
+  const initialTab: 'tracker' | 'timesheet' =
+    viewParam === 'timesheet' ? 'timesheet' : 'tracker'
+
   const timerQuery = useActiveTimer()
   const entriesQuery = useTimeEntries()
   const projectsQuery = useProjects()
@@ -54,7 +59,7 @@ export function TimeTrackerPage() {
   const { startMutation, stopMutation, updateMutation: updateTimerMutation } = useTimerMutations()
   const { createMutation: createEntryMutation, updateMutation: updateEntryMutation, deleteMutation: deleteEntryMutation } = useTimeEntryMutations()
   const { dismissMutation } = useGapMutations()
-  const { updateCellMutation } = useTimesheetMutations()
+  const { updateCellMutation, confirmDialogState } = useTimesheetMutations()
 
   const activeTimer: ActiveTimer | null = timerQuery.data ?? null
   const timeEntries: TimeEntry[] = entriesQuery.data ?? []
@@ -65,7 +70,13 @@ export function TimeTrackerPage() {
 
   return (
     <>
-    <ManageProjectsModal open={manageOpen} onClose={() => setManageOpen(false)} />
+    <ManageProjectsModal open={false} onClose={() => {}} />
+    <ConfirmCellReplaceDialog
+      isOpen={confirmDialogState.isOpen}
+      candidateCount={confirmDialogState.candidateCount}
+      onConfirm={confirmDialogState.onConfirm}
+      onCancel={confirmDialogState.onCancel}
+    />
     <TimeTracker
       activeTimer={activeTimer}
       timeEntries={timeEntries}
@@ -73,6 +84,10 @@ export function TimeTrackerPage() {
       projects={projects}
       insightsSummary={insightsSummary}
       timesheetWeek={timesheetWeek}
+      initialTab={initialTab}
+      onTabChange={(tab) => {
+        setSearchParams({ view: tab }, { replace: true })
+      }}
       onTimerStart={(projectId, taskId) => {
         startMutation.mutate({ projectId: projectId ?? null, taskId: taskId ?? null })
       }}
