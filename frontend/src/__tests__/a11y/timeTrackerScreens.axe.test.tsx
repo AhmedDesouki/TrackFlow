@@ -22,7 +22,6 @@ vi.mock('../../hooks/useTimeTracker', () => ({
     deleteMutation: { mutate: vi.fn() },
   }),
   useGapMutations: () => ({ dismissMutation: { mutate: vi.fn() } }),
-  useTimesheetMutations: () => ({ updateCellMutation: { mutate: vi.fn() } }),
   useProjectMutations: () => ({
     createMutation: { mutate: vi.fn(), isPending: false },
     updateMutation: { mutate: vi.fn() },
@@ -30,6 +29,13 @@ vi.mock('../../hooks/useTimeTracker', () => ({
     createTaskMutation: { mutate: vi.fn() },
     updateTaskMutation: { mutate: vi.fn() },
     deleteTaskMutation: { mutate: vi.fn() },
+  }),
+}))
+
+vi.mock('../../hooks/useTimesheetMutations', () => ({
+  useTimesheetMutations: () => ({
+    updateCellMutation: { mutate: vi.fn(), isPending: false },
+    confirmDialogState: { isOpen: false, candidateCount: 0, onConfirm: vi.fn(), onCancel: vi.fn() },
   }),
 }))
 
@@ -59,6 +65,20 @@ describe('Time Tracker a11y', () => {
   it('(b) ManageProjectsModal with projects — no violations', async () => {
     const { ManageProjectsModal } = await import('../../pages/sections/ManageProjectsModal')
     const { container } = wrap(<ManageProjectsModal open={true} onClose={vi.fn()} />)
+    const results = await axe(container)
+    expect(results).toHaveNoViolations()
+  })
+
+  it('(c) ConfirmCellReplaceDialog open with N=3 — no violations', async () => {
+    const { ConfirmCellReplaceDialog } = await import('../../pages/time-tracker/ConfirmCellReplaceDialog')
+    const { container } = wrap(
+      <ConfirmCellReplaceDialog
+        isOpen={true}
+        candidateCount={3}
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    )
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })
