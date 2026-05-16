@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthContext'
 import { SignInPage } from '../pages/auth/SignInPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { DashboardStub } from '../pages/sections/DashboardStub'
-import { TimeTrackerStub } from '../pages/sections/TimeTrackerStub'
+import { TimeTrackerPage } from '../pages/sections/TimeTrackerPage'
 import { ProjectsStub } from '../pages/sections/ProjectsStub'
 import { ReportsStub } from '../pages/sections/ReportsStub'
 import { TeamStub } from '../pages/sections/TeamStub'
@@ -29,7 +29,7 @@ const router = createBrowserRouter([
     element: <ProtectedRoute><ShellLayout /></ProtectedRoute>,
     children: [
       { path: 'dashboard',     element: <DashboardStub /> },
-      { path: 'time-tracker',  element: <TimeTrackerStub /> },
+      { path: 'time-tracker',  element: <TimeTrackerPage /> },
       { path: 'projects',      element: <ProjectsStub /> },
       { path: 'reports',       element: <ReportsStub /> },
       { path: 'team',          element: <TeamStub /> },

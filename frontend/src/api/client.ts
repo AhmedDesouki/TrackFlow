@@ -54,3 +54,32 @@ export async function getJson<T>(path: string, accessToken?: string): Promise<Ap
     return { kind: 'transport', reason: 'offline' }
   }
 }
+
+export async function patchJson<T>(path: string, body: unknown, accessToken?: string): Promise<ApiResult<T>> {
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(body),
+    })
+    return handleResponse<T>(response)
+  } catch {
+    return { kind: 'transport', reason: 'offline' }
+  }
+}
+
+export async function deleteRequest(path: string, accessToken?: string): Promise<ApiResult<void>> {
+  try {
+    const headers: Record<string, string> = {}
+    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`
+    const response = await fetch(`${BASE_URL}${path}`, { method: 'DELETE', headers })
+    if (response.status === 204) return { kind: 'ok', value: undefined }
+    if (response.status === 401) { invalidator?.(); return { kind: 'credential', status: 401 } }
+    if (response.status === 404) return { kind: 'validation', status: 400, errors: { id: ['Not found.'] }, problem: null }
+    return { kind: 'transport', reason: 'server-error' }
+  } catch {
+    return { kind: 'transport', reason: 'offline' }
+  }
+}
