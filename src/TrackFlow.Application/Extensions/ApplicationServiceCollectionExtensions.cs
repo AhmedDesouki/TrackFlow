@@ -15,6 +15,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITimerService, TimerService>();
         services.AddScoped<ITimeEntryService, TimeEntryService>();
+        services.AddScoped<ITimesheetService, TimesheetService>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IProjectTaskService, ProjectTaskService>();
         services.AddScoped<EntryOverlapDetector>();
