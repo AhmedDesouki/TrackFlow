@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { TimeTracker } from '../../../../product-plan/sections/time-tracker/components'
+import { ManageProjectsModal } from './ManageProjectsModal'
 import type {
   ActiveTimer,
   TimeEntry,
@@ -41,6 +43,7 @@ const FALLBACK_TIMESHEET: TimesheetWeek = {
 }
 
 export function TimeTrackerPage() {
+  const [manageOpen, setManageOpen] = useState(false)
   const timerQuery = useActiveTimer()
   const entriesQuery = useTimeEntries()
   const projectsQuery = useProjects()
@@ -61,6 +64,8 @@ export function TimeTrackerPage() {
   const timesheetWeek: TimesheetWeek = timesheetQuery.data ?? FALLBACK_TIMESHEET
 
   return (
+    <>
+    <ManageProjectsModal open={manageOpen} onClose={() => setManageOpen(false)} />
     <TimeTracker
       activeTimer={activeTimer}
       timeEntries={timeEntries}
@@ -142,5 +147,6 @@ export function TimeTrackerPage() {
         })
       }}
     />
+    </>
   )
 }
