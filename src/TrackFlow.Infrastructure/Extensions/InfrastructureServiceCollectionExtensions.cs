@@ -93,6 +93,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         services.AddScoped<IProjectReader, ProjectReader>();
         services.AddScoped<ITimerProjection, TimerProjection>();
+        services.AddScoped<ITimeEntryProjection, TimeEntryProjection>();
         services.AddScoped<IInsightsQuery, InsightsTodayQuery>();
         services.AddScoped<IGapsQuery, GapsTodayQuery>();
         services.AddScoped<ITimesheetService, TimesheetWeekQuery>();
