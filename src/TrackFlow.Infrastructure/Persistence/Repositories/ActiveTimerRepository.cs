@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.TimeTracking;
@@ -19,6 +20,26 @@ public sealed class ActiveTimerRepository : IActiveTimerRepository
         _db.ActiveTimers
             .Where(t => t.UserId == userId && t.IsActive)
             .FirstOrDefaultAsync(ct);
+
+    public async Task<bool> AddIfNoneActiveAsync(ActiveTimer timer, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(timer);
+        using var tx = await _db.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, ct)
+            .ConfigureAwait(false);
+
+        var exists = await _db.ActiveTimers
+            .AnyAsync(t => t.UserId == timer.UserId && t.IsActive, ct)
+            .ConfigureAwait(false);
+
+        if (exists)
+            return false;
+
+        await _db.ActiveTimers.AddAsync(timer, ct).ConfigureAwait(false);
+        await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+        await tx.CommitAsync(ct).ConfigureAwait(false);
+        return true;
+    }
 
     public Task<bool> AnyOverlapAsync(Guid userId, TimeRange candidate, CancellationToken ct)
     {
