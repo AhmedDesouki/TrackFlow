@@ -103,7 +103,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 002 — Time Tracker
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Domain entities: `TimeEntry`, `Timer`
