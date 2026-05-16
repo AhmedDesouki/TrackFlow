@@ -155,13 +155,16 @@ public sealed class GapsEndpointTests : IClassFixture<TrackFlowApiFactory>
             new Uri($"/api/v1/gaps/{gapId}/dismiss?timeZone=UTC", UriKind.Relative), null);
         dismissResp.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        // Get gaps again — the dismissed gap should be gone
+        // Get gaps again — the dismissed gap should not appear
         var afterResp = await client.GetAsync(
             new Uri("/api/v1/gaps/today?timeZone=UTC", UriKind.Relative));
         afterResp.StatusCode.Should().Be(HttpStatusCode.OK);
         var afterGaps = JsonSerializer.Deserialize<JsonElement>(
             await afterResp.Content.ReadAsStringAsync(), Json);
-        afterGaps.GetArrayLength().Should().Be(0);
+        var afterIds = Enumerable.Range(0, afterGaps.GetArrayLength())
+            .Select(i => afterGaps[i].GetProperty("id").GetString())
+            .ToList();
+        afterIds.Should().NotContain(gapId, "the dismissed gap must not reappear");
     }
 
     [Fact]

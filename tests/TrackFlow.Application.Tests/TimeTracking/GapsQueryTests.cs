@@ -87,11 +87,11 @@ public sealed class GapsQueryTests
     [Fact]
     public async Task GapLongerThan15Min_Surfaces()
     {
-        // 09:00–10:00 then 11:00–12:00 → 60-min gap between them
+        // 09:00–10:00 then 11:00–12:00 → 60-min gap between them; pin now to 12:05 to suppress trailing gap
         var sut = new FakeGapsQuery([
             (T0, T0.AddHours(1)),
             (T0.AddHours(2), T0.AddHours(3)),
-        ]);
+        ], now: T0.AddHours(3).AddMinutes(5));
         var result = await sut.ReadTodayAsync(AnyUser, "UTC", CancellationToken.None);
         result.Should().HaveCount(1);
         result[0].DurationSeconds.Should().Be(3600);
@@ -100,11 +100,11 @@ public sealed class GapsQueryTests
     [Fact]
     public async Task GapExactly15Min_DoesNotSurface()
     {
-        // 09:00–10:00 then 10:15–11:00 → exactly 15 min gap (not strictly > 15 min)
+        // 09:00–10:00 then 10:15–11:00 → exactly 15 min gap (not strictly > 15 min); pin now to 11:05 to suppress trailing gap
         var sut = new FakeGapsQuery([
             (T0, T0.AddHours(1)),
             (T0.AddHours(1).AddMinutes(15), T0.AddHours(2)),
-        ]);
+        ], now: T0.AddHours(2).AddMinutes(5));
         var result = await sut.ReadTodayAsync(AnyUser, "UTC", CancellationToken.None);
         result.Should().BeEmpty();
     }
@@ -113,9 +113,10 @@ public sealed class GapsQueryTests
     public async Task DismissedGap_IsFilteredOut()
     {
         var dismissed = new HashSet<string> { "gap-0" };
+        // Pin now to 12:05 so the trailing gap (3 min) is below the 15-min threshold
         var sut = new FakeGapsQuery(
             [(T0, T0.AddHours(1)), (T0.AddHours(2), T0.AddHours(3))],
-            dismissed);
+            dismissed, now: T0.AddHours(3).AddMinutes(5));
 
         var result = await sut.ReadTodayAsync(AnyUser, "UTC", CancellationToken.None);
         result.Should().BeEmpty();
@@ -124,11 +125,11 @@ public sealed class GapsQueryTests
     [Fact]
     public async Task DismissalFromPreviousDay_IsNotHonored()
     {
-        // A dismissal with a key that doesn't match the current gap → gap still surfaces
+        // A dismissal with a key that doesn't match the current gap → gap still surfaces; pin now to suppress trailing gap
         var dismissed = new HashSet<string> { "gap-from-yesterday" };
         var sut = new FakeGapsQuery(
             [(T0, T0.AddHours(1)), (T0.AddHours(2), T0.AddHours(3))],
-            dismissed);
+            dismissed, now: T0.AddHours(3).AddMinutes(5));
 
         var result = await sut.ReadTodayAsync(AnyUser, "UTC", CancellationToken.None);
         result.Should().HaveCount(1);
@@ -164,12 +165,12 @@ public sealed class GapsQueryTests
     [Fact]
     public async Task MultipleGaps_AllSurfaceInOrder()
     {
-        // Three entries with two gaps: 30 min (too short) and 2 hours
+        // Three entries: 10-min gap (below 15-min threshold) and 2-hour gap (surfaces); pin now to suppress trailing
         var sut = new FakeGapsQuery([
             (T0, T0.AddHours(1)),
-            (T0.AddHours(1).AddMinutes(30), T0.AddHours(2)),  // gap = 30 min (below threshold)
+            (T0.AddHours(1).AddMinutes(10), T0.AddHours(2)),  // gap = 10 min (≤ 15 min, not surfaced)
             (T0.AddHours(4), T0.AddHours(5)),                 // gap = 2 h (surfaces)
-        ]);
+        ], now: T0.AddHours(5).AddMinutes(5));
         var result = await sut.ReadTodayAsync(AnyUser, "UTC", CancellationToken.None);
         result.Should().HaveCount(1);
         result[0].DurationSeconds.Should().Be(7200);

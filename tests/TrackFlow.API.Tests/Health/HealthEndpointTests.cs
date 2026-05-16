@@ -5,6 +5,7 @@ using TrackFlow.Application.Health.Dtos;
 
 namespace TrackFlow.API.Tests.Health;
 
+[Collection("ApiTests")]
 public sealed class HealthEndpointTests : IClassFixture<TrackFlowApiFactory>
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
