@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.Projects;
+using TrackFlow.Domain.TimeTracking;
 
 namespace TrackFlow.Infrastructure.Persistence.Repositories;
 
@@ -21,13 +22,21 @@ public sealed class ProjectRepository : IProjectRepository
             .FirstOrDefaultAsync(ct);
 
     public Task<Project?> GetByIdWithTasks(Guid projectId, Guid ownerUserId, CancellationToken ct) =>
-        throw new NotImplementedException("Implemented in T037");
+        _db.Projects
+            .Include(p => p.Tasks)
+            .Where(p => p.Id == projectId && p.UserId == ownerUserId && !p.IsDeleted)
+            .FirstOrDefaultAsync(ct);
 
     public Task<bool> NameExistsForClient(Guid clientId, string trimmedNameCaseFolded, Guid? excludeProjectId, CancellationToken ct) =>
-        throw new NotImplementedException("Implemented in T037");
+        _db.Projects
+            .Where(p => p.ClientId == clientId
+                && !p.IsDeleted
+                && EF.Functions.Collate(p.Name, "Latin1_General_CI_AS") == EF.Functions.Collate(trimmedNameCaseFolded, "Latin1_General_CI_AS")
+                && (excludeProjectId == null || p.Id != excludeProjectId))
+            .AnyAsync(ct);
 
     public Task<bool> HasAnyTimeEntries(Guid projectId, CancellationToken ct) =>
-        throw new NotImplementedException("Implemented in T037");
+        _db.Set<TimeEntry>().AnyAsync(t => t.ProjectId == projectId && !t.IsDeleted, ct);
 
     public async Task<IReadOnlyList<Project>> ListByUserAsync(Guid userId, CancellationToken ct)
     {
