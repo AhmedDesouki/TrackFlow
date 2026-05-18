@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TrackFlow.Domain.Clients;
+using TrackFlow.Domain.Preferences;
 using TrackFlow.Domain.Projects;
 using TrackFlow.Domain.TimeTracking;
 
@@ -15,6 +17,8 @@ public sealed class TrackFlowDbContext : IdentityDbContext<ApplicationUser, Iden
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectTask> ProjectTasks => Set<ProjectTask>();
     public DbSet<GapDismissal> GapDismissals => Set<GapDismissal>();
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
