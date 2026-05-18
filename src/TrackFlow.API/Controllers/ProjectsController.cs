@@ -1,8 +1,11 @@
 using System.Security.Claims;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TrackFlow.Application.Common;
 using TrackFlow.Application.Projects;
+using TrackFlow.Application.Projects.DTOs;
+using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.Common;
 
 namespace TrackFlow.API.Controllers;
@@ -13,34 +16,110 @@ public sealed class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projects;
     private readonly IProjectTaskService _tasks;
+    private readonly IClientProjectsQuery _clientProjects;
+    private readonly IClientRepository _clientRepo;
+    private readonly IValidator<CreateProjectRequest> _createValidator;
+    private readonly IValidator<UpdateProjectRequest> _updateValidator;
 
-    public ProjectsController(IProjectService projects, IProjectTaskService tasks)
+    public ProjectsController(
+        IProjectService projects,
+        IProjectTaskService tasks,
+        IClientProjectsQuery clientProjects,
+        IClientRepository clientRepo,
+        IValidator<CreateProjectRequest> createValidator,
+        IValidator<UpdateProjectRequest> updateValidator)
     {
         ArgumentNullException.ThrowIfNull(projects);
         ArgumentNullException.ThrowIfNull(tasks);
+        ArgumentNullException.ThrowIfNull(clientProjects);
+        ArgumentNullException.ThrowIfNull(clientRepo);
+        ArgumentNullException.ThrowIfNull(createValidator);
+        ArgumentNullException.ThrowIfNull(updateValidator);
         _projects = projects;
         _tasks = tasks;
+        _clientProjects = clientProjects;
+        _clientRepo = clientRepo;
+        _createValidator = createValidator;
+        _updateValidator = updateValidator;
     }
 
     [HttpGet("api/v1/projects")]
-    public async Task<IActionResult> List(CancellationToken ct)
+    public async Task<IActionResult> List([FromQuery] bool includeInactive = false, CancellationToken ct = default)
     {
         if (!TryGetUserId(out var userId)) return Unauthorized();
-        var list = await _projects.ListAsync(userId, ct).ConfigureAwait(false);
+        var list = await _projects.ListAsync(userId, ct, includeInactive).ConfigureAwait(false);
         return Ok(list);
     }
 
-    // POST /api/v1/clients/{clientId}/projects added in T095.
-    [HttpPost("api/v1/projects")]
-    public Task<IActionResult> CreateLegacy(CancellationToken ct) =>
-        Task.FromResult<IActionResult>(StatusCode(501));
-
-    // PATCH /api/v1/projects/{id} body updated in T095.
-    [HttpPatch("api/v1/projects/{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, CancellationToken ct)
+    [HttpGet("api/v1/clients/{clientId:guid}/projects")]
+    public async Task<IActionResult> ListClientProjects(Guid clientId, [FromQuery] bool showArchived = false, CancellationToken ct = default)
     {
-        await Task.CompletedTask.ConfigureAwait(false);
-        return StatusCode(501);
+        if (!TryGetUserId(out var userId)) return Unauthorized();
+
+        var client = await _clientRepo.GetById(clientId, userId, ct).ConfigureAwait(false);
+        if (client is null) return Problem(statusCode: 404, title: "Client not found.");
+
+        var projects = await _clientProjects.Run(userId, clientId, showArchived, ct).ConfigureAwait(false);
+        return Ok(projects);
+    }
+
+    [HttpPost("api/v1/clients/{clientId:guid}/projects")]
+    public async Task<IActionResult> CreateProject(Guid clientId, [FromBody] CreateProjectRequest request, CancellationToken ct)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized();
+
+        var validation = await _createValidator.ValidateAsync(request, ct).ConfigureAwait(false);
+        if (!validation.IsValid)
+            throw new FluentValidation.ValidationException(validation.Errors);
+
+        try
+        {
+            var dto = await _projects.Create(userId, clientId, request, ct).ConfigureAwait(false);
+            Response.Headers.Location = $"/api/v1/projects/{dto.Id}";
+            return StatusCode(201, dto);
+        }
+        catch (NotFoundException)
+        {
+            return Problem(statusCode: 404, title: "Client not found.");
+        }
+        catch (DomainException ex)
+        {
+            return ValidationProblem(new ValidationProblemDetails(
+                new Dictionary<string, string[]> { ["project"] = [ex.Message] }));
+        }
+    }
+
+    [HttpGet("api/v1/projects/{id:guid}")]
+    public async Task<IActionResult> GetProject(Guid id, CancellationToken ct)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized();
+        var dto = await _projects.GetById(userId, id, ct).ConfigureAwait(false);
+        return dto is null ? Problem(statusCode: 404, title: "Project not found.") : Ok(dto);
+    }
+
+    [HttpPatch("api/v1/projects/{id:guid}")]
+    public async Task<IActionResult> UpdateProject(Guid id, [FromBody] UpdateProjectRequest request, CancellationToken ct)
+    {
+        if (!TryGetUserId(out var userId)) return Unauthorized();
+
+        var validation = await _updateValidator.ValidateAsync(request, ct).ConfigureAwait(false);
+        if (!validation.IsValid)
+            throw new FluentValidation.ValidationException(validation.Errors);
+
+        try
+        {
+            var dto = await _projects.Update(userId, id, request, ct).ConfigureAwait(false);
+            return Ok(dto);
+        }
+        catch (NotFoundException)
+        {
+            return Problem(statusCode: 404, title: "Project not found.");
+        }
+        catch (DomainException ex)
+        {
+            return ValidationProblem(new ValidationProblemDetails(
+                new Dictionary<string, string[]> { ["project"] = [ex.Message] }));
+        }
     }
 
     [HttpDelete("api/v1/projects/{id:guid}")]

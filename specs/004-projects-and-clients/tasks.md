@@ -229,7 +229,7 @@
 
 ### API — controller extensions (sequential)
 
-- [ ] T095 [US2] Extend `src/TrackFlow.API/Controllers/ProjectsController.cs` (existing from Spec 002). **Add** `GET /api/v1/clients/{clientId}/projects?showArchived=` — call `IClientProjectsQuery.Run(userId, clientId, showArchived, ct)`; 404 when the client doesn't exist for the user. **Replace** `POST /api/v1/projects` body shape — accept `CreateProjectRequest` per T084 and route as `POST /api/v1/clients/{clientId}/projects` per [`contracts/projects.yaml`](./contracts/projects.yaml). Map `DuplicateProjectNameException → 409`. **Replace** `PATCH /api/v1/projects/{id}` body shape — accept `UpdateProjectRequest`. Add `?includeInactive=` to the existing `GET /api/v1/projects` picker route. Keep the existing `DELETE /api/v1/projects/{id}` unchanged.
+- [X] T095 [US2] Extend `src/TrackFlow.API/Controllers/ProjectsController.cs` (existing from Spec 002). **Add** `GET /api/v1/clients/{clientId}/projects?showArchived=` — call `IClientProjectsQuery.Run(userId, clientId, showArchived, ct)`; 404 when the client doesn't exist for the user. **Replace** `POST /api/v1/projects` body shape — accept `CreateProjectRequest` per T084 and route as `POST /api/v1/clients/{clientId}/projects` per [`contracts/projects.yaml`](./contracts/projects.yaml). Map `DuplicateProjectNameException → 409`. **Replace** `PATCH /api/v1/projects/{id}` body shape — accept `UpdateProjectRequest`. Add `?includeInactive=` to the existing `GET /api/v1/projects` picker route. Keep the existing `DELETE /api/v1/projects/{id}` unchanged.
 
 ### Tests — Application + API (parallel within each layer)
 

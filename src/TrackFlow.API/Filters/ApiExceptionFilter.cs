@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using TrackFlow.Application.Clients.Exceptions;
+using TrackFlow.Application.Projects.Exceptions;
 
 namespace TrackFlow.API.Filters;
 
@@ -11,7 +12,7 @@ public sealed class ApiExceptionFilter : IExceptionFilter
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.Exception is DuplicateClientNameException)
+        if (context.Exception is DuplicateClientNameException or DuplicateProjectNameException)
         {
             var pd = new ValidationProblemDetails(
                 new Dictionary<string, string[]> { ["name"] = ["Already exists"] })
