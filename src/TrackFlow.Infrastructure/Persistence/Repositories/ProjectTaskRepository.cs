@@ -42,10 +42,23 @@ public sealed class ProjectTaskRepository : IProjectTaskRepository
     }
 
     public Task<bool> NameExistsForProject(Guid projectId, string trimmedNameCaseFolded, Guid? excludeTaskId, CancellationToken ct) =>
-        throw new NotImplementedException("Implemented in T038");
+        _db.ProjectTasks
+            .Where(t => t.ProjectId == projectId
+                && !t.IsDeleted
+                && EF.Functions.Collate(t.Name, "Latin1_General_CI_AS") == EF.Functions.Collate(trimmedNameCaseFolded, "Latin1_General_CI_AS")
+                && (excludeTaskId == null || t.Id != excludeTaskId))
+            .AnyAsync(ct);
 
-    public Task<IReadOnlyList<ProjectTask>> ListByProjectIds(IEnumerable<Guid> projectIds, CancellationToken ct) =>
-        throw new NotImplementedException("Implemented in T038");
+    public async Task<IReadOnlyList<ProjectTask>> ListByProjectIds(IEnumerable<Guid> projectIds, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(projectIds);
+        var ids = projectIds.ToList();
+        var list = await _db.ProjectTasks
+            .Where(t => ids.Contains(t.ProjectId) && !t.IsDeleted)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        return list.AsReadOnly();
+    }
 
     public async Task AddAsync(ProjectTask task, CancellationToken ct)
     {
