@@ -9,6 +9,7 @@ using TrackFlow.Application.Auth.Services;
 using TrackFlow.Application.Clients;
 using TrackFlow.Application.Health.Services;
 using TrackFlow.Application.Projects;
+using TrackFlow.Infrastructure.Projects.Queries;
 using TrackFlow.Application.TimeTracking;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Infrastructure.Auth;
@@ -107,6 +108,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITimesheetWeekQuery, TimesheetWeekQuery>();
         services.AddScoped<IClientListItemsQuery, Clients.Queries.ClientListItemsQuery>();
         services.AddScoped<IClientWithStatsQuery, Clients.Queries.ClientWithStatsQuery>();
+        services.AddScoped<IClientProjectsQuery, ClientProjectsQuery>();
 
         services.AddSingleton<IReadOnlyList<string>>(ColorPalette);
 
