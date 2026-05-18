@@ -6,15 +6,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using TrackFlow.Application.Auth.Services;
+using TrackFlow.Application.Clients;
 using TrackFlow.Application.Health.Services;
 using TrackFlow.Application.Projects;
 using TrackFlow.Application.TimeTracking;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Infrastructure.Auth;
+using TrackFlow.Infrastructure.Clients;
+using TrackFlow.Infrastructure.Clients.Queries;
 using TrackFlow.Infrastructure.Cors;
 using TrackFlow.Infrastructure.Health;
 using TrackFlow.Infrastructure.Persistence;
-using TrackFlow.Infrastructure.Clients;
 using TrackFlow.Infrastructure.Persistence.Repositories;
 using TrackFlow.Infrastructure.Preferences;
 using TrackFlow.Infrastructure.Queries;
@@ -101,8 +103,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IInsightsQuery, InsightsTodayQuery>();
         services.AddScoped<IGapsQuery, GapsTodayQuery>();
         services.AddScoped<ITimesheetWeekQuery, TimesheetWeekQuery>();
-        services.AddScoped<IClientListItemsQuery, ClientListItemsQuery>();
-        services.AddScoped<IClientWithStatsQuery, ClientWithStatsQuery>();
+        services.AddScoped<IClientListItemsQuery, Clients.Queries.ClientListItemsQuery>();
+        services.AddScoped<IClientWithStatsQuery, Clients.Queries.ClientWithStatsQuery>();
 
         return services;
     }
