@@ -41,6 +41,12 @@ public sealed class ProjectTaskRepository : IProjectTaskRepository
         return list.AsReadOnly();
     }
 
+    public Task<bool> NameExistsForProject(Guid projectId, string trimmedNameCaseFolded, Guid? excludeTaskId, CancellationToken ct) =>
+        throw new NotImplementedException("Implemented in T038");
+
+    public Task<IReadOnlyList<ProjectTask>> ListByProjectIds(IEnumerable<Guid> projectIds, CancellationToken ct) =>
+        throw new NotImplementedException("Implemented in T038");
+
     public async Task AddAsync(ProjectTask task, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(task);
