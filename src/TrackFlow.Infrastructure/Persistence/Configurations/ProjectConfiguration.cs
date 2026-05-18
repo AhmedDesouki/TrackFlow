@@ -14,10 +14,10 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
 
         builder.Property(p => p.UserId).IsRequired();
         builder.Property(p => p.Name).IsRequired().HasMaxLength(200);
-        builder.Property(p => p.Color).IsRequired().HasMaxLength(16);
+        builder.Property(p => p.ColorAccent).IsRequired().HasMaxLength(16);
         builder.Property(p => p.IsDeleted).IsRequired().HasDefaultValue(false);
 
-        builder.OwnsOne(p => p.DefaultHourlyRate, rate =>
+        builder.OwnsOne(p => p.HourlyRate, rate =>
         {
             rate.Property(r => r.Amount).HasColumnName("DefaultHourlyRateAmount").HasColumnType("decimal(18,4)");
             rate.Property(r => r.Currency).HasColumnName("DefaultHourlyRateCurrency").HasMaxLength(3);

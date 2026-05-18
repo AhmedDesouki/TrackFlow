@@ -22,7 +22,19 @@ public sealed class ProjectService(
             ? new Money(request.DefaultHourlyRate.Value, "USD")
             : null;
 
-        var project = Project.Create(userId, request.Name, request.Color, rate, clock);
+        var project = Project.Create(
+            userId,
+            Guid.NewGuid(),
+            request.Name,
+            "",
+            ProjectStatus.Active,
+            Budget.Hours(1),
+            rate,
+            DateOnly.FromDateTime(DateTime.UtcNow),
+            DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)),
+            [],
+            request.Color,
+            clock);
         await repository.AddAsync(project, ct).ConfigureAwait(false);
         await repository.SaveChangesAsync(ct).ConfigureAwait(false);
 
@@ -30,8 +42,8 @@ public sealed class ProjectService(
             project.Id,
             project.Name,
             null,
-            project.Color,
-            project.DefaultHourlyRate?.Amount,
+            project.ColorAccent,
+            project.HourlyRate?.Amount,
             []);
     }
 
@@ -44,9 +56,9 @@ public sealed class ProjectService(
         if (request.Name is not null)
             project.Rename(request.Name, clock);
         if (request.Color is not null)
-            project.SetColor(request.Color, clock);
+            project.Recolor(request.Color, clock);
         if (request.DefaultHourlyRate.HasValue)
-            project.SetDefaultRate(new Money(request.DefaultHourlyRate.Value, "USD"), clock);
+            project.UpdateRate(new Money(request.DefaultHourlyRate.Value, "USD"), clock);
 
         await repository.SaveChangesAsync(ct).ConfigureAwait(false);
 

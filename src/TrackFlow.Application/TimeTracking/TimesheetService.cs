@@ -107,8 +107,8 @@ public sealed class TimesheetService(
             isBillable = false;
         }
 
-        if (isBillable && project.DefaultHourlyRate is not null)
-            snapshotRate = project.DefaultHourlyRate;
+        if (isBillable && project.HourlyRate is not null)
+            snapshotRate = project.HourlyRate;
 
         // Build bucket entry description
         string description;

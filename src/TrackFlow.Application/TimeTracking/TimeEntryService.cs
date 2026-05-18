@@ -47,7 +47,7 @@ public sealed class TimeEntryService(
         if (request.IsBillable && snapshotRate is null && request.ProjectId.HasValue)
         {
             var project = await projects.GetByIdAsync(request.ProjectId.Value, userId, ct).ConfigureAwait(false);
-            snapshotRate = project?.DefaultHourlyRate;
+            snapshotRate = project?.HourlyRate;
         }
 
         var range = new TimeRange(request.StartedAt, request.EndedAt);

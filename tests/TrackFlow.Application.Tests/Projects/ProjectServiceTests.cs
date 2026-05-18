@@ -30,6 +30,29 @@ public sealed class ProjectServiceTests
         return _clockMock.Object;
     }
 
+    private static Project MakeProject(Guid userId, string name = "P", string color = "violet", Money? rate = null, IClock? clock = null)
+    {
+        var fakeClock = clock ?? new StaticClock(new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero));
+        return Project.Create(
+            userId,
+            Guid.NewGuid(),
+            name,
+            "",
+            ProjectStatus.Active,
+            Budget.Hours(8),
+            rate,
+            new DateOnly(2026, 1, 1),
+            new DateOnly(2026, 12, 31),
+            [],
+            color,
+            fakeClock);
+    }
+
+    private sealed class StaticClock(DateTimeOffset utcNow) : IClock
+    {
+        public DateTimeOffset UtcNow { get; } = utcNow;
+    }
+
     [Fact]
     public async Task CreateAsync_HappyPath_ReturnsDto()
     {
@@ -66,7 +89,7 @@ public sealed class ProjectServiceTests
     public async Task UpdateAsync_Rename_ReturnsUpdatedDto()
     {
         var clock = SetupClock();
-        var project = Project.Create(_userId, "Old", "violet", null, clock);
+        var project = MakeProject(_userId, "Old", "violet", null, clock);
         _repoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
@@ -95,7 +118,7 @@ public sealed class ProjectServiceTests
     public async Task SoftDeleteAsync_DetachesActiveTimerWhenProjectMatches()
     {
         var clock = SetupClock();
-        var project = Project.Create(_userId, "P", "violet", null, clock);
+        var project = MakeProject(_userId, "P", "violet", null, clock);
         var timer = ActiveTimer.Start(_userId, project.Id, null, "work", false, null, clock);
 
         _repoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
@@ -113,7 +136,7 @@ public sealed class ProjectServiceTests
     public async Task SoftDeleteAsync_NoActiveTimer_CompletesWithoutError()
     {
         var clock = SetupClock();
-        var project = Project.Create(_userId, "P", "violet", null, clock);
+        var project = MakeProject(_userId, "P", "violet", null, clock);
 
         _repoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
@@ -152,7 +175,7 @@ public sealed class ProjectServiceTests
     public async Task UpdateAsync_SetColor_UpdatesColor()
     {
         var clock = SetupClock();
-        var project = Project.Create(_userId, "P", "violet", null, clock);
+        var project = MakeProject(_userId, "P", "violet", null, clock);
         _repoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 

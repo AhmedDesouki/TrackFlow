@@ -47,7 +47,19 @@ public sealed class TimesheetServiceTests
     private Project MakeProject(decimal? rate = null)
     {
         var r = rate.HasValue ? new Money(rate.Value, "USD") : null;
-        return Project.Create(_userId, "Test", "violet", r, _clockMock.Object);
+        return Project.Create(
+            _userId,
+            Guid.NewGuid(),
+            "Test",
+            "",
+            ProjectStatus.Active,
+            Budget.Hours(8),
+            r,
+            new DateOnly(2026, 1, 1),
+            new DateOnly(2026, 12, 31),
+            [],
+            "violet",
+            _clockMock.Object);
     }
 
     private static UpdateTimesheetCellRequest CellRequest(

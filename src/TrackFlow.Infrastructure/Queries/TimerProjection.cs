@@ -24,7 +24,7 @@ public sealed class TimerProjection(TrackFlowDbContext db, IClock clock) : ITime
                 t.StartedAt,
                 (long)EF.Functions.DateDiffSecond(t.StartedAt, now),
                 t.Description,
-                p != null ? new ProjectRefDto(p.Id, p.Name, p.Color) : null,
+                p != null ? new ProjectRefDto(p.Id, p.Name, p.ColorAccent) : null,
                 pt != null ? new TaskRefDto(pt.Id, pt.Name) : null,
                 t.IsBillable,
                 t.HourlyRate != null ? (decimal?)t.HourlyRate.Amount : null))
@@ -44,7 +44,7 @@ public sealed class TimerProjection(TrackFlowDbContext db, IClock clock) : ITime
              e.Range.EndedAt,
              (long)EF.Functions.DateDiffSecond(e.Range.StartedAt, e.Range.EndedAt),
              e.Description,
-             p != null ? new ProjectRefDto(p.Id, p.Name, p.Color) : null,
+             p != null ? new ProjectRefDto(p.Id, p.Name, p.ColorAccent) : null,
              pt != null ? new TaskRefDto(pt.Id, pt.Name) : null,
              e.IsBillable,
              e.HourlyRate != null ? (decimal?)e.HourlyRate.Amount : null,

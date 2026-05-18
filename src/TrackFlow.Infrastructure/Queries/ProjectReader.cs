@@ -24,8 +24,8 @@ public sealed class ProjectReader : IProjectReader
                 p.Id,
                 p.Name,
                 null,
-                p.Color,
-                p.DefaultHourlyRate != null ? p.DefaultHourlyRate.Amount : (decimal?)null,
+                p.ColorAccent,
+                p.HourlyRate != null ? p.HourlyRate.Amount : (decimal?)null,
                 p.Tasks
                     .Where(t => !t.IsDeleted)
                     .OrderBy(t => t.Name)
@@ -44,8 +44,8 @@ public sealed class ProjectReader : IProjectReader
                 p.Id,
                 p.Name,
                 null,
-                p.Color,
-                p.DefaultHourlyRate != null ? p.DefaultHourlyRate.Amount : (decimal?)null,
+                p.ColorAccent,
+                p.HourlyRate != null ? p.HourlyRate.Amount : (decimal?)null,
                 p.Tasks
                     .Where(t => !t.IsDeleted)
                     .OrderBy(t => t.Name)

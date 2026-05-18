@@ -2,6 +2,7 @@ using TrackFlow.Application.Common;
 using TrackFlow.Application.TimeTracking.DTOs;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.Projects;
+using DomainTaskStatus = TrackFlow.Domain.Projects.TaskStatus;
 
 namespace TrackFlow.Application.Projects;
 
@@ -16,7 +17,7 @@ public sealed class ProjectTaskService(
         var project = await projectRepository.GetByIdAsync(projectId, userId, ct).ConfigureAwait(false)
             ?? throw new NotFoundException($"Project {projectId} not found.");
 
-        var task = ProjectTask.Create(project.Id, request.Name, request.IsBillable, clock);
+        var task = ProjectTask.Create(project.Id, request.Name, TaskType.Category, DomainTaskStatus.Open, request.IsBillable, null, null, null, Array.Empty<string>(), clock);
         await taskRepository.AddAsync(task, ct).ConfigureAwait(false);
         await taskRepository.SaveChangesAsync(ct).ConfigureAwait(false);
 

@@ -181,7 +181,19 @@ public sealed class TimeEntryServiceTests
         SetupClock();
         SetupNoOverlap();
         var projectId = Guid.NewGuid();
-        var project = Project.Create(projectId, "P", "violet", new Money(150m, "USD"), _clockMock.Object);
+        var project = Project.Create(
+            projectId,
+            Guid.NewGuid(),
+            "P",
+            "",
+            ProjectStatus.Active,
+            Budget.Hours(8),
+            new Money(150m, "USD"),
+            new DateOnly(2026, 1, 1),
+            new DateOnly(2026, 12, 31),
+            [],
+            "violet",
+            _clockMock.Object);
         _projectsMock
             .Setup(p => p.GetByIdAsync(projectId, _userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(project);

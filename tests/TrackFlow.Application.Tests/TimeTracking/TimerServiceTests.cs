@@ -127,7 +127,19 @@ public sealed class TimerServiceTests
     {
         SetupClock();
         var projectId = Guid.NewGuid();
-        var project = Project.Create(projectId, "Proj", "violet", new Money(120m, "USD"), _clockMock.Object);
+        var project = Project.Create(
+            projectId,
+            Guid.NewGuid(),
+            "Proj",
+            "",
+            ProjectStatus.Active,
+            Budget.Hours(8),
+            new Money(120m, "USD"),
+            new DateOnly(2026, 1, 1),
+            new DateOnly(2026, 12, 31),
+            [],
+            "violet",
+            _clockMock.Object);
 
         _projectsMock
             .Setup(r => r.GetByIdAsync(projectId, _userId, It.IsAny<CancellationToken>()))

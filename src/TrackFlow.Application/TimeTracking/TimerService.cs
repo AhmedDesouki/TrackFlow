@@ -24,7 +24,7 @@ public sealed class TimerService(
         if ((request.IsBillable ?? false) && request.ProjectId.HasValue)
         {
             var project = await projects.GetByIdAsync(request.ProjectId.Value, userId, ct).ConfigureAwait(false);
-            snapshotRate = project?.DefaultHourlyRate;
+            snapshotRate = project?.HourlyRate;
         }
 
         var timer = ActiveTimer.Start(

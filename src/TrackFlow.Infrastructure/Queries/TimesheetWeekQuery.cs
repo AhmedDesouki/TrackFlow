@@ -33,7 +33,7 @@ public sealed class TimesheetWeekQuery(TrackFlowDbContext db) : ITimesheetWeekQu
                 StartedAt = e.Range.StartedAt,
                 DurationSeconds = (long)EF.Functions.DateDiffSecond(e.Range.StartedAt, e.Range.EndedAt),
                 ProjectName = p != null ? p.Name : null,
-                ProjectColor = p != null ? p.Color : null,
+                ProjectColor = p != null ? p.ColorAccent : null,
                 TaskName = pt != null ? pt.Name : null,
             })
             .ToListAsync(ct)
