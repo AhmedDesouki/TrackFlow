@@ -115,6 +115,7 @@ export function useTimerMutations() {
       void qc.invalidateQueries({ queryKey: ['timer'] })
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
+      void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
     },
   })
 
@@ -136,6 +137,7 @@ export function useTimeEntryMutations() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
+      void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
     },
   })
 
@@ -144,6 +146,7 @@ export function useTimeEntryMutations() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
+      void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
     },
   })
 
@@ -153,6 +156,7 @@ export function useTimeEntryMutations() {
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
       void qc.invalidateQueries({ queryKey: ['gaps'] })
+      void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
     },
   })
 
@@ -166,12 +170,20 @@ export function useProjectMutations() {
 
   const createMutation = useMutation({
     mutationFn: (body: CreateProjectBody) => createProject(token, body),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['projects'] }) },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['projects'] })
+      void qc.invalidateQueries({ queryKey: ['clientProjects'] })
+      void qc.invalidateQueries({ queryKey: ['client'] })
+    },
   })
 
   const updateMutation = useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdateProjectBody }) => updateProject(token, id, body),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['projects'] }) },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['projects'] })
+      void qc.invalidateQueries({ queryKey: ['clientProjects'] })
+      void qc.invalidateQueries({ queryKey: ['client'] })
+    },
   })
 
   const deleteMutation = useMutation({
@@ -179,6 +191,8 @@ export function useProjectMutations() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['projects'] })
       void qc.invalidateQueries({ queryKey: ['timer'] })
+      void qc.invalidateQueries({ queryKey: ['clientProjects'] })
+      void qc.invalidateQueries({ queryKey: ['client'] })
     },
   })
 

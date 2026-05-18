@@ -22,6 +22,7 @@ export function useTimesheetMutations() {
         void qc.invalidateQueries({ queryKey: ['time-entries'] })
         void qc.invalidateQueries({ queryKey: ['insights'] })
         void qc.invalidateQueries({ queryKey: ['gaps'] })
+        void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
       } else if (
         result.kind === 'validation' &&
         result.status === 409 &&
