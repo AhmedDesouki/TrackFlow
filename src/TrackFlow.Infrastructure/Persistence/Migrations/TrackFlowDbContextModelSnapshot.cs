@@ -153,16 +153,26 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("TrackFlow.Domain.Projects.Project", b =>
+            modelBuilder.Entity("TrackFlow.Domain.Clients.Client", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Color")
+                    b.Property<string>("AvatarColor")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<string>("Industry")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -171,8 +181,116 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("NameLower")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasComputedColumnSql("LOWER(LTRIM(RTRIM([Name])))", true);
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Name")
+                        .HasDatabaseName("IX_Clients_User_Name")
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("UserId", "NameLower")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Clients_User_NameCi")
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Clients", (string)null);
+                });
+
+            modelBuilder.Entity("TrackFlow.Domain.Preferences.UserPreferences", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid?>("LastSelectedClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("LastSelectedClientId");
+
+                    b.ToTable("UserPreferences", (string)null);
+                });
+
+            modelBuilder.Entity("TrackFlow.Domain.Projects.Project", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ColorAccent")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateOnly>("Deadline")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasDefaultValue("");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValueSql("'active'");
+
+                    b.Property<string>("TeamMembers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("TeamMembersJson")
+                        .HasDefaultValueSql("N'[]'");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -183,7 +301,16 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_Projects_User")
                         .HasFilter("[IsDeleted] = 0");
 
-                    b.ToTable("Projects", (string)null);
+                    b.HasIndex("ClientId", "Status", "Deadline")
+                        .HasDatabaseName("IX_Projects_Client_Status_Deadline")
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Projects", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Projects_BudgetAmount", "[BudgetAmount] > 0");
+
+                            t.HasCheckConstraint("CK_Projects_DeadlineAfterStart", "[Deadline] >= [StartDate]");
+                        });
                 });
 
             modelBuilder.Entity("TrackFlow.Domain.Projects.ProjectTask", b =>
@@ -191,6 +318,16 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Assignee")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal?>("EstimatedHours")
+                        .HasColumnType("decimal(9,2)");
 
                     b.Property<bool>("IsBillable")
                         .ValueGeneratedOnAdd()
@@ -204,11 +341,23 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValueSql("'open'");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValueSql("'category'");
 
                     b.HasKey("Id");
 
@@ -216,7 +365,10 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_ProjectTasks_Project")
                         .HasFilter("[IsDeleted] = 0");
 
-                    b.ToTable("ProjectTasks", (string)null);
+                    b.ToTable("ProjectTasks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ProjectTasks_EstimatedHours", "[EstimatedHours] IS NULL OR [EstimatedHours] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("TrackFlow.Domain.TimeTracking.ActiveTimer", b =>
@@ -471,22 +623,81 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TrackFlow.Domain.Clients.Client", b =>
+                {
+                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Timestamps", "Timestamps", b1 =>
+                        {
+                            b1.Property<Guid>("ClientId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("CreatedAt")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("CreatedAt");
+
+                            b1.Property<DateTimeOffset>("UpdatedAt")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("UpdatedAt");
+
+                            b1.HasKey("ClientId");
+
+                            b1.ToTable("Clients");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ClientId");
+                        });
+
+                    b.Navigation("Timestamps")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TrackFlow.Domain.Preferences.UserPreferences", b =>
+                {
+                    b.HasOne("TrackFlow.Domain.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("LastSelectedClientId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Timestamps", "Timestamps", b1 =>
+                        {
+                            b1.Property<Guid>("UserPreferencesUserId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("CreatedAt")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("CreatedAt");
+
+                            b1.Property<DateTimeOffset>("UpdatedAt")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("UpdatedAt");
+
+                            b1.HasKey("UserPreferencesUserId");
+
+                            b1.ToTable("UserPreferences");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserPreferencesUserId");
+                        });
+
+                    b.Navigation("Timestamps")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TrackFlow.Domain.Projects.Project", b =>
                 {
-                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Money", "DefaultHourlyRate", b1 =>
+                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Money", "HourlyRate", b1 =>
                         {
                             b1.Property<Guid>("ProjectId")
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<decimal>("Amount")
                                 .HasColumnType("decimal(18,4)")
-                                .HasColumnName("DefaultHourlyRateAmount");
+                                .HasColumnName("HourlyRateAmount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
                                 .HasMaxLength(3)
                                 .HasColumnType("nvarchar(3)")
-                                .HasColumnName("DefaultHourlyRateCurrency");
+                                .HasColumnName("HourlyRateCurrency");
 
                             b1.HasKey("ProjectId");
 
@@ -517,7 +728,32 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("ProjectId");
                         });
 
-                    b.Navigation("DefaultHourlyRate");
+                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Budget", "Budget", b1 =>
+                        {
+                            b1.Property<Guid>("ProjectId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,4)")
+                                .HasColumnName("BudgetAmount");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasColumnType("varchar(8)")
+                                .HasColumnName("BudgetType");
+
+                            b1.HasKey("ProjectId");
+
+                            b1.ToTable("Projects");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProjectId");
+                        });
+
+                    b.Navigation("Budget")
+                        .IsRequired();
+
+                    b.Navigation("HourlyRate");
 
                     b.Navigation("Timestamps")
                         .IsRequired();
