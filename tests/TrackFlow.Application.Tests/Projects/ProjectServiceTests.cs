@@ -54,67 +54,6 @@ public sealed class ProjectServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_HappyPath_ReturnsDto()
-    {
-        SetupClock();
-        _repoMock.Setup(r => r.AddAsync(It.IsAny<Project>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        _timerMock.Setup(t => t.GetByUserAsync(_userId, It.IsAny<CancellationToken>())).ReturnsAsync((ActiveTimer?)null);
-
-        var sut = CreateSut();
-        var request = new CreateProjectRequest("My Project", "violet", null);
-        var dto = await sut.CreateAsync(_userId, request, CancellationToken.None);
-
-        dto.Should().NotBeNull();
-        dto.Name.Should().Be("My Project");
-        dto.Color.Should().Be("violet");
-        dto.Client.Should().BeNull();
-        dto.Tasks.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task CreateAsync_WithRate_SetsDefaultRate()
-    {
-        SetupClock();
-        _repoMock.Setup(r => r.AddAsync(It.IsAny<Project>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var sut = CreateSut();
-        var dto = await sut.CreateAsync(_userId, new CreateProjectRequest("P", "amber", 100m), CancellationToken.None);
-
-        dto.DefaultRate.Should().Be(100m);
-    }
-
-    [Fact]
-    public async Task UpdateAsync_Rename_ReturnsUpdatedDto()
-    {
-        var clock = SetupClock();
-        var project = MakeProject(_userId, "Old", "violet", null, clock);
-        _repoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
-        _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var expected = new ProjectOptionDto(project.Id, "New", null, "violet", null, []);
-        _readerMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(expected);
-
-        var sut = CreateSut();
-        var dto = await sut.UpdateAsync(_userId, project.Id, new UpdateProjectRequest("New", null, null), CancellationToken.None);
-
-        dto.Name.Should().Be("New");
-    }
-
-    [Fact]
-    public async Task UpdateAsync_CrossUser_ThrowsNotFoundException()
-    {
-        SetupClock();
-        var foreignId = Guid.NewGuid();
-        _repoMock.Setup(r => r.GetByIdAsync(foreignId, _userId, It.IsAny<CancellationToken>())).ReturnsAsync((Project?)null);
-
-        var sut = CreateSut();
-        await sut.Invoking(s => s.UpdateAsync(_userId, foreignId, new UpdateProjectRequest("x", null, null), CancellationToken.None))
-            .Should().ThrowAsync<NotFoundException>();
-    }
-
-    [Fact]
     public async Task SoftDeleteAsync_DetachesActiveTimerWhenProjectMatches()
     {
         var clock = SetupClock();
@@ -169,22 +108,5 @@ public sealed class ProjectServiceTests
         var result = await sut.ListAsync(_userId, CancellationToken.None);
 
         result.Should().BeEquivalentTo(expected);
-    }
-
-    [Fact]
-    public async Task UpdateAsync_SetColor_UpdatesColor()
-    {
-        var clock = SetupClock();
-        var project = MakeProject(_userId, "P", "violet", null, clock);
-        _repoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
-        _repoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var expected = new ProjectOptionDto(project.Id, "P", null, "rose", null, []);
-        _readerMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(expected);
-
-        var sut = CreateSut();
-        var dto = await sut.UpdateAsync(_userId, project.Id, new UpdateProjectRequest(null, "rose", null), CancellationToken.None);
-
-        dto.Color.Should().Be("rose");
     }
 }

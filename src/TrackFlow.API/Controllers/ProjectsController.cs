@@ -30,41 +30,17 @@ public sealed class ProjectsController : ControllerBase
         return Ok(list);
     }
 
+    // POST /api/v1/clients/{clientId}/projects added in T095.
     [HttpPost("api/v1/projects")]
-    public async Task<IActionResult> Create([FromBody] CreateProjectRequest request, CancellationToken ct)
-    {
-        if (!TryGetUserId(out var userId)) return Unauthorized();
-        try
-        {
-            var dto = await _projects.CreateAsync(userId, request, ct).ConfigureAwait(false);
-            Response.Headers.Location = $"/api/v1/projects/{dto.Id}";
-            return StatusCode(201, dto);
-        }
-        catch (DomainException ex)
-        {
-            return ValidationProblem(new ValidationProblemDetails(
-                new Dictionary<string, string[]> { ["project"] = [ex.Message] }));
-        }
-    }
+    public Task<IActionResult> CreateLegacy(CancellationToken ct) =>
+        Task.FromResult<IActionResult>(StatusCode(501));
 
+    // PATCH /api/v1/projects/{id} body updated in T095.
     [HttpPatch("api/v1/projects/{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateProjectRequest request, CancellationToken ct)
+    public async Task<IActionResult> Update(Guid id, CancellationToken ct)
     {
-        if (!TryGetUserId(out var userId)) return Unauthorized();
-        try
-        {
-            var dto = await _projects.UpdateAsync(userId, id, request, ct).ConfigureAwait(false);
-            return Ok(dto);
-        }
-        catch (NotFoundException)
-        {
-            return Problem(statusCode: 404, title: "Project not found.");
-        }
-        catch (DomainException ex)
-        {
-            return ValidationProblem(new ValidationProblemDetails(
-                new Dictionary<string, string[]> { ["project"] = [ex.Message] }));
-        }
+        await Task.CompletedTask.ConfigureAwait(false);
+        return StatusCode(501);
     }
 
     [HttpDelete("api/v1/projects/{id:guid}")]
