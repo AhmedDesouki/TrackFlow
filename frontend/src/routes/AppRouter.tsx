@@ -7,7 +7,7 @@ import { SignInPage } from '../pages/auth/SignInPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { DashboardStub } from '../pages/sections/DashboardStub'
 import { TimeTrackerPage } from '../pages/sections/TimeTrackerPage'
-import { ProjectsStub } from '../pages/sections/ProjectsStub'
+import { ProjectsAndClientsPage } from '../pages/projects-and-clients/ProjectsAndClientsPage'
 import { ReportsStub } from '../pages/sections/ReportsStub'
 import { TeamStub } from '../pages/sections/TeamStub'
 import { NotificationsStub } from '../pages/sections/NotificationsStub'
@@ -30,7 +30,7 @@ const router = createBrowserRouter([
     children: [
       { path: 'dashboard',     element: <DashboardStub /> },
       { path: 'time-tracker',  element: <TimeTrackerPage /> },
-      { path: 'projects',      element: <ProjectsStub /> },
+      { path: 'projects',      element: <ProjectsAndClientsPage /> },
       { path: 'reports',       element: <ReportsStub /> },
       { path: 'team',          element: <TeamStub /> },
       { path: 'notifications', element: <NotificationsStub /> },

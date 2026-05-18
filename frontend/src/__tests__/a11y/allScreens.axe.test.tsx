@@ -6,7 +6,7 @@ import { AuthProvider } from '../../auth/AuthContext'
 import { ShellLayout } from '../../shell/ShellLayout'
 import { DashboardStub } from '../../pages/sections/DashboardStub'
 import { TimeTrackerStub } from '../../pages/sections/TimeTrackerStub'
-import { ProjectsStub } from '../../pages/sections/ProjectsStub'
+import { ProjectsAndClientsPage } from '../../pages/projects-and-clients/ProjectsAndClientsPage'
 import { ReportsStub } from '../../pages/sections/ReportsStub'
 import { TeamStub } from '../../pages/sections/TeamStub'
 import { NotificationsStub } from '../../pages/sections/NotificationsStub'
@@ -14,6 +14,24 @@ import { NotFoundStub } from '../../pages/NotFoundStub'
 import { writeSession } from '../../auth/sessionStorage'
 import type { Session } from '../../auth/sessionStorage'
 import type { NavigationItem } from '../../../../product-plan/shell/components'
+
+vi.mock('../../../../product-plan/sections/projects-and-clients/components', () => ({
+  ProjectsAndClients: () => <div data-testid="projects-and-clients" />,
+}))
+
+vi.mock('../../hooks/useClients', () => ({
+  useClients: () => ({ data: undefined }),
+}))
+
+vi.mock('../../hooks/useUserPreferences', () => ({
+  useUserPreferences: () => ({ data: undefined }),
+  useUpdateUserPreferences: () => ({ mutate: vi.fn() }),
+}))
+
+vi.mock('../../hooks/useClientMutations', () => ({
+  useCreateClient: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateClient: () => ({ mutate: vi.fn() }),
+}))
 
 vi.mock('../../../../product-plan/shell/components', () => ({
   AppShell: ({ children }: { navigationItems: NavigationItem[]; children: React.ReactNode }) => (
@@ -64,8 +82,8 @@ describe('Authenticated shell screens — WCAG 2.1 AA', () => {
     expect(await axe(container, axeOptions)).toHaveNoViolations()
   })
 
-  it('ProjectsStub in shell has no violations', async () => {
-    const { container } = renderInShell('/projects', ProjectsStub)
+  it('ProjectsAndClientsPage in shell has no violations', async () => {
+    const { container } = renderInShell('/projects', ProjectsAndClientsPage)
     expect(await axe(container, axeOptions)).toHaveNoViolations()
   })
 
