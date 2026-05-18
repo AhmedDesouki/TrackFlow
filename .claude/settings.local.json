@@ -9,7 +9,17 @@
       "PowerShell(cd \"D:\\\\Side_PRJs\\\\TrackFlow\"; dotnet clean tests/TrackFlow.API.Tests/TrackFlow.API.Tests.csproj -q 2>&1; dotnet build tests/TrackFlow.API.Tests/TrackFlow.API.Tests.csproj 2>&1 | Where-Object { $_ -match \"error CS|error CA|Build succeeded|Build FAILED|Time Elapsed\" } | Select-Object -Last 20)",
       "Bash(dotnet build *)",
       "Bash(git add *)",
-      "Bash(dotnet test *)"
+      "Bash(dotnet test *)",
+      "Bash(git stash *)",
+      "Bash(git checkout *)",
+      "Bash(git status *)",
+      "Bash(findstr \"^??\")",
+      "Bash(dotnet list *)",
+      "Bash(dotnet ef *)",
+      "Bash(sqlcmd *)",
+      "Bash(cat tests/TrackFlow.API.Tests/appsettings.Testing.json)",
+      "Bash(ls tests/TrackFlow.API.Tests/*.json)",
+      "PowerShell(Get-Content *)"
     ]
   }
 }

@@ -151,19 +151,22 @@ Every architectural decision should keep these possible:
 
 <!-- SPECKIT START -->
 
-**Active spec**: `003-time-tracker` — Spec 002 — Time Tracker (Phase 1).
+**Active spec**: `004-projects-and-clients` — Spec 003 — Projects and Clients (Phase 1).
 
 For technologies, project structure, conventions, and shell commands relevant to the
 currently active spec, read in order:
 
-1. `specs/003-time-tracker/plan.md` — Technical Context, Constitution Check, Onion + frontend layout
-2. `specs/003-time-tracker/research.md` — time zone, idempotent timer start, overlap detection, cell PATCH atomicity, TanStack Query strategy (R-001 to R-019)
-3. `specs/003-time-tracker/data-model.md` — `TimeEntry`, `ActiveTimer`, `Project`, `ProjectTask`, `GapDismissal` plus value objects `TimeRange` and `Money`; EF Core schema and LINQ projection points
-4. `specs/003-time-tracker/contracts/` — `time-entries.yaml`, `timer.yaml`, `projects.yaml`, `insights.yaml`, `gaps.yaml`, `timesheet.yaml`, `time-zone.md`
-5. `specs/003-time-tracker/quickstart.md` — EF migration commands, frontend setup, the 11-step end-of-spec demo script
+1. `specs/004-projects-and-clients/plan.md` — Technical Context, Constitution Check, Onion + frontend layout, complexity tracking for the three new dialog components
+2. `specs/004-projects-and-clients/research.md` — Budget VO mapping, TeamMembers JSON storage, R-003 client backfill migration, health-indicator projection strategy, R-013 assignee reconciliation, R-017 ColorAccent rotation, R-018 case-insensitive client name uniqueness, R-019 cross-spec TanStack Query invalidation graph
+3. `specs/004-projects-and-clients/data-model.md` — new `Client` and `UserPreferences` entities; extended `Project` and `ProjectTask`; new `Budget` value object; four new enums; EF Core schema (single migration) and LINQ projection points
+4. `specs/004-projects-and-clients/contracts/` — `clients.yaml`, `projects.yaml`, `tasks.yaml`, `user-preferences.yaml`, `time-tracker-picker.md` (how Spec 002's picker projection evolves)
+5. `specs/004-projects-and-clients/quickstart.md` — migration command, the 12-step end-of-spec demo, troubleshooting matrix
 
-Spec 001 — Shell (`specs/002-shell/`) ships the route, the session, and the a11y CI
-gate this spec extends; Spec 000 — Foundation (`specs/001-foundation/`) ships the auth
-surface; do not silently amend either.
+Spec 002 — Time Tracker (`specs/003-time-tracker/`) ships the `Project`/`ProjectTask`
+entities this spec extends and the picker projection this spec populates; do not
+silently amend its contracts beyond the documented evolution in
+`004-projects-and-clients/contracts/time-tracker-picker.md`. Spec 001 — Shell
+(`specs/002-shell/`) ships the route, the session, and the a11y CI gate this spec
+extends; Spec 000 — Foundation (`specs/001-foundation/`) ships the auth surface.
 
 <!-- SPECKIT END -->
