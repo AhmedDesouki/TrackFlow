@@ -70,6 +70,21 @@ export async function patchJson<T>(path: string, body: unknown, accessToken?: st
   }
 }
 
+export async function putJson<T>(path: string, body: unknown, accessToken?: string): Promise<ApiResult<T>> {
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(body),
+    })
+    return handleResponse<T>(response)
+  } catch {
+    return { kind: 'transport', reason: 'offline' }
+  }
+}
+
 export async function deleteRequest(path: string, accessToken?: string): Promise<ApiResult<void>> {
   try {
     const headers: Record<string, string> = {}
