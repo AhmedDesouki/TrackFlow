@@ -26,6 +26,8 @@ namespace TrackFlow.Infrastructure.Extensions;
 
 public static class InfrastructureServiceCollectionExtensions
 {
+    private static readonly string[] ColorPalette = ["violet", "amber", "emerald", "sky", "rose", "slate"];
+
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -105,6 +107,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITimesheetWeekQuery, TimesheetWeekQuery>();
         services.AddScoped<IClientListItemsQuery, Clients.Queries.ClientListItemsQuery>();
         services.AddScoped<IClientWithStatsQuery, Clients.Queries.ClientWithStatsQuery>();
+
+        services.AddSingleton<IReadOnlyList<string>>(ColorPalette);
 
         return services;
     }
