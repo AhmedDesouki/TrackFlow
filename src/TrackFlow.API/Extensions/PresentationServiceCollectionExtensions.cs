@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TrackFlow.API.Filters;
 using TrackFlow.API.Json;
 using TrackFlow.Domain.ValueObjects;
 using DomainProjects = TrackFlow.Domain.Projects;
@@ -13,7 +14,7 @@ internal static class PresentationServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        services.AddControllers().AddJsonOptions(o =>
+        services.AddControllers(o => o.Filters.Add<ApiExceptionFilter>()).AddJsonOptions(o =>
         {
             o.JsonSerializerOptions.Converters.Add(new DashedLowercaseEnumConverter<BudgetType>());
             o.JsonSerializerOptions.Converters.Add(new DashedLowercaseEnumConverter<DomainProjects.ProjectStatus>());
