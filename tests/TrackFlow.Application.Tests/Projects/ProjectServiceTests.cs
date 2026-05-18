@@ -15,6 +15,9 @@ public sealed class ProjectServiceTests
     private readonly Mock<IProjectRepository> _repoMock = new();
     private readonly Mock<IActiveTimerRepository> _timerMock = new();
     private readonly Mock<IProjectReader> _readerMock = new();
+    private readonly Mock<IClientRepository> _clientsMock = new();
+    private readonly Mock<IColorAccentAllocator> _colorMock = new();
+    private readonly Mock<IClientProjectsQuery> _queryMock = new();
     private readonly Mock<IClock> _clockMock = new();
     private readonly Guid _userId = Guid.NewGuid();
 
@@ -22,6 +25,9 @@ public sealed class ProjectServiceTests
         _repoMock.Object,
         _timerMock.Object,
         _readerMock.Object,
+        _clientsMock.Object,
+        _colorMock.Object,
+        _queryMock.Object,
         _clockMock.Object);
 
     private IClock SetupClock()
