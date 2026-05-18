@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TrackFlow.Application.Projects;
 using TrackFlow.Application.TimeTracking.DTOs;
+using TrackFlow.Domain.Projects;
 using TrackFlow.Infrastructure.Persistence;
 
 namespace TrackFlow.Infrastructure.Queries;
@@ -15,15 +16,27 @@ public sealed class ProjectReader : IProjectReader
         _db = db;
     }
 
-    public async Task<IReadOnlyList<ProjectOptionDto>> ListByUserAsync(Guid userId, CancellationToken ct)
+    public async Task<IReadOnlyList<ProjectOptionDto>> ListByUserAsync(Guid userId, CancellationToken ct, bool includeInactive = false)
     {
-        var list = await _db.Projects
-            .Where(p => p.UserId == userId && !p.IsDeleted)
-            .OrderBy(p => p.Name)
+        var query = _db.Projects
+            .Where(p => p.UserId == userId && !p.IsDeleted);
+
+        if (!includeInactive)
+            query = query.Where(p => p.Status == ProjectStatus.Active || p.Status == ProjectStatus.OnHold);
+
+        var list = await query
+            .OrderBy(p => _db.Clients
+                .Where(c => c.Id == p.ClientId)
+                .Select(c => c.Name)
+                .FirstOrDefault())
+            .ThenBy(p => p.Name)
             .Select(p => new ProjectOptionDto(
                 p.Id,
                 p.Name,
-                null,
+                _db.Clients
+                    .Where(c => c.Id == p.ClientId)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
                 p.ColorAccent,
                 p.HourlyRate != null ? p.HourlyRate.Amount : (decimal?)null,
                 p.Tasks
@@ -43,7 +56,10 @@ public sealed class ProjectReader : IProjectReader
             .Select(p => new ProjectOptionDto(
                 p.Id,
                 p.Name,
-                null,
+                _db.Clients
+                    .Where(c => c.Id == p.ClientId)
+                    .Select(c => c.Name)
+                    .FirstOrDefault(),
                 p.ColorAccent,
                 p.HourlyRate != null ? p.HourlyRate.Amount : (decimal?)null,
                 p.Tasks

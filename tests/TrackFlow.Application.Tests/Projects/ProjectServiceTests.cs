@@ -108,7 +108,7 @@ public sealed class ProjectServiceTests
     public async Task ListAsync_DelegatesToReader()
     {
         var expected = (IReadOnlyList<ProjectOptionDto>)[new ProjectOptionDto(Guid.NewGuid(), "P", null, "sky", null, [])];
-        _readerMock.Setup(r => r.ListByUserAsync(_userId, It.IsAny<CancellationToken>())).ReturnsAsync(expected);
+        _readerMock.Setup(r => r.ListByUserAsync(_userId, It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync(expected);
 
         var sut = CreateSut();
         var result = await sut.ListAsync(_userId, CancellationToken.None);

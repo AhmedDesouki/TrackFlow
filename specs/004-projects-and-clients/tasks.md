@@ -225,7 +225,7 @@
 
 ### Infrastructure — extend the Spec 002 picker projection (R-010)
 
-- [ ] T094 [US2] Edit `src/TrackFlow.Infrastructure/Projects/ProjectRepository.cs` — the existing `GET /api/v1/projects` projection. Add the join to `Clients` and set `client = p.Client.Name`. Add an `includeInactive: bool` parameter to the existing list method; when false (default), filter `Status ∈ {Active, OnHold}`; when true, return all non-deleted regardless of status. Sort by `(p.Client.Name, p.Name)`. **Do not change the `ProjectOptionDto` shape** — `client` field already exists per [`time-tracker-picker.md`](./contracts/time-tracker-picker.md).
+- [X] T094 [US2] Edit `src/TrackFlow.Infrastructure/Projects/ProjectRepository.cs` — the existing `GET /api/v1/projects` projection. Add the join to `Clients` and set `client = p.Client.Name`. Add an `includeInactive: bool` parameter to the existing list method; when false (default), filter `Status ∈ {Active, OnHold}`; when true, return all non-deleted regardless of status. Sort by `(p.Client.Name, p.Name)`. **Do not change the `ProjectOptionDto` shape** — `client` field already exists per [`time-tracker-picker.md`](./contracts/time-tracker-picker.md).
 
 ### API — controller extensions (sequential)
 

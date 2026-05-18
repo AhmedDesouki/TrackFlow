@@ -18,8 +18,8 @@ public sealed class ProjectService(
     IClientProjectsQuery projectsQuery,
     IClock clock) : IProjectService
 {
-    public Task<IReadOnlyList<ProjectOptionDto>> ListAsync(Guid userId, CancellationToken ct) =>
-        reader.ListByUserAsync(userId, ct);
+    public Task<IReadOnlyList<ProjectOptionDto>> ListAsync(Guid userId, CancellationToken ct, bool includeInactive = false) =>
+        reader.ListByUserAsync(userId, ct, includeInactive);
 
     public async Task<ProjectDto> Create(Guid userId, Guid clientId, DTOs.CreateProjectRequest req, CancellationToken ct)
     {
