@@ -14,7 +14,9 @@ using TrackFlow.Infrastructure.Auth;
 using TrackFlow.Infrastructure.Cors;
 using TrackFlow.Infrastructure.Health;
 using TrackFlow.Infrastructure.Persistence;
+using TrackFlow.Infrastructure.Clients;
 using TrackFlow.Infrastructure.Persistence.Repositories;
+using TrackFlow.Infrastructure.Preferences;
 using TrackFlow.Infrastructure.Queries;
 using TrackFlow.Infrastructure.Time;
 
@@ -90,6 +92,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IProjectTaskRepository, ProjectTaskRepository>();
         services.AddScoped<IGapDismissalRepository, GapDismissalRepository>();
+        services.AddScoped<IClientRepository, ClientRepository>();
+        services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
 
         services.AddScoped<IProjectReader, ProjectReader>();
         services.AddScoped<ITimerProjection, TimerProjection>();
@@ -97,6 +101,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IInsightsQuery, InsightsTodayQuery>();
         services.AddScoped<IGapsQuery, GapsTodayQuery>();
         services.AddScoped<ITimesheetWeekQuery, TimesheetWeekQuery>();
+        services.AddScoped<IClientListItemsQuery, ClientListItemsQuery>();
+        services.AddScoped<IClientWithStatsQuery, ClientWithStatsQuery>();
 
         return services;
     }
