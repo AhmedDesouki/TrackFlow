@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -37,11 +38,24 @@ public sealed class TimesheetEndpointTests : IClassFixture<TrackFlowApiFactory>
 
     private static async Task<Guid> CreateProjectAsync(HttpClient client, string name = "Test Project")
     {
-        var resp = await client.PostAsJsonAsync("/api/v1/projects", new
+        var clientResp = await client.PostAsJsonAsync("/api/v1/clients", new
         {
-            name,
-            color = "violet",
-            defaultHourlyRate = (decimal?)null,
+            name = $"TimesheetClient-{Guid.NewGuid():N}",
+            industry = "Technology",
+            email = "test@example.com",
+        });
+        clientResp.StatusCode.Should().Be(HttpStatusCode.Created);
+        var clientBody = JsonSerializer.Deserialize<JsonElement>(await clientResp.Content.ReadAsStringAsync(), Json);
+        var clientId = clientBody.GetProperty("id").GetString()!;
+
+        var today = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var resp = await client.PostAsJsonAsync($"/api/v1/clients/{clientId}/projects", new
+        {
+            name = $"{name}-{Guid.NewGuid():N}",
+            budget = new { type = "time", amount = 10m },
+            hourlyRate = 0d,
+            startDate = today,
+            deadline = DateTimeOffset.UtcNow.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
         var body = JsonSerializer.Deserialize<JsonElement>(await resp.Content.ReadAsStringAsync(), Json);

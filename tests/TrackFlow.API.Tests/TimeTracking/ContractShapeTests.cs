@@ -42,11 +42,23 @@ public sealed class ContractShapeTests : IClassFixture<TrackFlowApiFactory>
 
     private static async Task<Guid> CreateProjectAsync(HttpClient client)
     {
-        var resp = await client.PostAsJsonAsync("/api/v1/projects", new
+        var clientResp = await client.PostAsJsonAsync("/api/v1/clients", new
         {
-            name = "Proj",
-            color = "violet",
-            defaultHourlyRate = (decimal?)null,
+            name = $"Spec002Client-{Guid.NewGuid():N}",
+            industry = "Technology",
+            email = "test@example.com",
+        });
+        clientResp.StatusCode.Should().Be(HttpStatusCode.Created);
+        var clientBody = JsonSerializer.Deserialize<JsonElement>(await clientResp.Content.ReadAsStringAsync(), Json);
+        var clientId = clientBody.GetProperty("id").GetString()!;
+
+        var resp = await client.PostAsJsonAsync($"/api/v1/clients/{clientId}/projects", new
+        {
+            name = $"Proj-{Guid.NewGuid():N}",
+            budget = new { type = "time", amount = 10m },
+            hourlyRate = 0d,
+            startDate = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            deadline = DateTimeOffset.UtcNow.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         });
         resp.StatusCode.Should().Be(HttpStatusCode.Created);
         var body = JsonSerializer.Deserialize<JsonElement>(await resp.Content.ReadAsStringAsync(), Json);

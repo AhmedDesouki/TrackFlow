@@ -52,7 +52,7 @@ public sealed class AuthScopeTests : IClassFixture<TrackFlowApiFactory>
                                                "GET",    HttpMethod.Get    },
         { "/api/v1/time-entries",              "POST",   HttpMethod.Post   },
         { "/api/v1/projects",                  "GET",    HttpMethod.Get    },
-        { "/api/v1/projects",                  "POST",   HttpMethod.Post   },
+        { "/api/v1/clients/00000000-0000-0000-0000-000000000001/projects", "POST", HttpMethod.Post },
         { $"/api/v1/insights/today?timeZone=UTC",
                                                "GET",    HttpMethod.Get    },
         { $"/api/v1/gaps/today?timeZone=UTC",  "GET",    HttpMethod.Get    },
@@ -149,10 +149,25 @@ public sealed class AuthScopeTests : IClassFixture<TrackFlowApiFactory>
         var clientA = TimeTrackingTestHelper.AuthorizedClient(_factory, tokenA);
         var clientB = TimeTrackingTestHelper.AuthorizedClient(_factory, tokenB);
 
-        // User A creates a project
-        var createResp = await clientA.PostAsJsonAsync("/api/v1/projects", new
+        // User A creates a client then a project under it
+        var clientCreateResp = await clientA.PostAsJsonAsync("/api/v1/clients", new
         {
-            name = "A's Project", color = "violet", defaultHourlyRate = (decimal?)null,
+            name = $"CrossUserClient-{Guid.NewGuid():N}",
+            industry = "Technology",
+            email = "test@example.com",
+        });
+        clientCreateResp.StatusCode.Should().Be(HttpStatusCode.Created);
+        var clientBody = JsonSerializer.Deserialize<JsonElement>(await clientCreateResp.Content.ReadAsStringAsync(), Json);
+        var ownClientId = clientBody.GetProperty("id").GetString()!;
+
+        var today = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var createResp = await clientA.PostAsJsonAsync($"/api/v1/clients/{ownClientId}/projects", new
+        {
+            name = "A's Project",
+            budget = new { type = "time", amount = 10m },
+            hourlyRate = 0d,
+            startDate = today,
+            deadline = DateTimeOffset.UtcNow.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         });
         createResp.StatusCode.Should().Be(HttpStatusCode.Created);
         var body = JsonSerializer.Deserialize<JsonElement>(
