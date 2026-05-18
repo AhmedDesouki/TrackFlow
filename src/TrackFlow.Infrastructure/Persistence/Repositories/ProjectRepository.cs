@@ -20,6 +20,15 @@ public sealed class ProjectRepository : IProjectRepository
             .Where(p => p.Id == id && p.UserId == userId && !p.IsDeleted)
             .FirstOrDefaultAsync(ct);
 
+    public Task<Project?> GetByIdWithTasks(Guid projectId, Guid ownerUserId, CancellationToken ct) =>
+        throw new NotImplementedException("Implemented in T037");
+
+    public Task<bool> NameExistsForClient(Guid clientId, string trimmedNameCaseFolded, Guid? excludeProjectId, CancellationToken ct) =>
+        throw new NotImplementedException("Implemented in T037");
+
+    public Task<bool> HasAnyTimeEntries(Guid projectId, CancellationToken ct) =>
+        throw new NotImplementedException("Implemented in T037");
+
     public async Task<IReadOnlyList<Project>> ListByUserAsync(Guid userId, CancellationToken ct)
     {
         var list = await _db.Projects
