@@ -1,0 +1,31 @@
+using FluentValidation;
+using TrackFlow.Application.Clients.DTOs;
+
+namespace TrackFlow.Application.Clients.Validators;
+
+public sealed class UpdateClientValidator : AbstractValidator<UpdateClientRequest>
+{
+    public UpdateClientValidator()
+    {
+        When(x => x.Name != null, () =>
+            RuleFor(x => x.Name!).NotEmpty().Length(1, 120));
+
+        When(x => x.Industry != null, () =>
+            RuleFor(x => x.Industry!).NotEmpty().Length(1, 60));
+
+        When(x => x.Email != null, () =>
+            RuleFor(x => x.Email!).NotEmpty().EmailAddress().MaximumLength(254));
+
+        When(x => x.Phone != null, () =>
+            RuleFor(x => x.Phone!).MaximumLength(40));
+
+        When(x => x.Website != null, () =>
+            RuleFor(x => x.Website!)
+                .MaximumLength(400)
+                .Must(v => Uri.TryCreate(v, UriKind.Absolute, out _))
+                .WithMessage("Website must be a valid absolute URL."));
+
+        When(x => x.Notes != null, () =>
+            RuleFor(x => x.Notes!).MaximumLength(2000));
+    }
+}
