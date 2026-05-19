@@ -367,7 +367,7 @@
 
 - [X] T142 Update `CHANGELOG.md` — add a one-line entry under a `## [Unreleased]` section (or under a new `## [Spec 003] — 2026-05-18`): `- Spec 003 — Projects and Clients: added Client CRUD, extended Project/Task with budget+status+health, wired Time Tracker picker to real data, added Time Logged tab and last-selected-client preference.`
 - [X] T143 Update `ROADMAP.md` — set Spec 003 — Projects and Clients status to **✅ Complete** (the same way Spec 002 was marked).
-- [ ] T144 Update memory: edit `C:\Users\Ahmed Desouki\.claude\projects\D--Side-PRJs-TrackFlow\memory\MEMORY.md` to remove the stale Spec 000 "Ready to start Spec 001" pointer if still present, and append (only if non-obvious) a project memory entry recording any Phase 1 learnings discovered during implementation (e.g., a tricky EF Core RenameColumn behavior, a Tailwind v4 token quirk). **Skip this task if no such learning emerged** — memory entries are for surprising-and-durable facts only.
+- [X] T144 Update memory: edit `C:\Users\Ahmed Desouki\.claude\projects\D--Side-PRJs-TrackFlow\memory\MEMORY.md` to remove the stale Spec 000 "Ready to start Spec 001" pointer if still present, and append (only if non-obvious) a project memory entry recording any Phase 1 learnings discovered during implementation (e.g., a tricky EF Core RenameColumn behavior, a Tailwind v4 token quirk). **Skip this task if no such learning emerged** — memory entries are for surprising-and-durable facts only.
 
 ### Final demo + manual QA gate
 
