@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from '../../auth/AuthContext'
 import { ShellLayout } from '../../shell/ShellLayout'
 import { DashboardStub } from '../../pages/sections/DashboardStub'
@@ -42,6 +43,16 @@ vi.mock('../../hooks/useProjectMutations', () => ({
   useUpdateProject: () => ({ mutate: vi.fn() }),
 }))
 
+vi.mock('../../hooks/useTaskMutations', () => ({
+  useCreateTask: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateTask: () => ({ mutate: vi.fn() }),
+  useDeleteTask: () => ({ mutate: vi.fn() }),
+}))
+
+vi.mock('../../hooks/useClientTimeSummary', () => ({
+  useClientTimeSummary: () => ({ data: undefined }),
+}))
+
 vi.mock('../../../../product-plan/shell/components', () => ({
   AppShell: ({ children }: { navigationItems: NavigationItem[]; children: React.ReactNode }) => (
     <div lang="en" data-testid="shell">{children}</div>
@@ -67,16 +78,19 @@ beforeEach(() => {
 })
 
 function renderInShell(path: string, Element: React.ComponentType) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <Routes>
-          <Route element={<ShellLayout />}>
-            <Route path={path} element={<Element />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
-    </MemoryRouter>
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <Routes>
+            <Route element={<ShellLayout />}>
+              <Route path={path} element={<Element />} />
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>
   )
 }
 
