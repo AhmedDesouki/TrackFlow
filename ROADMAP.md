@@ -121,7 +121,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 003 — Projects and Clients
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Domain entities: `Client`, `Project`, `Task`
