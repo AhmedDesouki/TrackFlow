@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ProjectsAndClients } from '../../../../product-plan/sections/projects-and-clients/components'
-import type { Client, Project } from '../../../../product-plan/sections/projects-and-clients/types'
+import type { Client, Project, Task } from '../../../../product-plan/sections/projects-and-clients/types'
 import { NewClientDialog } from './NewClientDialog'
 import { NewProjectDialog } from './NewProjectDialog'
+import { NewTaskDialog } from './NewTaskDialog'
 import { useClients } from '../../hooks/useClients'
 import { useClientProjects } from '../../hooks/useClientProjects'
 import { useUserPreferences, useUpdateUserPreferences } from '../../hooks/useUserPreferences'
 import { useUpdateClient } from '../../hooks/useClientMutations'
 import { useUpdateProject } from '../../hooks/useProjectMutations'
-import type { ProjectStatus } from '../../api/projectsAndClients/projects'
+import { useUpdateTask } from '../../hooks/useTaskMutations'
+import type { ProjectStatus, Project as ApiProject } from '../../api/projectsAndClients/projects'
 
 export function ProjectsAndClientsPage() {
   const [clientDialogOpen, setClientDialogOpen] = useState(false)
   const [newProjectClientId, setNewProjectClientId] = useState<string | null>(null)
+  const [newTaskProject, setNewTaskProject] = useState<ApiProject | null>(null)
 
   const [searchParams, setSearchParams] = useSearchParams()
   const showArchived = searchParams.get('showArchived') === '1'
@@ -43,6 +46,7 @@ export function ProjectsAndClientsPage() {
   }, [projectsResult])
 
   const updateProject = useUpdateProject(selectedClientId ?? '')
+  const updateTask = useUpdateTask(selectedClientId ?? '')
 
   const clients = useMemo<Client[]>(() => {
     const mapped = rawClients.map(c => ({
@@ -100,6 +104,18 @@ export function ProjectsAndClientsPage() {
     updateProject.mutate({ projectId, patch: { status } })
   }
 
+  function handleCreateTask(_projectId: string, stub: Omit<Task, 'id' | 'loggedHours'>) {
+    const project = projectsForClient.find(p => p.id === stub.projectId) as ApiProject | undefined
+    if (project) setNewTaskProject(project)
+  }
+
+  function handleUpdateTask(
+    taskId: string,
+    updates: Partial<Pick<Task, 'name' | 'status' | 'assignee' | 'billable' | 'estimatedHours' | 'dueDate'>>,
+  ) {
+    updateTask.mutate({ taskId, patch: updates })
+  }
+
   function toggleShowArchived() {
     setSearchParams(prev => {
       const next = new URLSearchParams(prev)
@@ -135,6 +151,8 @@ export function ProjectsAndClientsPage() {
             onCreateProject={handleCreateProject}
             onUpdateProject={handleUpdateProject}
             onUpdateProjectStatus={handleUpdateProjectStatus}
+            onCreateTask={handleCreateTask}
+            onUpdateTask={handleUpdateTask}
           />
         </div>
       </div>
@@ -145,6 +163,13 @@ export function ProjectsAndClientsPage() {
         clientId={newProjectClientId ?? ''}
         onClose={() => setNewProjectClientId(null)}
       />
+      {newTaskProject && (
+        <NewTaskDialog
+          isOpen
+          project={newTaskProject}
+          onClose={() => setNewTaskProject(null)}
+        />
+      )}
     </>
   )
 }

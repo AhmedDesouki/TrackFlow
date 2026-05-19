@@ -291,8 +291,8 @@
 
 - [X] T118 [US3] Create `frontend/src/api/projectsAndClients/tasks.ts`. Exports: `createTask(projectId, req)`, `updateTask(taskId, patch)`.
 - [X] T119 [P] [US3] Create `frontend/src/hooks/useTaskMutations.ts`. Mutations invalidate the parent project's `qk.clientProjects(clientId, *)` and `qk.projectOptions()` (R-019).
-- [ ] T120 [US3] Create `frontend/src/pages/projects-and-clients/NewTaskDialog.tsx`. Props receive the parent project so the `assignee` dropdown lists `project.teamMembers + "(unassigned)"`. Fields per FR-020. Validate `estimatedHours >= 0` inline. Submit calls `useCreateTask(projectId)`. Surface server 400 errors per-field.
-- [ ] T121 [US3] Extend `frontend/src/pages/projects-and-clients/ProjectsAndClientsPage.tsx` to wire `onCreateTask` (opens `<NewTaskDialog>` with the right parent project context) and `onUpdateTask` (calls `useTaskMutations`). The locked `<TaskRow>` component handles inline status / assignee edits — those callbacks flow into the mutation.
+- [X] T120 [US3] Create `frontend/src/pages/projects-and-clients/NewTaskDialog.tsx`. Props receive the parent project so the `assignee` dropdown lists `project.teamMembers + "(unassigned)"`. Fields per FR-020. Validate `estimatedHours >= 0` inline. Submit calls `useCreateTask(projectId)`. Surface server 400 errors per-field.
+- [X] T121 [US3] Extend `frontend/src/pages/projects-and-clients/ProjectsAndClientsPage.tsx` to wire `onCreateTask` (opens `<NewTaskDialog>` with the right parent project context) and `onUpdateTask` (calls `useTaskMutations`). The locked `<TaskRow>` component handles inline status / assignee edits — those callbacks flow into the mutation.
 
 ### Frontend tests — US3 (parallel)
 
