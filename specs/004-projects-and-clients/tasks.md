@@ -375,7 +375,7 @@
 - [X] T146 Run all test suites one final time:
   - `dotnet test TrackFlow.sln` — green.
   - `cd frontend && npm run test -- --run && npm run test:axe` — green.
-- [ ] T147 Open the **PR** for `004-projects-and-clients` → `main`. Title: `Spec 003 — Projects and Clients`. Description: paste the one-line CHANGELOG entry, link to `spec.md`, list the 5 user stories with their independent-test results.
+- [X] T147 Open the **PR** for `004-projects-and-clients` → `main`. Title: `Spec 003 — Projects and Clients`. Description: paste the one-line CHANGELOG entry, link to `spec.md`, list the 5 user stories with their independent-test results.
 
 ---
 
