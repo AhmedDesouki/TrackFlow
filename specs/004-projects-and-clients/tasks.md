@@ -285,7 +285,7 @@
 ### Tests (parallel)
 
 - [X] T116 [P] [US3] Create `tests/TrackFlow.Application.Tests/Projects/ProjectTaskServiceExtensionsTests.cs`. Cover: `Create` with `assignee = "Sarah"` and `project.teamMembers = ["Sarah"]` succeeds; with `["Marcus"]` rejects; `Create` with `dueDate < startDate` rejects; `Update` with `status = "done"` then later `status = "open"` both succeed (Q2 free transitions); `Update` setting `assignee = "Sarah"` for a project that has `teamMembers = ["Marcus"]` rejects.
-- [ ] T117 [P] [US3] Create `tests/TrackFlow.API.Tests/ProjectsAndClients/ProjectTasksEndpointsExtensionsTests.cs`. End-to-end happy-path + every 400 branch above + 404 cross-user + 409 name collision.
+- [X] T117 [P] [US3] Create `tests/TrackFlow.API.Tests/ProjectsAndClients/ProjectTasksEndpointsExtensionsTests.cs`. End-to-end happy-path + every 400 branch above + 404 cross-user + 409 name collision.
 
 ### Frontend — Task UI (sequential)
 

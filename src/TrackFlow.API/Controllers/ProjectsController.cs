@@ -21,6 +21,8 @@ public sealed class ProjectsController : ControllerBase
     private readonly IClientRepository _clientRepo;
     private readonly IValidator<CreateProjectRequest> _createValidator;
     private readonly IValidator<UpdateProjectRequest> _updateValidator;
+    private readonly IValidator<CreateTaskRequest> _createTaskValidator;
+    private readonly IValidator<UpdateTaskRequest> _updateTaskValidator;
 
     public ProjectsController(
         IProjectService projects,
@@ -28,7 +30,9 @@ public sealed class ProjectsController : ControllerBase
         IClientProjectsQuery clientProjects,
         IClientRepository clientRepo,
         IValidator<CreateProjectRequest> createValidator,
-        IValidator<UpdateProjectRequest> updateValidator)
+        IValidator<UpdateProjectRequest> updateValidator,
+        IValidator<CreateTaskRequest> createTaskValidator,
+        IValidator<UpdateTaskRequest> updateTaskValidator)
     {
         ArgumentNullException.ThrowIfNull(projects);
         ArgumentNullException.ThrowIfNull(tasks);
@@ -36,12 +40,16 @@ public sealed class ProjectsController : ControllerBase
         ArgumentNullException.ThrowIfNull(clientRepo);
         ArgumentNullException.ThrowIfNull(createValidator);
         ArgumentNullException.ThrowIfNull(updateValidator);
+        ArgumentNullException.ThrowIfNull(createTaskValidator);
+        ArgumentNullException.ThrowIfNull(updateTaskValidator);
         _projects = projects;
         _tasks = tasks;
         _clientProjects = clientProjects;
         _clientRepo = clientRepo;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
+        _createTaskValidator = createTaskValidator;
+        _updateTaskValidator = updateTaskValidator;
     }
 
     [HttpGet("api/v1/projects")]
@@ -142,6 +150,11 @@ public sealed class ProjectsController : ControllerBase
     public async Task<IActionResult> CreateTask(Guid projectId, [FromBody] CreateTaskRequest request, CancellationToken ct)
     {
         if (!TryGetUserId(out var userId)) return Unauthorized();
+
+        var validation = await _createTaskValidator.ValidateAsync(request, ct).ConfigureAwait(false);
+        if (!validation.IsValid)
+            throw new FluentValidation.ValidationException(validation.Errors);
+
         try
         {
             var dto = await _tasks.CreateAsync(userId, projectId, request, ct).ConfigureAwait(false);
@@ -163,6 +176,11 @@ public sealed class ProjectsController : ControllerBase
     public async Task<IActionResult> UpdateTask(Guid id, [FromBody] UpdateTaskRequest request, CancellationToken ct)
     {
         if (!TryGetUserId(out var userId)) return Unauthorized();
+
+        var validation = await _updateTaskValidator.ValidateAsync(request, ct).ConfigureAwait(false);
+        if (!validation.IsValid)
+            throw new FluentValidation.ValidationException(validation.Errors);
+
         try
         {
             var dto = await _tasks.UpdateAsync(userId, id, request, ct).ConfigureAwait(false);
