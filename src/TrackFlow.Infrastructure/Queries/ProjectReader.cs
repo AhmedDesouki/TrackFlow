@@ -19,7 +19,8 @@ public sealed class ProjectReader : IProjectReader
     public async Task<IReadOnlyList<ProjectOptionDto>> ListByUserAsync(Guid userId, CancellationToken ct, bool includeInactive = false)
     {
         var query = _db.Projects
-            .Where(p => p.UserId == userId && !p.IsDeleted);
+            .Where(p => p.UserId == userId && !p.IsDeleted)
+            .Where(p => _db.Clients.Any(c => c.Id == p.ClientId && !c.IsDeleted));
 
         if (!includeInactive)
             query = query.Where(p => p.Status == ProjectStatus.Active || p.Status == ProjectStatus.OnHold);
