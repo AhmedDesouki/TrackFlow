@@ -1,17 +1,24 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ProjectsAndClients } from '../../../../product-plan/sections/projects-and-clients/components'
-import type { Client } from '../../../../product-plan/sections/projects-and-clients/types'
+import type { Client, Project } from '../../../../product-plan/sections/projects-and-clients/types'
 import { NewClientDialog } from './NewClientDialog'
+import { NewProjectDialog } from './NewProjectDialog'
 import { useClients } from '../../hooks/useClients'
+import { useClientProjects } from '../../hooks/useClientProjects'
 import { useUserPreferences, useUpdateUserPreferences } from '../../hooks/useUserPreferences'
 import { useUpdateClient } from '../../hooks/useClientMutations'
+import { useUpdateProject } from '../../hooks/useProjectMutations'
+import type { ProjectStatus } from '../../api/projectsAndClients/projects'
 
 export function ProjectsAndClientsPage() {
-  const [search, setSearch] = useState('')
-  const deferredSearch = useDeferredValue(search)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [clientDialogOpen, setClientDialogOpen] = useState(false)
+  const [newProjectClientId, setNewProjectClientId] = useState<string | null>(null)
 
-  const { data: clientsResult } = useClients(deferredSearch || undefined)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const showArchived = searchParams.get('showArchived') === '1'
+
+  const { data: clientsResult } = useClients()
   const { data: prefsResult } = useUserPreferences()
   const updatePrefs = useUpdateUserPreferences()
   const updateClient = useUpdateClient()
@@ -20,6 +27,22 @@ export function ProjectsAndClientsPage() {
     prefsResult?.kind === 'ok' ? prefsResult.value.lastSelectedClientId : null
 
   const rawClients = clientsResult?.kind === 'ok' ? clientsResult.value : []
+
+  // Determine the selected client: prefer stored preference, fall back to first
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null)
+  useEffect(() => {
+    if (selectedClientId) return
+    const id = preferredClientId ?? rawClients[0]?.id ?? null
+    if (id) setSelectedClientId(id)
+  }, [preferredClientId, rawClients, selectedClientId])
+
+  const { data: projectsResult } = useClientProjects(selectedClientId, showArchived)
+  const projectsForClient: Project[] = useMemo(() => {
+    if (projectsResult?.kind !== 'ok') return []
+    return projectsResult.value as unknown as Project[]
+  }, [projectsResult])
+
+  const updateProject = useUpdateProject(selectedClientId ?? '')
 
   const clients = useMemo<Client[]>(() => {
     const mapped = rawClients.map(c => ({
@@ -32,7 +55,7 @@ export function ProjectsAndClientsPage() {
       notes: '',
       avatarColor: c.avatarColor,
       createdAt: '',
-      projects: [],
+      projects: c.id === selectedClientId ? projectsForClient : [],
       timeSummary: {
         totalHours: 0,
         billableHours: 0,
@@ -46,10 +69,10 @@ export function ProjectsAndClientsPage() {
     const idx = mapped.findIndex(c => c.id === preferredClientId)
     if (idx <= 0) return mapped
     return [mapped[idx], ...mapped.slice(0, idx), ...mapped.slice(idx + 1)]
-  }, [rawClients, preferredClientId])
+  }, [rawClients, preferredClientId, selectedClientId, projectsForClient])
 
   function handleCreateClient() {
-    setDialogOpen(true)
+    setClientDialogOpen(true)
   }
 
   function handleUpdateClient(
@@ -57,16 +80,71 @@ export function ProjectsAndClientsPage() {
     updates: Partial<Pick<Client, 'name' | 'email' | 'phone' | 'website' | 'notes'>>,
   ) {
     updateClient.mutate({ id: clientId, req: updates })
+    void updatePrefs.mutateAsync({ lastSelectedClientId: clientId })
+    setSelectedClientId(clientId)
+  }
+
+  function handleCreateProject(clientId: string) {
+    setSelectedClientId(clientId)
+    setNewProjectClientId(clientId)
+  }
+
+  function handleUpdateProject(
+    projectId: string,
+    updates: Partial<Pick<Project, 'name' | 'description' | 'budget' | 'hourlyRate' | 'deadline' | 'teamMembers'>>,
+  ) {
+    updateProject.mutate({ projectId, patch: updates as Parameters<typeof updateProject.mutate>[0]['patch'] })
+  }
+
+  function handleUpdateProjectStatus(projectId: string, status: ProjectStatus) {
+    updateProject.mutate({ projectId, patch: { status } })
+  }
+
+  function toggleShowArchived() {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (showArchived) next.delete('showArchived')
+      else next.set('showArchived', '1')
+      return next
+    })
   }
 
   return (
     <>
-      <ProjectsAndClients
-        clients={clients}
-        onCreateClient={handleCreateClient}
-        onUpdateClient={handleUpdateClient}
+      <div className="relative h-full flex flex-col">
+        <div className="flex items-center justify-end px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+          <button
+            type="button"
+            onClick={toggleShowArchived}
+            className={[
+              'px-3 py-1.5 text-xs rounded-lg border transition-colors',
+              showArchived
+                ? 'border-violet-500 text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/30'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
+            ].join(' ')}
+          >
+            {showArchived ? 'Hiding archived' : 'Show archived'}
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-hidden">
+          <ProjectsAndClients
+            clients={clients}
+            onCreateClient={handleCreateClient}
+            onUpdateClient={handleUpdateClient}
+            onCreateProject={handleCreateProject}
+            onUpdateProject={handleUpdateProject}
+            onUpdateProjectStatus={handleUpdateProjectStatus}
+          />
+        </div>
+      </div>
+
+      <NewClientDialog isOpen={clientDialogOpen} onClose={() => setClientDialogOpen(false)} />
+      <NewProjectDialog
+        isOpen={newProjectClientId !== null}
+        clientId={newProjectClientId ?? ''}
+        onClose={() => setNewProjectClientId(null)}
       />
-      <NewClientDialog isOpen={dialogOpen} onClose={() => setDialogOpen(false)} />
     </>
   )
 }
