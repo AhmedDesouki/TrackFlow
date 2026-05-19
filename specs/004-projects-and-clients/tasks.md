@@ -336,14 +336,14 @@
 
 ### Tests (parallel)
 
-- [ ] T133 [P] [US4] Create `tests/TrackFlow.Application.Tests/Clients/ClientTimeSummaryQueryTests.cs`. Hand-craft an in-memory test double or use a real test DbContext (existing Spec 002 fixture). Seed 2 projects, 4 time entries with known durations/rates/billable flags; assert per-project rows and summary totals against the hand-computed truth.
-- [ ] T134 [P] [US4] Create `tests/TrackFlow.API.Tests/ProjectsAndClients/ClientTimeSummaryEndpointTests.cs`. End-to-end happy path; 404 for non-existent client; cross-user 404.
+- [X] T133 [P] [US4] Create `tests/TrackFlow.Application.Tests/Clients/ClientTimeSummaryQueryTests.cs`. Hand-craft an in-memory test double or use a real test DbContext (existing Spec 002 fixture). Seed 2 projects, 4 time entries with known durations/rates/billable flags; assert per-project rows and summary totals against the hand-computed truth.
+- [X] T134 [P] [US4] Create `tests/TrackFlow.API.Tests/ProjectsAndClients/ClientTimeSummaryEndpointTests.cs`. End-to-end happy path; 404 for non-existent client; cross-user 404.
 
 ### Frontend — Time Logged tab
 
-- [ ] T135 [P] [US4] Create `frontend/src/hooks/useClientTimeSummary.ts` using `qk.clientTimeSummary(clientId)`.
-- [ ] T136 [US4] Extend `frontend/src/pages/projects-and-clients/ProjectsAndClientsPage.tsx` Time Logged tab: when active and `selectedClientId` is set, render via the locked section component (it already has a `<TimeLoggedTab>` consumer — pass `useClientTimeSummary(selectedClientId).data` as `timeSummary`). Render the empty state when `data.byProject.length === 0` ("No time logged yet").
-- [ ] T137 [P] [US4] Create `frontend/src/__tests__/pages/projects-and-clients/TimeLoggedTab.test.tsx` — verify per-project rows render with the expected totals from a fixture; empty state appears when fixture is empty.
+- [X] T135 [P] [US4] Create `frontend/src/hooks/useClientTimeSummary.ts` using `qk.clientTimeSummary(clientId)`.
+- [X] T136 [US4] Extend `frontend/src/pages/projects-and-clients/ProjectsAndClientsPage.tsx` Time Logged tab: when active and `selectedClientId` is set, render via the locked section component (it already has a `<TimeLoggedTab>` consumer — pass `useClientTimeSummary(selectedClientId).data` as `timeSummary`). Render the empty state when `data.byProject.length === 0` ("No time logged yet").
+- [X] T137 [P] [US4] Create `frontend/src/__tests__/pages/projects-and-clients/TimeLoggedTab.test.tsx` — verify per-project rows render with the expected totals from a fixture; empty state appears when fixture is empty.
 
 **Checkpoint US4**: All three tabs (Overview, Projects, Time Logged) are fully functional. Demo step 11 passes.
 
