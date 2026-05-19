@@ -11,6 +11,7 @@ import { useUserPreferences, useUpdateUserPreferences } from '../../hooks/useUse
 import { useUpdateClient } from '../../hooks/useClientMutations'
 import { useUpdateProject } from '../../hooks/useProjectMutations'
 import { useUpdateTask } from '../../hooks/useTaskMutations'
+import { useClientTimeSummary } from '../../hooks/useClientTimeSummary'
 import type { ProjectStatus, Project as ApiProject } from '../../api/projectsAndClients/projects'
 
 export function ProjectsAndClientsPage() {
@@ -47,6 +48,8 @@ export function ProjectsAndClientsPage() {
 
   const updateProject = useUpdateProject(selectedClientId ?? '')
   const updateTask = useUpdateTask(selectedClientId ?? '')
+  const { data: timeSummaryResult } = useClientTimeSummary(selectedClientId)
+  const timeSummary = timeSummaryResult?.kind === 'ok' ? timeSummaryResult.value : null
 
   const clients = useMemo<Client[]>(() => {
     const mapped = rawClients.map(c => ({
@@ -60,13 +63,15 @@ export function ProjectsAndClientsPage() {
       avatarColor: c.avatarColor,
       createdAt: '',
       projects: c.id === selectedClientId ? projectsForClient : [],
-      timeSummary: {
-        totalHours: 0,
-        billableHours: 0,
-        nonBillableHours: 0,
-        totalAmount: 0,
-        byProject: [],
-      },
+      timeSummary: c.id === selectedClientId && timeSummary
+        ? {
+            totalHours: timeSummary.totalHours,
+            billableHours: timeSummary.billableHours,
+            nonBillableHours: timeSummary.nonBillableHours,
+            totalAmount: timeSummary.totalAmount,
+            byProject: timeSummary.byProject,
+          }
+        : { totalHours: 0, billableHours: 0, nonBillableHours: 0, totalAmount: 0, byProject: [] },
     }))
 
     if (!preferredClientId) return mapped
