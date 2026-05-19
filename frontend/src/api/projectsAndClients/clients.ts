@@ -71,6 +71,23 @@ export function updateClient(token: string, id: string, req: UpdateClientRequest
   return patchJson<ClientWithStats>(`/api/v1/clients/${id}`, req, token)
 }
 
-export function getClientTimeSummary(token: string, id: string): Promise<ApiResult<unknown>> {
-  return getJson<unknown>(`/api/v1/clients/${id}/time-summary`, token)
+export interface ProjectTimeSummaryEntry {
+  projectId: string
+  projectName: string
+  hours: number
+  amount: number
+  billableHours: number
+  nonBillableHours: number
+}
+
+export interface ClientTimeSummary {
+  totalHours: number
+  billableHours: number
+  nonBillableHours: number
+  totalAmount: number
+  byProject: ProjectTimeSummaryEntry[]
+}
+
+export function getClientTimeSummary(token: string, id: string): Promise<ApiResult<ClientTimeSummary>> {
+  return getJson<ClientTimeSummary>(`/api/v1/clients/${id}/time-summary`, token)
 }
