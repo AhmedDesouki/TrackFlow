@@ -23,7 +23,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IColorAccentAllocator, ColorAccentAllocator>();
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IClientReadModel, ClientReadModel>();
-        services.AddScoped<IClientTimeSummaryQuery, ClientTimeSummaryQuery>();
         services.AddScoped<IUserPreferencesService, UserPreferencesService>();
         services.AddScoped<EntryOverlapDetector>();
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();

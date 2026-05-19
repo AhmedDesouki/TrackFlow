@@ -14,21 +14,25 @@ public sealed class ClientsController : ControllerBase
 {
     private readonly IClientService _service;
     private readonly IClientReadModel _readModel;
+    private readonly IClientTimeSummaryQuery _timeSummary;
     private readonly IValidator<CreateClientRequest> _createValidator;
     private readonly IValidator<UpdateClientRequest> _updateValidator;
 
     public ClientsController(
         IClientService service,
         IClientReadModel readModel,
+        IClientTimeSummaryQuery timeSummary,
         IValidator<CreateClientRequest> createValidator,
         IValidator<UpdateClientRequest> updateValidator)
     {
         ArgumentNullException.ThrowIfNull(service);
         ArgumentNullException.ThrowIfNull(readModel);
+        ArgumentNullException.ThrowIfNull(timeSummary);
         ArgumentNullException.ThrowIfNull(createValidator);
         ArgumentNullException.ThrowIfNull(updateValidator);
         _service = service;
         _readModel = readModel;
+        _timeSummary = timeSummary;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
     }
@@ -86,10 +90,11 @@ public sealed class ClientsController : ControllerBase
     }
 
     [HttpGet("{id:guid}/time-summary")]
-    public IActionResult GetTimeSummary(Guid id)
+    public async Task<IActionResult> GetTimeSummary(Guid id, CancellationToken ct)
     {
-        _ = id;
-        return StatusCode(StatusCodes.Status501NotImplemented);
+        if (!TryGetUserId(out var userId)) return Unauthorized();
+        var dto = await _timeSummary.Run(userId, id, ct).ConfigureAwait(false);
+        return dto is null ? NotFound() : Ok(dto);
     }
 
     private bool TryGetUserId(out Guid userId)

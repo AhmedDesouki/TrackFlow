@@ -108,6 +108,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITimesheetWeekQuery, TimesheetWeekQuery>();
         services.AddScoped<IClientListItemsQuery, Clients.Queries.ClientListItemsQuery>();
         services.AddScoped<IClientWithStatsQuery, Clients.Queries.ClientWithStatsQuery>();
+        services.AddScoped<IClientTimeSummaryQuery, Clients.Queries.ClientTimeSummaryQuery>();
         services.AddScoped<IClientProjectsQuery, ClientProjectsQuery>();
 
         services.AddSingleton<IReadOnlyList<string>>(ColorPalette);

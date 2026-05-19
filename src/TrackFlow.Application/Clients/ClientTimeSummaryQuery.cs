@@ -1,7 +1,10 @@
+using TrackFlow.Application.Clients.DTOs;
+
 namespace TrackFlow.Application.Clients;
 
-public sealed class ClientTimeSummaryQuery : IClientTimeSummaryQuery
+// Stub kept for testing; real implementation is in Infrastructure
+public sealed class StubClientTimeSummaryQuery : IClientTimeSummaryQuery
 {
-    public Task<bool> HasDataAsync(Guid clientId, Guid userId, CancellationToken ct) =>
-        Task.FromResult(false);
+    public Task<ClientTimeSummaryDto?> Run(Guid userId, Guid clientId, CancellationToken ct) =>
+        Task.FromResult<ClientTimeSummaryDto?>(null);
 }
