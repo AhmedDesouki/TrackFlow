@@ -82,8 +82,10 @@ export function deleteTimeEntry(token: string, id: string): Promise<ApiResult<vo
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
 
-export function listProjects(token: string): Promise<ApiResult<ProjectOption[]>> {
-  return getJson<ProjectOption[]>('/api/v1/projects', token)
+export function listProjects(token: string, includeInactive = false): Promise<ApiResult<ProjectOption[]>> {
+  // includeInactive=true exposes archived projects so they remain selectable in the timer picker
+  const qs = includeInactive ? '?includeInactive=true' : ''
+  return getJson<ProjectOption[]>(`/api/v1/projects${qs}`, token)
 }
 
 export interface CreateProjectBody { name: string; color: string; defaultHourlyRate?: number | null }

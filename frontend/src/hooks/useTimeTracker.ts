@@ -55,11 +55,11 @@ export function useTimeEntries(localDate?: string) {
   })
 }
 
-export function useProjects() {
+export function useProjects(includeInactive = false) {
   const { session } = useAuth()
   return useQuery({
-    queryKey: ['projects'],
-    queryFn: () => listProjects(session!.accessToken),
+    queryKey: ['projects', includeInactive],
+    queryFn: () => listProjects(session!.accessToken, includeInactive),
     enabled: !!session,
     staleTime: 60_000,
     select: (res) => (res.kind === 'ok' ? res.value : []),
@@ -116,6 +116,8 @@ export function useTimerMutations() {
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
       void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
+      void qc.invalidateQueries({ queryKey: ['clientProjects'] })
+      void qc.invalidateQueries({ queryKey: ['client'] })
     },
   })
 

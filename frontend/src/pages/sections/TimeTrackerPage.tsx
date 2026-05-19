@@ -48,10 +48,12 @@ export function TimeTrackerPage() {
   const viewParam = searchParams.get('view')
   const initialTab: 'tracker' | 'timesheet' =
     viewParam === 'timesheet' ? 'timesheet' : 'tracker'
+  // Pass includeInactive so archived projects stay selectable when ?includeInactive=true is set
+  const includeInactive = searchParams.get('includeInactive') === 'true'
 
   const timerQuery = useActiveTimer()
   const entriesQuery = useTimeEntries()
-  const projectsQuery = useProjects()
+  const projectsQuery = useProjects(includeInactive)
   const insightsQuery = useInsightsToday()
   const gapsQuery = useGapsToday()
   const timesheetQuery = useTimesheetWeek()
