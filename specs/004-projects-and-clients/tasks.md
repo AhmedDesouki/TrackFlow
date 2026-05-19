@@ -296,8 +296,8 @@
 
 ### Frontend tests — US3 (parallel)
 
-- [ ] T122 [P] [US3] Create `frontend/src/__tests__/api/projectsAndClients/tasks.test.ts`.
-- [ ] T123 [P] [US3] Create `frontend/src/__tests__/pages/projects-and-clients/NewTaskDialog.test.tsx`. Cover: assignee dropdown lists exactly the parent project's team + "(unassigned)"; submitting with a removed member is impossible because the dropdown excludes it (rendering check); estimated hours `-1` shows inline error.
+- [X] T122 [P] [US3] Create `frontend/src/__tests__/api/projectsAndClients/tasks.test.ts`.
+- [X] T123 [P] [US3] Create `frontend/src/__tests__/pages/projects-and-clients/NewTaskDialog.test.tsx`. Cover: assignee dropdown lists exactly the parent project's team + "(unassigned)"; submitting with a removed member is impossible because the dropdown excludes it (rendering check); estimated hours `-1` shows inline error.
 
 **Checkpoint US3**: Tasks are fully manageable. Demo steps 7–8 pass.
 
