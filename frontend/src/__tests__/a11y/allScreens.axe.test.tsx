@@ -33,6 +33,15 @@ vi.mock('../../hooks/useClientMutations', () => ({
   useUpdateClient: () => ({ mutate: vi.fn() }),
 }))
 
+vi.mock('../../hooks/useClientProjects', () => ({
+  useClientProjects: () => ({ data: undefined }),
+}))
+
+vi.mock('../../hooks/useProjectMutations', () => ({
+  useCreateProject: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateProject: () => ({ mutate: vi.fn() }),
+}))
+
 vi.mock('../../../../product-plan/shell/components', () => ({
   AppShell: ({ children }: { navigationItems: NavigationItem[]; children: React.ReactNode }) => (
     <div lang="en" data-testid="shell">{children}</div>
