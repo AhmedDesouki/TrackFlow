@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using TrackFlow.Application.Common;
 using TrackFlow.Application.Projects;
 using TrackFlow.Application.Projects.DTOs;
+using TrackFlow.Application.Projects.Exceptions;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.Common;
 

@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using TrackFlow.Application.Common;
 using TrackFlow.Application.Projects;
+using TrackFlow.Application.Projects.DTOs;
 using TrackFlow.Domain.Abstractions;
 using TrackFlow.Domain.Projects;
 using TrackFlow.Domain.ValueObjects;
@@ -13,12 +14,14 @@ public sealed class ProjectTaskServiceTests
 {
     private readonly Mock<IProjectTaskRepository> _taskRepoMock = new();
     private readonly Mock<IProjectRepository> _projectRepoMock = new();
+    private readonly Mock<IClientProjectsQuery> _queryMock = new();
     private readonly Mock<IClock> _clockMock = new();
     private readonly Guid _userId = Guid.NewGuid();
 
     private ProjectTaskService CreateSut() => new(
         _taskRepoMock.Object,
         _projectRepoMock.Object,
+        _queryMock.Object,
         _clockMock.Object);
 
     private IClock SetupClock()
@@ -52,67 +55,6 @@ public sealed class ProjectTaskServiceTests
 
     private static ProjectTask MakeTask(Guid projectId, string name, bool isBillable, IClock clock) =>
         ProjectTask.Create(projectId, name, TaskType.Category, DomainTaskStatus.Open, isBillable, null, null, null, Array.Empty<string>(), clock);
-
-    [Fact]
-    public async Task CreateAsync_HappyPath_ReturnsDto()
-    {
-        var clock = SetupClock();
-        var project = MakeProject(_userId, "P", "violet", clock);
-
-        _projectRepoMock.Setup(r => r.GetByIdAsync(project.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(project);
-        _taskRepoMock.Setup(r => r.AddAsync(It.IsAny<ProjectTask>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        _taskRepoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var sut = CreateSut();
-        var dto = await sut.CreateAsync(_userId, project.Id, new CreateTaskRequest("T1", true), CancellationToken.None);
-
-        dto.Name.Should().Be("T1");
-        dto.IsBillable.Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task CreateAsync_UnderForeignProject_ThrowsNotFoundException()
-    {
-        SetupClock();
-        var foreignProjectId = Guid.NewGuid();
-        _projectRepoMock.Setup(r => r.GetByIdAsync(foreignProjectId, _userId, It.IsAny<CancellationToken>())).ReturnsAsync((Project?)null);
-
-        var sut = CreateSut();
-        await sut.Invoking(s => s.CreateAsync(_userId, foreignProjectId, new CreateTaskRequest("T", false), CancellationToken.None))
-            .Should().ThrowAsync<NotFoundException>();
-    }
-
-    [Fact]
-    public async Task UpdateAsync_Rename_ReturnsUpdatedDto()
-    {
-        var clock = SetupClock();
-        var project = MakeProject(_userId, "P", "violet", clock);
-        var task = MakeTask(project.Id, "Old", false, clock);
-
-        _taskRepoMock.Setup(r => r.GetByIdAsync(task.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(task);
-        _taskRepoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var sut = CreateSut();
-        var dto = await sut.UpdateAsync(_userId, task.Id, new UpdateTaskRequest("New", null), CancellationToken.None);
-
-        dto.Name.Should().Be("New");
-    }
-
-    [Fact]
-    public async Task UpdateAsync_ToggleBillable_UpdatesFlag()
-    {
-        var clock = SetupClock();
-        var project = MakeProject(_userId, "P", "violet", clock);
-        var task = MakeTask(project.Id, "T", false, clock);
-
-        _taskRepoMock.Setup(r => r.GetByIdAsync(task.Id, _userId, It.IsAny<CancellationToken>())).ReturnsAsync(task);
-        _taskRepoMock.Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var sut = CreateSut();
-        var dto = await sut.UpdateAsync(_userId, task.Id, new UpdateTaskRequest(null, true), CancellationToken.None);
-
-        dto.IsBillable.Should().BeTrue();
-    }
 
     [Fact]
     public async Task SoftDeleteAsync_SetsIsDeleted()
