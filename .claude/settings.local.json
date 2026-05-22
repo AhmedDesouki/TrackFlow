@@ -19,7 +19,16 @@
       "Bash(sqlcmd *)",
       "Bash(cat tests/TrackFlow.API.Tests/appsettings.Testing.json)",
       "Bash(ls tests/TrackFlow.API.Tests/*.json)",
-      "PowerShell(Get-Content *)"
+      "PowerShell(Get-Content *)",
+      "Bash(Remove-Item -Force \"D:\\\\Side_PRJs\\\\TrackFlow\\\\src\\\\TrackFlow.Domain\\\\obj\\\\Debug\\\\net9.0\\\\TrackFlow.Domain.AssemblyInfoInputs.cache\" -ErrorAction SilentlyContinue)",
+      "PowerShell(& \"D:\\\\Side_PRJs\\\\TrackFlow\\\\.specify\\\\scripts\\\\powershell\\\\check-prerequisites.ps1\" -Json -RequireTasks -IncludeTasks 2>&1 | Select-Object -First 10)",
+      "Bash(npx tsc *)",
+      "Bash(PowerShell *)",
+      "Bash(npx vitest *)",
+      "Bash(powershell.exe *)",
+      "Bash(mkdir \"D:\\\\Side_PRJs\\\\TrackFlow\\\\specs\\\\005-dashboard\")",
+      "Bash(mkdir \"D:\\\\Side_PRJs\\\\TrackFlow\\\\specs\\\\005-dashboard\\\\checklists\")",
+      "Bash(powershell *)"
     ]
   }
 }
