@@ -93,7 +93,7 @@ export function TimesheetView({ week, onCellUpdate }: TimesheetViewProps) {
                           {row.project.name}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                          {row.task.name}
+                          {row.task?.name ?? '(no task)'}
                         </p>
                       </div>
                     </div>

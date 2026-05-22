@@ -86,7 +86,7 @@ export interface InsightsSummary {
 
 export interface TimesheetRow {
   project: ProjectRef
-  task: TaskRef
+  task: TaskRef | null
   hours: number[]
   isBillable: boolean
 }
