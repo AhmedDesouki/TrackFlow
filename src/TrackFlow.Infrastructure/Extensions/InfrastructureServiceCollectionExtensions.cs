@@ -116,6 +116,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IClientProjectsQuery, ClientProjectsQuery>();
 
         services.AddScoped<IActiveTimerForDashboardProjection, ActiveTimerForDashboardProjection>();
+        services.AddScoped<IDaySummaryQuery, DaySummaryQuery>();
+        services.AddScoped<IWeekSummaryQuery, WeekSummaryQuery>();
 
         services.AddSingleton<IReadOnlyList<string>>(ColorPalette);
 
