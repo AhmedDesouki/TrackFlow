@@ -5,7 +5,7 @@ import { ShellLayout } from '../shell/ShellLayout'
 import { useAuth } from '../auth/AuthContext'
 import { SignInPage } from '../pages/auth/SignInPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
-import { DashboardStub } from '../pages/sections/DashboardStub'
+import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { TimeTrackerPage } from '../pages/sections/TimeTrackerPage'
 import { ProjectsAndClientsPage } from '../pages/projects-and-clients/ProjectsAndClientsPage'
 import { ReportsStub } from '../pages/sections/ReportsStub'
@@ -28,7 +28,7 @@ const router = createBrowserRouter([
     path: '/',
     element: <ProtectedRoute><ShellLayout /></ProtectedRoute>,
     children: [
-      { path: 'dashboard',     element: <DashboardStub /> },
+      { path: 'dashboard',     element: <DashboardPage /> },
       { path: 'time-tracker',  element: <TimeTrackerPage /> },
       { path: 'projects',      element: <ProjectsAndClientsPage /> },
       { path: 'reports',       element: <ReportsStub /> },
