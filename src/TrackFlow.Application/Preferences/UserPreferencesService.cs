@@ -27,7 +27,7 @@ public sealed class UserPreferencesService : IUserPreferencesService
     {
         var prefs = await _repo.GetByUserId(userId, ct).ConfigureAwait(false);
         if (prefs is null)
-            return new UserPreferencesDto { LastSelectedClientId = null };
+            return new UserPreferencesDto { LastSelectedClientId = null, DailyHoursGoal = 8 };
 
         Guid? resolvedClientId = null;
         if (prefs.LastSelectedClientId.HasValue)
@@ -37,7 +37,7 @@ public sealed class UserPreferencesService : IUserPreferencesService
                 resolvedClientId = prefs.LastSelectedClientId;
         }
 
-        return new UserPreferencesDto { LastSelectedClientId = resolvedClientId };
+        return new UserPreferencesDto { LastSelectedClientId = resolvedClientId, DailyHoursGoal = prefs.DailyHoursGoal };
     }
 
     public async Task<UserPreferencesDto> Update(Guid userId, UpdateUserPreferencesRequest req, CancellationToken ct)
@@ -61,6 +61,6 @@ public sealed class UserPreferencesService : IUserPreferencesService
         prefs.SetLastSelectedClient(req.LastSelectedClientId, _clock);
         await _repo.SaveChanges(ct).ConfigureAwait(false);
 
-        return new UserPreferencesDto { LastSelectedClientId = req.LastSelectedClientId };
+        return new UserPreferencesDto { LastSelectedClientId = req.LastSelectedClientId, DailyHoursGoal = prefs.DailyHoursGoal };
     }
 }
