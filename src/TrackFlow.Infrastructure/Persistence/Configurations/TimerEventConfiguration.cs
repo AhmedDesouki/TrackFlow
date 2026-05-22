@@ -15,7 +15,7 @@ public sealed class TimerEventConfiguration : IEntityTypeConfiguration<TimerEven
 
         builder.Property(e => e.UserId).IsRequired();
         builder.Property(e => e.Kind).HasConversion<byte>().IsRequired();
-        builder.Property(e => e.OccurredAt).HasColumnType("datetime2(7)").IsRequired();
+        builder.Property(e => e.OccurredAt).IsRequired();
         builder.Property(e => e.ProjectId);
         builder.Property(e => e.ProjectTaskId);
         builder.Property(e => e.IsBillable).IsRequired();

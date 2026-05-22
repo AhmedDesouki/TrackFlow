@@ -227,6 +227,11 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("DailyHoursGoal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(8);
+
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -239,7 +244,10 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LastSelectedClientId");
 
-                    b.ToTable("UserPreferences", (string)null);
+                    b.ToTable("UserPreferences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_UserPreferences_DailyHoursGoal", "[DailyHoursGoal] BETWEEN 1 AND 24");
+                        });
                 });
 
             modelBuilder.Entity("TrackFlow.Domain.Projects.Project", b =>
@@ -495,6 +503,54 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
                         .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("TimeEntries", (string)null);
+                });
+
+            modelBuilder.Entity("TrackFlow.Domain.TimeTracking.TimerEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(2000)")
+                        .HasDefaultValue("");
+
+                    b.Property<bool>("IsBillable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ProjectTaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "OccurredAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IX_TimerEvents_UserId_OccurredAt_Desc")
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("UserId", "Kind", "OccurredAt")
+                        .HasDatabaseName("IX_TimerEvents_UserId_Kind_OccurredAt");
+
+                    b.ToTable("TimerEvents", (string)null);
                 });
 
             modelBuilder.Entity("TrackFlow.Infrastructure.Persistence.ApplicationUser", b =>
@@ -971,6 +1027,58 @@ namespace TrackFlow.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Range")
                         .IsRequired();
+
+                    b.Navigation("Timestamps")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TrackFlow.Domain.TimeTracking.TimerEvent", b =>
+                {
+                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Money", "HourlyRate", b1 =>
+                        {
+                            b1.Property<Guid>("TimerEventId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("HourlyRate");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("HourlyRateCurrency");
+
+                            b1.HasKey("TimerEventId");
+
+                            b1.ToTable("TimerEvents");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TimerEventId");
+                        });
+
+                    b.OwnsOne("TrackFlow.Domain.ValueObjects.Timestamps", "Timestamps", b1 =>
+                        {
+                            b1.Property<Guid>("TimerEventId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("CreatedAt")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("CreatedAt");
+
+                            b1.Property<DateTimeOffset>("UpdatedAt")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("UpdatedAt");
+
+                            b1.HasKey("TimerEventId");
+
+                            b1.ToTable("TimerEvents");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TimerEventId");
+                        });
+
+                    b.Navigation("HourlyRate");
 
                     b.Navigation("Timestamps")
                         .IsRequired();
