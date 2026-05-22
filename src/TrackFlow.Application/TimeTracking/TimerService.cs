@@ -10,6 +10,7 @@ public sealed class TimerService(
     IActiveTimerRepository timers,
     ITimeEntryRepository entries,
     IProjectRepository projects,
+    ITimerEventRepository events,
     IClock clock,
     ITimerProjection projection) : ITimerService
 {
@@ -38,6 +39,15 @@ public sealed class TimerService(
 
         var created = await timers.AddIfNoneActiveAsync(timer, ct).ConfigureAwait(false);
 
+        if (created)
+        {
+            await events.AppendAsync(
+                TimerEvent.LogStart(
+                    userId, timer.ProjectId, timer.ProjectTaskId,
+                    timer.IsBillable, timer.HourlyRate, timer.Description, clock),
+                ct).ConfigureAwait(false);
+        }
+
         var dto = await projection.GetActiveTimerDtoAsync(userId, ct).ConfigureAwait(false);
         return (dto!, created);
     }
@@ -52,6 +62,11 @@ public sealed class TimerService(
 
         await entries.AddAsync(entry, ct).ConfigureAwait(false);
         await timers.RemoveAsync(timer, ct).ConfigureAwait(false);
+        await events.AppendAsync(
+            TimerEvent.LogStop(
+                userId, timer.ProjectId, timer.ProjectTaskId,
+                timer.IsBillable, timer.HourlyRate, timer.Description, clock),
+            ct).ConfigureAwait(false);
         await timers.SaveChangesAsync(ct).ConfigureAwait(false);
 
         var dto = await projection.GetTimeEntryDtoAsync(entry.Id, userId, ct).ConfigureAwait(false);

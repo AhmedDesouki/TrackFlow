@@ -4,6 +4,7 @@ export const qk = {
   clientProjects: (clientId: string, showArchived: boolean) =>
     ['clientProjects', clientId, showArchived] as const,
   clientTimeSummary: (clientId: string) => ['clientTimeSummary', clientId] as const,
+  dashboard: () => ['dashboard'] as const,
   userPreferences: () => ['userPreferences'] as const,
   projectOptions: () => ['projectOptions'] as const,
 };

@@ -16,6 +16,7 @@ public sealed class TimerServiceTests
     private readonly Mock<IActiveTimerRepository> _timersMock = new();
     private readonly Mock<ITimeEntryRepository> _entriesMock = new();
     private readonly Mock<IProjectRepository> _projectsMock = new();
+    private readonly Mock<ITimerEventRepository> _timerEventsMock = new();
     private readonly Mock<IClock> _clockMock = new();
     private readonly Mock<ITimerProjection> _projectionMock = new();
     private readonly Guid _userId = Guid.NewGuid();
@@ -25,6 +26,7 @@ public sealed class TimerServiceTests
         _timersMock.Object,
         _entriesMock.Object,
         _projectsMock.Object,
+        _timerEventsMock.Object,
         _clockMock.Object,
         _projectionMock.Object);
 

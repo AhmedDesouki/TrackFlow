@@ -12,6 +12,7 @@ using TrackFlow.Application.Projects;
 using TrackFlow.Infrastructure.Projects.Queries;
 using TrackFlow.Application.TimeTracking;
 using TrackFlow.Domain.Abstractions;
+using TrackFlow.Infrastructure.TimeTracking.Queries;
 using TrackFlow.Infrastructure.Auth;
 using TrackFlow.Infrastructure.Clients;
 using TrackFlow.Infrastructure.Clients.Queries;
@@ -92,6 +93,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IDatabaseHealthChecker, DatabaseHealthChecker>();
 
+        services.AddScoped<ITimerEventRepository, TimerEventRepository>();
         services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
         services.AddScoped<IActiveTimerRepository, ActiveTimerRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
