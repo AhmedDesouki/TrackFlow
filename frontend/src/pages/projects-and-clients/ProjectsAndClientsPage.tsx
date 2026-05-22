@@ -13,6 +13,26 @@ import { useUpdateProject } from '../../hooks/useProjectMutations'
 import { useUpdateTask } from '../../hooks/useTaskMutations'
 import { useClientTimeSummary } from '../../hooks/useClientTimeSummary'
 import type { ProjectStatus, Project as ApiProject } from '../../api/projectsAndClients/projects'
+import type { ClientListItem } from '../../api/projectsAndClients/clients'
+
+// Synthesizes lightweight project entries for clients whose full project list
+// hasn't been fetched yet. Only the `id`, `status`, and presence/count matter:
+// `ClientListPanel` reads `projects.length` for the "No projects" badge and
+// counts `status === 'active'` for the active-project chip. ProjectCard never
+// sees these stubs because they belong to non-selected clients, and clicking a
+// client immediately triggers `useClientProjects` to load the real data.
+function stubProjectsFor(c: ClientListItem): Project[] {
+  const active = c.activeProjectCount
+  const inactive = Math.max(c.totalProjectCount - active, 0)
+  const stubs: Project[] = []
+  for (let i = 0; i < active; i++) {
+    stubs.push({ id: `__stub_active_${c.id}_${i}`, status: 'active' } as unknown as Project)
+  }
+  for (let i = 0; i < inactive; i++) {
+    stubs.push({ id: `__stub_other_${c.id}_${i}`, status: 'completed' } as unknown as Project)
+  }
+  return stubs
+}
 
 export function ProjectsAndClientsPage() {
   const [clientDialogOpen, setClientDialogOpen] = useState(false)
@@ -62,7 +82,8 @@ export function ProjectsAndClientsPage() {
       notes: '',
       avatarColor: c.avatarColor,
       createdAt: '',
-      projects: c.id === selectedClientId ? projectsForClient : [],
+      projects:
+        c.id === selectedClientId ? projectsForClient : stubProjectsFor(c),
       timeSummary: c.id === selectedClientId && timeSummary
         ? {
             totalHours: timeSummary.totalHours,
@@ -79,6 +100,11 @@ export function ProjectsAndClientsPage() {
     if (idx <= 0) return mapped
     return [mapped[idx], ...mapped.slice(0, idx), ...mapped.slice(idx + 1)]
   }, [rawClients, preferredClientId, selectedClientId, projectsForClient])
+
+  function handleSelectClient(clientId: string) {
+    setSelectedClientId(clientId)
+    void updatePrefs.mutateAsync({ lastSelectedClientId: clientId })
+  }
 
   function handleCreateClient() {
     setClientDialogOpen(true)
@@ -151,6 +177,8 @@ export function ProjectsAndClientsPage() {
         <div className="flex-1 overflow-hidden">
           <ProjectsAndClients
             clients={clients}
+            selectedClientId={selectedClientId}
+            onSelectClient={handleSelectClient}
             onCreateClient={handleCreateClient}
             onUpdateClient={handleUpdateClient}
             onCreateProject={handleCreateProject}
