@@ -3,7 +3,7 @@ namespace TrackFlow.Application.Clients.DTOs;
 public sealed record ProjectTimeSummaryEntryDto(
     Guid ProjectId,
     string ProjectName,
-    double Hours,
-    double Amount,
-    double BillableHours,
-    double NonBillableHours);
+    decimal Hours,
+    decimal Amount,
+    decimal BillableHours,
+    decimal NonBillableHours);

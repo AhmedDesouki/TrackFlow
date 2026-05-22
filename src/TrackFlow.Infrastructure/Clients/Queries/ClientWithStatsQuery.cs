@@ -72,10 +72,14 @@ public sealed class ClientWithStatsQuery : IClientWithStatsQuery
                     Completed = clientData.CompletedCount,
                     Archived = clientData.ArchivedCount,
                 },
-                TotalHours = timeAgg.Count > 0 ? timeAgg.Sum(x => (decimal)x.Hours / 3600m) : 0m,
-                TotalAmount = timeAgg.Any(x => x.Amount.HasValue)
-                    ? timeAgg.Where(x => x.Amount.HasValue).Sum(x => x.Amount!.Value)
-                    : 0m,
+                TotalHours = Math.Round(
+                    timeAgg.Count > 0 ? timeAgg.Sum(x => (decimal)x.Hours / 3600m) : 0m,
+                    2, MidpointRounding.ToEven),
+                TotalAmount = Math.Round(
+                    timeAgg.Any(x => x.Amount.HasValue)
+                        ? timeAgg.Where(x => x.Amount.HasValue).Sum(x => x.Amount!.Value)
+                        : 0m,
+                    2, MidpointRounding.ToEven),
             },
         };
     }

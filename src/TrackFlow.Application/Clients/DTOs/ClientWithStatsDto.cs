@@ -10,6 +10,6 @@ public sealed record ClientWithStatsDto
     public string? Website { get; init; }
     public required string Notes { get; init; }
     public required string AvatarColor { get; init; }
-    public required DateTime CreatedAt { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
     public required ClientStatsDto Stats { get; init; }
 }

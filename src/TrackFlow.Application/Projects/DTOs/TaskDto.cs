@@ -9,7 +9,7 @@ public sealed record TaskDto
     public required string Status { get; init; }
     public required bool Billable { get; init; }
     public string? Assignee { get; init; }
-    public double? EstimatedHours { get; init; }
-    public required double LoggedHours { get; init; }
+    public decimal? EstimatedHours { get; init; }
+    public required decimal LoggedHours { get; init; }
     public string? DueDate { get; init; }
 }

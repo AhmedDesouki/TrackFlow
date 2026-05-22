@@ -8,10 +8,10 @@ public sealed record ProjectDto
     public required string Description { get; init; }
     public required string Status { get; init; }
     public required BudgetDto Budget { get; init; }
-    public required double HourlyRate { get; init; }
-    public required double LoggedHours { get; init; }
-    public required double LoggedAmount { get; init; }
-    public required double BillableHours { get; init; }
+    public required decimal HourlyRate { get; init; }
+    public required decimal LoggedHours { get; init; }
+    public required decimal LoggedAmount { get; init; }
+    public required decimal BillableHours { get; init; }
     public required string StartDate { get; init; }
     public required string Deadline { get; init; }
     public required IReadOnlyList<string> TeamMembers { get; init; }

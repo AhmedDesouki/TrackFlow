@@ -38,22 +38,27 @@ public sealed class ClientTimeSummaryQuery : IClientTimeSummaryQuery
             .ToListAsync(ct)
             .ConfigureAwait(false);
 
+        // Round at the API boundary to 2 decimals with banker's rounding (MidpointRounding.ToEven)
+        // to keep aggregations bias-free over many rows. Totals are summed from the raw rows
+        // rather than already-rounded per-project values to avoid compounding rounding error.
+        static decimal Round2(decimal value) => Math.Round(value, 2, MidpointRounding.ToEven);
+
         var perProject = rows
             .GroupBy(r => new { r.ProjectId, r.ProjectName })
             .Select(g => new ProjectTimeSummaryEntryDto(
                 ProjectId: g.Key.ProjectId,
                 ProjectName: g.Key.ProjectName,
-                Hours: (double)g.Sum(r => (decimal)r.DurationSec / 3600m),
-                Amount: (double)g.Where(r => r.EarningsAmount.HasValue).Sum(r => r.EarningsAmount!.Value),
-                BillableHours: (double)g.Where(r => r.IsBillable).Sum(r => (decimal)r.DurationSec / 3600m),
-                NonBillableHours: (double)g.Where(r => !r.IsBillable).Sum(r => (decimal)r.DurationSec / 3600m)))
+                Hours: Round2(g.Sum(r => (decimal)r.DurationSec / 3600m)),
+                Amount: Round2(g.Where(r => r.EarningsAmount.HasValue).Sum(r => r.EarningsAmount!.Value)),
+                BillableHours: Round2(g.Where(r => r.IsBillable).Sum(r => (decimal)r.DurationSec / 3600m)),
+                NonBillableHours: Round2(g.Where(r => !r.IsBillable).Sum(r => (decimal)r.DurationSec / 3600m))))
             .ToList();
 
         return new ClientTimeSummaryDto(
-            TotalHours: perProject.Sum(p => p.Hours),
-            BillableHours: perProject.Sum(p => p.BillableHours),
-            NonBillableHours: perProject.Sum(p => p.NonBillableHours),
-            TotalAmount: perProject.Sum(p => p.Amount),
+            TotalHours: Round2(rows.Sum(r => (decimal)r.DurationSec / 3600m)),
+            BillableHours: Round2(rows.Where(r => r.IsBillable).Sum(r => (decimal)r.DurationSec / 3600m)),
+            NonBillableHours: Round2(rows.Where(r => !r.IsBillable).Sum(r => (decimal)r.DurationSec / 3600m)),
+            TotalAmount: Round2(rows.Where(r => r.EarningsAmount.HasValue).Sum(r => r.EarningsAmount!.Value)),
             ByProject: perProject);
     }
 }

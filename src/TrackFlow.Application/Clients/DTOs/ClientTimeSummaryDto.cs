@@ -1,8 +1,8 @@
 namespace TrackFlow.Application.Clients.DTOs;
 
 public sealed record ClientTimeSummaryDto(
-    double TotalHours,
-    double BillableHours,
-    double NonBillableHours,
-    double TotalAmount,
+    decimal TotalHours,
+    decimal BillableHours,
+    decimal NonBillableHours,
+    decimal TotalAmount,
     IReadOnlyList<ProjectTimeSummaryEntryDto> ByProject);

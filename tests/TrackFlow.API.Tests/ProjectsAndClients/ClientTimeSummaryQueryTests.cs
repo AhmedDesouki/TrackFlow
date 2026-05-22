@@ -115,24 +115,24 @@ public sealed class ClientTimeSummaryQueryTests : IClassFixture<TrackFlowApiFact
         var result = await query.Run(userId, client.Id, CancellationToken.None);
 
         result.Should().NotBeNull();
-        result!.TotalHours.Should().BeApproximately(4.5, 0.001);
-        result.BillableHours.Should().BeApproximately(3.5, 0.001);
-        result.NonBillableHours.Should().BeApproximately(1.0, 0.001);
-        result.TotalAmount.Should().BeApproximately(250.0, 0.001);
+        result!.TotalHours.Should().BeApproximately(4.5m, 0.001m);
+        result.BillableHours.Should().BeApproximately(3.5m, 0.001m);
+        result.NonBillableHours.Should().BeApproximately(1.0m, 0.001m);
+        result.TotalAmount.Should().BeApproximately(250.0m, 0.001m);
         result.ByProject.Should().HaveCount(2);
 
         var rowA = result.ByProject.Single(r => r.ProjectId == projA.Id);
         rowA.ProjectName.Should().Be("Alpha");
-        rowA.Hours.Should().BeApproximately(3.0, 0.001);
-        rowA.BillableHours.Should().BeApproximately(2.0, 0.001);
-        rowA.NonBillableHours.Should().BeApproximately(1.0, 0.001);
-        rowA.Amount.Should().BeApproximately(100.0, 0.001);
+        rowA.Hours.Should().BeApproximately(3.0m, 0.001m);
+        rowA.BillableHours.Should().BeApproximately(2.0m, 0.001m);
+        rowA.NonBillableHours.Should().BeApproximately(1.0m, 0.001m);
+        rowA.Amount.Should().BeApproximately(100.0m, 0.001m);
 
         var rowB = result.ByProject.Single(r => r.ProjectId == projB.Id);
         rowB.ProjectName.Should().Be("Beta");
-        rowB.Hours.Should().BeApproximately(1.5, 0.001);
-        rowB.BillableHours.Should().BeApproximately(1.5, 0.001);
-        rowB.NonBillableHours.Should().BeApproximately(0.0, 0.001);
-        rowB.Amount.Should().BeApproximately(150.0, 0.001);
+        rowB.Hours.Should().BeApproximately(1.5m, 0.001m);
+        rowB.BillableHours.Should().BeApproximately(1.5m, 0.001m);
+        rowB.NonBillableHours.Should().BeApproximately(0.0m, 0.001m);
+        rowB.Amount.Should().BeApproximately(150.0m, 0.001m);
     }
 }
