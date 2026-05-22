@@ -1,0 +1,260 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Projects (Spec 003 extended)
+  version: "1.0.0"
+  description: |
+    Extended Project surface for Spec 003. This contract **supersedes** Spec 002's
+    `projects.yaml` create/update request shapes — the Spec 002 minimal shape (only
+    `name`, `color`, `defaultHourlyRate`) is no longer accepted after this spec
+    lands. The Spec 002 read shape (`ProjectOption` / picker) is preserved and is
+    documented in [`time-tracker-picker.md`](./time-tracker-picker.md).
+
+    All wire shapes match `product-plan/sections/projects-and-clients/types.ts`
+    `Project`, `Task`, `Budget`, `HealthIndicators` exactly (Constitution V).
+
+paths:
+  /api/v1/clients/{clientId}/projects:
+    get:
+      operationId: listProjectsForClient
+      summary: Full per-section Project[] for a client (FR-040, FR-042)
+      description: |
+        Returns the Projects-tab payload — each project with its embedded `tasks[]`
+        and computed `health{}` (FR-013). Ordered by status group then by deadline
+        ascending. When `showArchived = false`, `completed` and `archived` projects
+        are excluded.
+      tags: [projects]
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: showArchived
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Projects with embedded tasks and health indicators.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Project" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Client does not exist for this user. }
+
+    post:
+      operationId: createProject
+      summary: Create a project under a client
+      description: |
+        `colorAccent` is NOT exposed on this request — the server auto-assigns from
+        the palette using a deterministic rotation (R-017 / Q5 / FR-017).
+      tags: [projects]
+      parameters:
+        - in: path
+          name: clientId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProjectRequest" }
+      responses:
+        "201":
+          description: Project created.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/projects/{id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "400":
+          description: Validation failure (empty name, bad budget, deadline < startDate, hourlyRate < 0, duplicate teamMembers, etc.)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Client does not exist for this user. }
+        "409":
+          description: A project with this name already exists under this client.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/projects/{id}:
+    patch:
+      operationId: updateProject
+      summary: Inline-edit a project's fields (FR-011, FR-012, FR-017)
+      description: |
+        All fields optional; only present fields are updated. Changing `teamMembers`
+        triggers server-side reconciliation of any task `assignee` that is no longer
+        in the team (Q4 / FR-025); the response reflects the reconciled state.
+        Editing `startDate` is rejected (400) when the project already has time entries.
+        Editing `colorAccent` is the "Recolor" affordance from the project edit form
+        (Q5 / FR-017) — accepts any value from the palette.
+      tags: [projects]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProjectRequest" }
+      responses:
+        "200":
+          description: Updated project.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Project does not exist for this user. }
+        "409": { description: Name collision under this client on rename. }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ColorAccent:
+      type: string
+      enum: [violet, amber, emerald, sky, rose, slate]
+
+    ProjectStatus:
+      type: string
+      enum: [active, on-hold, completed, archived]
+
+    BudgetType:
+      type: string
+      enum: [time, money]
+
+    Budget:
+      type: object
+      required: [type, amount]
+      properties:
+        type: { $ref: "#/components/schemas/BudgetType" }
+        amount: { type: number, format: double, exclusiveMinimum: 0 }
+
+    HealthIndicators:
+      type: object
+      required: [burnPercent, isOverBudget, daysUntilDeadline]
+      properties:
+        burnPercent: { type: number, format: double, minimum: 0, description: "Uncapped — values > 100 are valid (FR-013, edge case)." }
+        isOverBudget: { type: boolean }
+        daysUntilDeadline: { type: integer, description: "Signed; negative = overdue." }
+
+    TaskType:
+      type: string
+      enum: [category, deliverable]
+
+    TaskStatus:
+      type: string
+      enum: [open, in-progress, done]
+
+    Task:
+      type: object
+      required: [id, projectId, name, type, status, billable, loggedHours]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        name: { type: string, maxLength: 120 }
+        type: { $ref: "#/components/schemas/TaskType" }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        billable: { type: boolean }
+        assignee: { type: string, nullable: true, maxLength: 120 }
+        estimatedHours: { type: number, format: double, nullable: true, minimum: 0 }
+        loggedHours: { type: number, format: double, minimum: 0 }
+        dueDate: { type: string, format: date, nullable: true }
+
+    Project:
+      type: object
+      required:
+        - id
+        - clientId
+        - name
+        - description
+        - status
+        - budget
+        - hourlyRate
+        - loggedHours
+        - loggedAmount
+        - billableHours
+        - startDate
+        - deadline
+        - teamMembers
+        - tasks
+        - health
+        - colorAccent
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        name: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 2000 }
+        status: { $ref: "#/components/schemas/ProjectStatus" }
+        budget: { $ref: "#/components/schemas/Budget" }
+        hourlyRate: { type: number, format: double, minimum: 0 }
+        loggedHours: { type: number, format: double, minimum: 0 }
+        loggedAmount: { type: number, format: double, minimum: 0 }
+        billableHours: { type: number, format: double, minimum: 0 }
+        startDate: { type: string, format: date }
+        deadline: { type: string, format: date }
+        teamMembers:
+          type: array
+          items: { type: string, maxLength: 120 }
+        tasks:
+          type: array
+          items: { $ref: "#/components/schemas/Task" }
+        health: { $ref: "#/components/schemas/HealthIndicators" }
+        colorAccent: { $ref: "#/components/schemas/ColorAccent" }
+
+    CreateProjectRequest:
+      type: object
+      required: [name, budget, hourlyRate, startDate, deadline]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 2000 }
+        status:
+          allOf: [ { $ref: "#/components/schemas/ProjectStatus" } ]
+          default: active
+        budget: { $ref: "#/components/schemas/Budget" }
+        hourlyRate: { type: number, format: double, minimum: 0 }
+        startDate: { type: string, format: date }
+        deadline: { type: string, format: date }
+        teamMembers:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 120 }
+          default: []
+
+    UpdateProjectRequest:
+      type: object
+      description: All fields optional; only present fields are updated.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 2000 }
+        status: { $ref: "#/components/schemas/ProjectStatus" }
+        budget: { $ref: "#/components/schemas/Budget" }
+        hourlyRate: { type: number, format: double, minimum: 0 }
+        startDate: { type: string, format: date }
+        deadline: { type: string, format: date }
+        teamMembers:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 120 }
+        colorAccent: { $ref: "#/components/schemas/ColorAccent" }
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []
