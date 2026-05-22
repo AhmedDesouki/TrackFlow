@@ -139,7 +139,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 004 — Dashboard
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Aggregated metrics: hours this week, billable percentage, active projects, earnings

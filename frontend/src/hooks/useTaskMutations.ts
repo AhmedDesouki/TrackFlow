@@ -17,6 +17,7 @@ export function useCreateTask(clientId: string, projectId: string) {
     onSuccess: (result) => {
       if (result.kind === 'ok') {
         void queryClient.invalidateQueries({ queryKey: ['clientProjects', clientId] })
+        void queryClient.invalidateQueries({ queryKey: qk.dashboard() })
         void queryClient.invalidateQueries({ queryKey: qk.projectOptions() })
       }
     },
@@ -32,6 +33,7 @@ export function useUpdateTask(clientId: string) {
     onSuccess: (result) => {
       if (result.kind === 'ok') {
         void queryClient.invalidateQueries({ queryKey: ['clientProjects', clientId] })
+        void queryClient.invalidateQueries({ queryKey: qk.dashboard() })
         void queryClient.invalidateQueries({ queryKey: qk.projectOptions() })
       }
     },

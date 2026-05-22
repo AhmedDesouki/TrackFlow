@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TrackFlow.Application.Auth.Services;
 using TrackFlow.Application.Auth.Validators;
 using TrackFlow.Application.Clients;
+using TrackFlow.Application.Dashboard;
 using TrackFlow.Application.Preferences;
 using TrackFlow.Application.Projects;
 using TrackFlow.Application.TimeTracking;
@@ -24,6 +25,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IClientReadModel, ClientReadModel>();
         services.AddScoped<IUserPreferencesService, UserPreferencesService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<EntryOverlapDetector>();
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
         return services;

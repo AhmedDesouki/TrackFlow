@@ -37,9 +37,9 @@
 
 **Purpose**: Verify the branch baseline before extending it.
 
-- [ ] T001 Verify branch state: run `git status` (expected: clean tree on `005-dashboard`) and `git log --oneline -5` (expected: most recent commits are the spec-kit artifacts from `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`). If the tree is dirty, stop and report.
-- [ ] T002 Verify Spec 003 baseline is green: `dotnet test TrackFlow.sln` and `cd frontend && npm run test -- --run` MUST both pass before any Spec 004 code change. If either fails, stop and report — the baseline must be solid.
-- [ ] T003 [P] Read in this order: [`plan.md`](./plan.md) §Technical Context + §Constitution Check + §Complexity Tracking, [`data-model.md`](./data-model.md) all sections, [`research.md`](./research.md) R-001 through R-020, [`contracts/dashboard.yaml`](./contracts/dashboard.yaml). Confirm you understand: (a) the four-layer Onion dependency direction, (b) the 9 DTO shapes that must match `product-plan/sections/dashboard/types.ts` exactly, (c) the Q1–Q8 clarifications baked into the plan, (d) the two documented deviations (`TimerEvent` entity + `DashboardErrorState` component).
+- [X] T001 Verify branch state: run `git status` (expected: clean tree on `005-dashboard`) and `git log --oneline -5` (expected: most recent commits are the spec-kit artifacts from `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`). If the tree is dirty, stop and report.
+- [X] T002 Verify Spec 003 baseline is green: `dotnet test TrackFlow.sln` and `cd frontend && npm run test -- --run` MUST both pass before any Spec 004 code change. If either fails, stop and report — the baseline must be solid.
+- [X] T003 [P] Read in this order: [`plan.md`](./plan.md) §Technical Context + §Constitution Check + §Complexity Tracking, [`data-model.md`](./data-model.md) all sections, [`research.md`](./research.md) R-001 through R-020, [`contracts/dashboard.yaml`](./contracts/dashboard.yaml). Confirm you understand: (a) the four-layer Onion dependency direction, (b) the 9 DTO shapes that must match `product-plan/sections/dashboard/types.ts` exactly, (c) the Q1–Q8 clarifications baked into the plan, (d) the two documented deviations (`TimerEvent` entity + `DashboardErrorState` component).
 
 ---
 
@@ -49,8 +49,8 @@
 
 ### Domain primitives — TimerEvent entity + enum (parallel; pure code)
 
-- [ ] T004 [P] Create enum `TimerEventKind` at `src/TrackFlow.Domain/TimeTracking/TimerEventKind.cs` per [`data-model.md`](./data-model.md) §2.3. Backing type `byte`. Members: `Start = 0`, `Stop = 1`. Add a `public static class TimerEventKindExtensions` in the same file with two extension methods: `public static string ToWire(this TimerEventKind k)` returning `"timer-start"` for `Start` and `"timer-stop"` for `Stop`; and `public static TimerEventKind FromWire(string s)` accepting the same two strings (throw `ArgumentException` otherwise). Add `using System;`.
-- [ ] T005 [P] Create entity `TimerEvent` at `src/TrackFlow.Domain/TimeTracking/TimerEvent.cs` per [`data-model.md`](./data-model.md) §2.1. Sealed class. Properties (all `private set`): `Guid Id`, `Guid UserId`, `TimerEventKind Kind`, `DateTimeOffset OccurredAt`, `Guid? ProjectId`, `Guid? ProjectTaskId`, `bool IsBillable`, `Money? HourlyRate`, `string Description = ""`, `Timestamps Timestamps`, `bool IsDeleted`. Private parameterless constructor. Two static factories: `public static TimerEvent LogStart(Guid userId, Guid? projectId, Guid? taskId, bool isBillable, Money? hourlyRate, string description, IClock clock)` and the analogous `LogStop(...)`. Both factories:
+- [X] T004 [P] Create enum `TimerEventKind` at `src/TrackFlow.Domain/TimeTracking/TimerEventKind.cs` per [`data-model.md`](./data-model.md) §2.3. Backing type `byte`. Members: `Start = 0`, `Stop = 1`. Add a `public static class TimerEventKindExtensions` in the same file with two extension methods: `public static string ToWire(this TimerEventKind k)` returning `"timer-start"` for `Start` and `"timer-stop"` for `Stop`; and `public static TimerEventKind FromWire(string s)` accepting the same two strings (throw `ArgumentException` otherwise). Add `using System;`.
+- [X] T005 [P] Create entity `TimerEvent` at `src/TrackFlow.Domain/TimeTracking/TimerEvent.cs` per [`data-model.md`](./data-model.md) §2.1. Sealed class. Properties (all `private set`): `Guid Id`, `Guid UserId`, `TimerEventKind Kind`, `DateTimeOffset OccurredAt`, `Guid? ProjectId`, `Guid? ProjectTaskId`, `bool IsBillable`, `Money? HourlyRate`, `string Description = ""`, `Timestamps Timestamps`, `bool IsDeleted`. Private parameterless constructor. Two static factories: `public static TimerEvent LogStart(Guid userId, Guid? projectId, Guid? taskId, bool isBillable, Money? hourlyRate, string description, IClock clock)` and the analogous `LogStop(...)`. Both factories:
   - Throw `DomainException` when `userId == Guid.Empty`.
   - Trim `description`; if trimmed length > 2000 throw `DomainException("Description must not exceed 2000 characters.")`.
   - `Id = Guid.NewGuid()`, `OccurredAt = clock.UtcNow`, `Timestamps = Timestamps.New(clock)`, `IsDeleted = false`.
@@ -60,8 +60,8 @@
 
 ### Domain primitives — TimerEvent tests (parallel; depend on T004, T005)
 
-- [ ] T006 [P] Create `tests/TrackFlow.Domain.Tests/TimeTracking/TimerEventKindTests.cs`. Cover: `ToWire(Start) == "timer-start"`; `ToWire(Stop) == "timer-stop"`; `FromWire("timer-start") == Start`; `FromWire("timer-stop") == Stop`; `FromWire("bogus")` throws `ArgumentException`; round-trip both directions. Use xUnit + FluentAssertions. Take `TestClock` from existing test helpers if a clock is needed (it isn't here — pure enum).
-- [ ] T007 [P] Create `tests/TrackFlow.Domain.Tests/TimeTracking/TimerEventTests.cs`. Use a `TestClock` (mirror the existing pattern used in `TrackFlow.Domain.Tests/TimeTracking/TimeEntryTests.cs` — if no `TestClock` helper exists, create one inline: `private sealed class FixedClock(DateTimeOffset now) : IClock { public DateTimeOffset UtcNow => now; }`). Cover:
+- [X] T006 [P] Create `tests/TrackFlow.Domain.Tests/TimeTracking/TimerEventKindTests.cs`. Cover: `ToWire(Start) == "timer-start"`; `ToWire(Stop) == "timer-stop"`; `FromWire("timer-start") == Start`; `FromWire("timer-stop") == Stop`; `FromWire("bogus")` throws `ArgumentException`; round-trip both directions. Use xUnit + FluentAssertions. Take `TestClock` from existing test helpers if a clock is needed (it isn't here — pure enum).
+- [X] T007 [P] Create `tests/TrackFlow.Domain.Tests/TimeTracking/TimerEventTests.cs`. Use a `TestClock` (mirror the existing pattern used in `TrackFlow.Domain.Tests/TimeTracking/TimeEntryTests.cs` — if no `TestClock` helper exists, create one inline: `private sealed class FixedClock(DateTimeOffset now) : IClock { public DateTimeOffset UtcNow => now; }`). Cover:
   - `LogStart` happy path produces `Kind == Start`, `OccurredAt == clock.UtcNow`, `Id != Guid.Empty`, `Timestamps.CreatedAt == clock.UtcNow`.
   - `LogStop` analogous.
   - `userId == Guid.Empty` throws `DomainException`.
@@ -73,7 +73,7 @@
 
 ### Domain — extend `UserPreferences` (sequential — single file)
 
-- [ ] T008 Extend `src/TrackFlow.Domain/Preferences/UserPreferences.cs` per [`data-model.md`](./data-model.md) §2.2. **Read the existing file first** (it already has `UserId`, `LastSelectedClientId`, `Timestamps`, `IsDeleted`, `ForUser`, `SetLastSelectedClient`). Add:
+- [X] T008 Extend `src/TrackFlow.Domain/Preferences/UserPreferences.cs` per [`data-model.md`](./data-model.md) §2.2. **Read the existing file first** (it already has `UserId`, `LastSelectedClientId`, `Timestamps`, `IsDeleted`, `ForUser`, `SetLastSelectedClient`). Add:
   - One property: `public int DailyHoursGoal { get; private set; }`.
   - Inside `ForUser`, after `LastSelectedClientId = null`, set `DailyHoursGoal = 8`.
   - One new method `public void SetDailyHoursGoal(int value, IClock clock)`. Body:
@@ -86,7 +86,7 @@
     ```
   - Do NOT touch any existing field or method beyond `ForUser`. Keep the class `sealed` and the parameterless constructor private.
 
-- [ ] T009 Create `tests/TrackFlow.Domain.Tests/Preferences/UserPreferencesGoalTests.cs`. Cover:
+- [X] T009 Create `tests/TrackFlow.Domain.Tests/Preferences/UserPreferencesGoalTests.cs`. Cover:
   - `ForUser(...)` initializes `DailyHoursGoal == 8`.
   - `SetDailyHoursGoal(8, clock)` succeeds; `DailyHoursGoal == 8`; `Timestamps.UpdatedAt` is bumped.
   - `SetDailyHoursGoal(1, clock)` succeeds.
@@ -98,7 +98,7 @@
 
 ### Domain — abstractions (interface; depends on T005)
 
-- [ ] T010 [P] Create `src/TrackFlow.Domain/Abstractions/ITimerEventRepository.cs` per [`data-model.md`](./data-model.md) §3.1. Two methods exactly:
+- [X] T010 [P] Create `src/TrackFlow.Domain/Abstractions/ITimerEventRepository.cs` per [`data-model.md`](./data-model.md) §3.1. Two methods exactly:
   ```csharp
   using TrackFlow.Domain.TimeTracking;
   namespace TrackFlow.Domain.Abstractions;
@@ -113,7 +113,7 @@
 
 ### Pure helper — LocalCalendar (parallel; pure code)
 
-- [ ] T011 [P] Create `src/TrackFlow.Application/Dashboard/LocalCalendar.cs` per [`data-model.md`](./data-model.md) §7 and [`research.md`](./research.md) R-003. `internal static class LocalCalendar` (or `public` — pick `public` so tests can reach it without InternalsVisibleTo). Three methods:
+- [X] T011 [P] Create `src/TrackFlow.Application/Dashboard/LocalCalendar.cs` per [`data-model.md`](./data-model.md) §7 and [`research.md`](./research.md) R-003. `internal static class LocalCalendar` (or `public` — pick `public` so tests can reach it without InternalsVisibleTo). Three methods:
   ```csharp
   public static DateOnly TodayIn(string ianaTz, DateTimeOffset utcNow);
   public static DateOnly WeekStartIn(string ianaTz, DateTimeOffset utcNow);
@@ -125,7 +125,7 @@
   - `ToUtcRange(localDate, ianaTz)`: build the local midnight `var localStart = localDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified)`, then convert: `var startUtc = TimeZoneInfo.ConvertTimeToUtc(localStart, tz)`. End-exclusive: `localDate.AddDays(1)` analogously. **Handle the spring-forward "non-existent local time" case** by catching `ArgumentException` from `ConvertTimeToUtc` and adjusting forward by 1 hour and retrying (the 2:00 → 3:00 transition; the missing hour 02:30 doesn't exist locally, so the day still starts at 03:00 UTC-equivalent).
   - All methods are pure; no DI, no caches, no statics that mutate.
 
-- [ ] T012 [P] Create `tests/TrackFlow.Domain.Tests/Common/LocalCalendarTests.cs` (yes, tests live in Domain.Tests for convenience even though the helper lives in Application — there is no `Application.Tests` Common folder convention to violate; if your repo has a `TrackFlow.Application.Tests/Common/` use that instead). Cover:
+- [X] T012 [P] Create `tests/TrackFlow.Domain.Tests/Common/LocalCalendarTests.cs` (yes, tests live in Domain.Tests for convenience even though the helper lives in Application — there is no `Application.Tests` Common folder convention to violate; if your repo has a `TrackFlow.Application.Tests/Common/` use that instead). Cover:
   - `TodayIn("UTC", new DateTimeOffset(2026, 5, 22, 23, 30, 0, TimeSpan.Zero))` → `DateOnly(2026, 5, 22)`.
   - `TodayIn("America/New_York", new DateTimeOffset(2026, 5, 23, 03, 30, 0, TimeSpan.Zero))` → `DateOnly(2026, 5, 22)` (EDT = UTC-4).
   - `TodayIn("Australia/Sydney", new DateTimeOffset(2026, 5, 22, 18, 0, 0, TimeSpan.Zero))` → `DateOnly(2026, 5, 23)`.
@@ -138,7 +138,7 @@
 
 ### Infrastructure — EF Core configuration + DbContext (sequential — touches DbContext)
 
-- [ ] T013 [P] Create `src/TrackFlow.Infrastructure/Persistence/Configurations/TimerEventConfiguration.cs` per [`data-model.md`](./data-model.md) §1.2. `internal sealed class TimerEventConfiguration : IEntityTypeConfiguration<TimerEvent>`. Body:
+- [X] T013 [P] Create `src/TrackFlow.Infrastructure/Persistence/Configurations/TimerEventConfiguration.cs` per [`data-model.md`](./data-model.md) §1.2. `internal sealed class TimerEventConfiguration : IEntityTypeConfiguration<TimerEvent>`. Body:
   - `ToTable("TimerEvents")`. PK on `Id`.
   - `Property(e => e.UserId).IsRequired()`.
   - `Property(e => e.Kind).HasConversion<byte>().IsRequired()`.
@@ -152,7 +152,7 @@
   - Index `HasIndex(e => new { e.UserId, e.OccurredAt }).IsDescending(false, true).HasDatabaseName("IX_TimerEvents_UserId_OccurredAt_Desc").HasFilter("[IsDeleted] = 0").IncludeProperties(e => new { e.Kind, e.ProjectId, e.ProjectTaskId, e.IsBillable, e.Description })`.
   - Second index `HasIndex(e => new { e.UserId, e.Kind, e.OccurredAt }).HasDatabaseName("IX_TimerEvents_UserId_Kind_OccurredAt")`.
 
-- [ ] T014 Extend `src/TrackFlow.Infrastructure/Persistence/Configurations/UserPreferencesConfiguration.cs` (read the existing file first). Add **one** property mapping after the existing properties:
+- [X] T014 Extend `src/TrackFlow.Infrastructure/Persistence/Configurations/UserPreferencesConfiguration.cs` (read the existing file first). Add **one** property mapping after the existing properties:
   ```csharp
   builder.Property(p => p.DailyHoursGoal)
       .IsRequired()
@@ -163,7 +163,7 @@
   ```
   Do not modify any existing property mapping.
 
-- [ ] T015 Edit `src/TrackFlow.Infrastructure/Persistence/ApplicationDbContext.cs`. Add one DbSet (alphabetical with the others):
+- [X] T015 Edit `src/TrackFlow.Infrastructure/Persistence/ApplicationDbContext.cs`. Add one DbSet (alphabetical with the others):
   ```csharp
   public DbSet<TimerEvent> TimerEvents => Set<TimerEvent>();
   ```
@@ -171,7 +171,7 @@
 
 ### Infrastructure — Migration (sequential, depends on T013/T014/T015)
 
-- [ ] T016 Generate the migration:
+- [X] T016 Generate the migration:
   ```pwsh
   dotnet ef migrations add 20260522_AddDailyHoursGoalAndTimerEvents `
     --project src/TrackFlow.Infrastructure `
@@ -185,7 +185,7 @@
   - `CreateIndex("IX_TimerEvents_UserId_OccurredAt_Desc", "TimerEvents", new[] { "UserId", "OccurredAt" }, descending: new[] { false, true }, filter: "[IsDeleted] = 0")` and the second index.
   Mirror everything in `Down()`. If the generated SQL is missing any of the above (EF Core occasionally drops include columns from filtered indexes), add a `migrationBuilder.Sql(@"CREATE INDEX ...")` fallback for that specific index.
 
-- [ ] T017 Apply the migration to your dev DB:
+- [X] T017 Apply the migration to your dev DB:
   ```pwsh
   dotnet ef database update --project src/TrackFlow.Infrastructure --startup-project src/TrackFlow.API
   ```
@@ -193,7 +193,7 @@
 
 ### Infrastructure — TimerEvent repository
 
-- [ ] T018 [P] Create `src/TrackFlow.Infrastructure/TimeTracking/Queries/TimerEventRepository.cs` implementing `ITimerEventRepository`. Constructor takes `ApplicationDbContext db`. Implementations:
+- [X] T018 [P] Create `src/TrackFlow.Infrastructure/TimeTracking/Queries/TimerEventRepository.cs` implementing `ITimerEventRepository`. Constructor takes `ApplicationDbContext db`. Implementations:
   ```csharp
   public Task AppendAsync(TimerEvent ev, CancellationToken ct)
   {
@@ -215,7 +215,7 @@
 
 ### Application — Extend `TimerService` to append events (sequential)
 
-- [ ] T019 Read `src/TrackFlow.Application/TimeTracking/TimerService.cs` first. Then edit it to inject `ITimerEventRepository` via constructor:
+- [X] T019 Read `src/TrackFlow.Application/TimeTracking/TimerService.cs` first. Then edit it to inject `ITimerEventRepository` via constructor:
   - Add `private readonly ITimerEventRepository _events;` field.
   - Extend the constructor parameter list to include `ITimerEventRepository events`; assign with `ArgumentNullException.ThrowIfNull(events); _events = events;`.
   - In `StartAsync(...)`, **after** the timer is added to the active-timer repo and **before** the call to `SaveChangesAsync` (or before `UnitOfWork.SaveChangesAsync`, whatever the existing code uses), call:
@@ -239,7 +239,7 @@
 
 ### Application — register the new services (sequential)
 
-- [ ] T020 Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Find the `AddInfrastructureServices` method. Add (alphabetical with existing repository registrations):
+- [X] T020 Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Find the `AddInfrastructureServices` method. Add (alphabetical with existing repository registrations):
   ```csharp
   services.AddScoped<ITimerEventRepository, TimerEventRepository>();
   ```
@@ -247,7 +247,7 @@
 
 ### Frontend foundation — query key + invalidation map (parallel)
 
-- [ ] T021 Edit `frontend/src/hooks/queryKeys.ts`. Add **one line** to the `qk` object (alphabetical with the others):
+- [X] T021 Edit `frontend/src/hooks/queryKeys.ts`. Add **one line** to the `qk` object (alphabetical with the others):
   ```ts
   dashboard: () => ['dashboard'] as const,
   ```
@@ -265,7 +265,7 @@
 
 ### Application DTOs — DashboardActiveTimerDto (parallel)
 
-- [ ] T022 [P] [US1] Create `src/TrackFlow.Application/Dashboard/DTOs/DashboardActiveTimerDto.cs` per [`data-model.md`](./data-model.md) §4.3. Exactly:
+- [X] T022 [P] [US1] Create `src/TrackFlow.Application/Dashboard/DTOs/DashboardActiveTimerDto.cs` per [`data-model.md`](./data-model.md) §4.3. Exactly:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record DashboardActiveTimerDto(
@@ -283,7 +283,7 @@
 
 ### Application interface — IActiveTimerForDashboardProjection (parallel)
 
-- [ ] T023 [P] [US1] Create `src/TrackFlow.Application/Dashboard/IActiveTimerForDashboardProjection.cs`:
+- [X] T023 [P] [US1] Create `src/TrackFlow.Application/Dashboard/IActiveTimerForDashboardProjection.cs`:
   ```csharp
   using TrackFlow.Application.Dashboard.DTOs;
   using TrackFlow.Domain.Abstractions;
@@ -297,7 +297,7 @@
 
 ### Infrastructure — projection (sequential, depends on T022/T023)
 
-- [ ] T024 [US1] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/ActiveTimerForDashboardProjection.cs`. Implements `IActiveTimerForDashboardProjection`. Constructor takes `ApplicationDbContext db`. Body per [`data-model.md`](./data-model.md) §5.1. Use the LINQ projection shown there literally. Key points:
+- [X] T024 [US1] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/ActiveTimerForDashboardProjection.cs`. Implements `IActiveTimerForDashboardProjection`. Constructor takes `ApplicationDbContext db`. Body per [`data-model.md`](./data-model.md) §5.1. Use the LINQ projection shown there literally. Key points:
   - Filter `_db.ActiveTimers.Where(t => t.UserId == userId && t.IsActive && !t.IsDeleted)` (check field names — Spec 002 may use `IsActive` flag, may use a different boolean; read `ActiveTimer.cs` to confirm).
   - For `ProjectName` use a correlated sub-projection: `t.ProjectId == null ? null : _db.Projects.Where(p => p.Id == t.ProjectId && !p.IsDeleted).Select(p => p.Name).FirstOrDefault()`.
   - For `ClientName` use a similar correlated sub-projection joined to `Clients`.
@@ -307,11 +307,11 @@
 
 ### Application service helper — ActiveTimerProjectionTests (parallel; depends on T024)
 
-- [ ] T025 [P] [US1] Create `tests/TrackFlow.Application.Tests/Dashboard/ActiveTimerForDashboardProjectionTests.cs`. Use the existing test fixture pattern from `tests/TrackFlow.Application.Tests/TimeTracking/` (read one existing service test file to mirror the setup). The projection sits in Infrastructure so this is technically an Application-test cover; alternatively skip this and rely on the API integration test `DashboardEndpointTests` (T053) — pick **API-integration coverage** for this projection because it depends on a real DB. Mark this task **DONE with note "covered by integration test T053"**. Keep the task as a milestone but write no code.
+- [X] T025 [P] [US1] Create `tests/TrackFlow.Application.Tests/Dashboard/ActiveTimerForDashboardProjectionTests.cs`. Use the existing test fixture pattern from `tests/TrackFlow.Application.Tests/TimeTracking/` (read one existing service test file to mirror the setup). The projection sits in Infrastructure so this is technically an Application-test cover; alternatively skip this and rely on the API integration test `DashboardEndpointTests` (T053) — pick **API-integration coverage** for this projection because it depends on a real DB. Mark this task **DONE with note "covered by integration test T053"**. Keep the task as a milestone but write no code.
 
 ### Frontend — typed fetcher (parallel)
 
-- [ ] T026 [P] [US1] Create `frontend/src/api/dashboard/dashboard.ts`. Define:
+- [X] T026 [P] [US1] Create `frontend/src/api/dashboard/dashboard.ts`. Define:
   ```ts
   import type { DashboardProps } from '../../../../product-plan/sections/dashboard/types'
   import { apiClient } from '../client'
@@ -328,7 +328,7 @@
 
 ### Frontend — useDashboard hook (parallel; depends on T021, T026)
 
-- [ ] T027 [P] [US1] Create `frontend/src/hooks/useDashboard.ts`:
+- [X] T027 [P] [US1] Create `frontend/src/hooks/useDashboard.ts`:
   ```ts
   import { useQuery } from '@tanstack/react-query'
   import { qk } from './queryKeys'
@@ -350,7 +350,7 @@
 
 ### Frontend — pure elapsed helper (parallel)
 
-- [ ] T028 [P] [US1] Create `frontend/src/lib/elapsed.ts`:
+- [X] T028 [P] [US1] Create `frontend/src/lib/elapsed.ts`:
   ```ts
   export function elapsedSecondsFrom(startedAtIso: string, now: Date): number {
     const startMs = new Date(startedAtIso).getTime()
@@ -362,7 +362,7 @@
 
 ### Frontend — DashboardPage shell + Timer Card wiring (sequential; depends on T027, T028)
 
-- [ ] T029 [US1] Create `frontend/src/pages/dashboard/DashboardPage.tsx`. **Read `product-plan/sections/dashboard/types.ts` first** to confirm the exact `DashboardProps` shape. Structure:
+- [X] T029 [US1] Create `frontend/src/pages/dashboard/DashboardPage.tsx`. **Read `product-plan/sections/dashboard/types.ts` first** to confirm the exact `DashboardProps` shape. Structure:
   ```tsx
   import { useEffect, useState } from 'react'
   import { useNavigate } from 'react-router-dom'
@@ -417,7 +417,7 @@
   ```
   **Important**: do not invent new components; only the exported `<Dashboard />` is rendered. The toast wiring for `onCreateInvoice` / `onViewAllActivity` is filled in by US4/US5 tasks; leave the stubs as comments here.
 
-- [ ] T030 [US1] Create `frontend/src/pages/dashboard/DashboardErrorState.tsx` (the auxiliary Complexity Tracking #2 component). Minimal, locked tokens only:
+- [X] T030 [US1] Create `frontend/src/pages/dashboard/DashboardErrorState.tsx` (the auxiliary Complexity Tracking #2 component). Minimal, locked tokens only:
   ```tsx
   import { AlertTriangle, RefreshCw } from 'lucide-react'
   interface Props { onRetry: () => void }
@@ -448,7 +448,7 @@
   ```
   Only allowed icons: `AlertTriangle`, `RefreshCw`. Only allowed colors: from the locked palette (`slate`, `violet`, `amber`).
 
-- [ ] T031 [US1] Edit `frontend/src/routes/AppRouter.tsx`. Replace:
+- [X] T031 [US1] Edit `frontend/src/routes/AppRouter.tsx`. Replace:
   ```tsx
   import { DashboardStub } from '../pages/sections/DashboardStub'
   ```
@@ -460,7 +460,7 @@
 
 ### Frontend US1 tests
 
-- [ ] T032 [P] [US1] Create `frontend/src/__tests__/pages/dashboard/DashboardPage.timerCard.test.tsx`. Mock `useDashboard` (via `vi.mock('../../../hooks/useDashboard', ...)`) and `useTimerMutations`. Cover:
+- [X] T032 [P] [US1] Create `frontend/src/__tests__/pages/dashboard/DashboardPage.timerCard.test.tsx`. Mock `useDashboard` (via `vi.mock('../../../hooks/useDashboard', ...)`) and `useTimerMutations`. Cover:
   - Running-timer payload renders Timer Card with `projectName` and `clientName`; "Live" indicator visible; billable badge `$95/hr` visible when `billable: true` and `hourlyRate: 95`.
   - Idle payload (`activeTimer: null`) renders "No active timer" + "Start timer" primary button.
   - Clicking the Stop button invokes `stopMutation.mutate(undefined)`.
@@ -469,7 +469,7 @@
   - Error state renders the `DashboardErrorState` (mocked Promise rejection in `useDashboard`); clicking Retry calls `refetch`.
   Use the same RTL + `QueryClientProvider` test harness pattern as `frontend/src/__tests__/pages/projects-and-clients/ProjectsAndClientsPage.test.tsx` (read it first to mirror the wrapper).
 
-- [ ] T033 [P] [US1] Create `frontend/src/__tests__/pages/dashboard/DashboardPage.timerTick.test.tsx`. Use `vi.useFakeTimers()`. Mock `useDashboard` to return a payload with `activeTimer.startedAt` 60 s in the past. Render the page; assert `01:00:00` (or whatever the Timer Card's formatted output for `elapsedSeconds: 60` is — read the section's `TimerCard.tsx` to confirm formatting, then assert the literal). Advance fake timers by 1000 ms via `act(() => vi.advanceTimersByTime(1000))`; assert the displayed elapsed value advanced. This verifies R-008 (client-side tick decoupled from poll).
+- [X] T033 [P] [US1] Create `frontend/src/__tests__/pages/dashboard/DashboardPage.timerTick.test.tsx`. Use `vi.useFakeTimers()`. Mock `useDashboard` to return a payload with `activeTimer.startedAt` 60 s in the past. Render the page; assert `01:00:00` (or whatever the Timer Card's formatted output for `elapsedSeconds: 60` is — read the section's `TimerCard.tsx` to confirm formatting, then assert the literal). Advance fake timers by 1000 ms via `act(() => vi.advanceTimersByTime(1000))`; assert the displayed elapsed value advanced. This verifies R-008 (client-side tick decoupled from poll).
 
 **Checkpoint US1 complete**: `/dashboard` route renders the live Timer Card with stop functionality and routes properly. All US1 tests green.
 
@@ -483,7 +483,7 @@
 
 ### Application DTOs (parallel)
 
-- [ ] T034 [P] [US2] Create `src/TrackFlow.Application/Dashboard/DTOs/DaySummaryDto.cs`:
+- [X] T034 [P] [US2] Create `src/TrackFlow.Application/Dashboard/DTOs/DaySummaryDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record DaySummaryDto(
@@ -495,7 +495,7 @@
       int GoalPercent);
   ```
 
-- [ ] T035 [P] [US2] Create `src/TrackFlow.Application/Dashboard/DTOs/DayBreakdownDto.cs`:
+- [X] T035 [P] [US2] Create `src/TrackFlow.Application/Dashboard/DTOs/DayBreakdownDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record DayBreakdownDto(
@@ -504,7 +504,7 @@
       long BillableSeconds);
   ```
 
-- [ ] T036 [P] [US2] Create `src/TrackFlow.Application/Dashboard/DTOs/WeekSummaryDto.cs`:
+- [X] T036 [P] [US2] Create `src/TrackFlow.Application/Dashboard/DTOs/WeekSummaryDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record WeekSummaryDto(
@@ -519,7 +519,7 @@
 
 ### Application interfaces (parallel)
 
-- [ ] T037 [P] [US2] Create `src/TrackFlow.Application/Dashboard/IDaySummaryQuery.cs`:
+- [X] T037 [P] [US2] Create `src/TrackFlow.Application/Dashboard/IDaySummaryQuery.cs`:
   ```csharp
   using TrackFlow.Application.Dashboard.DTOs;
   using TrackFlow.Domain.Abstractions;
@@ -533,7 +533,7 @@
   }
   ```
 
-- [ ] T038 [P] [US2] Create `src/TrackFlow.Application/Dashboard/IWeekSummaryQuery.cs`:
+- [X] T038 [P] [US2] Create `src/TrackFlow.Application/Dashboard/IWeekSummaryQuery.cs`:
   ```csharp
   using TrackFlow.Application.Dashboard.DTOs;
   using TrackFlow.Domain.Abstractions;
@@ -549,7 +549,7 @@
 
 ### Extend UserPreferences read projection (sequential, depends on T008)
 
-- [ ] T039 [US2] Edit `src/TrackFlow.Application/Preferences/DTOs/UserPreferencesDto.cs` (read first). Add one required property:
+- [X] T039 [US2] Edit `src/TrackFlow.Application/Preferences/DTOs/UserPreferencesDto.cs` (read first). Add one required property:
   ```csharp
   public required int DailyHoursGoal { get; init; }
   ```
@@ -559,7 +559,7 @@
 
 ### Infrastructure — DaySummaryQuery (sequential, depends on T034 + T037 + T011)
 
-- [ ] T040 [US2] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/DaySummaryQuery.cs` implementing `IDaySummaryQuery`. Constructor: `ApplicationDbContext db`. Body per [`data-model.md`](./data-model.md) §5.2:
+- [X] T040 [US2] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/DaySummaryQuery.cs` implementing `IDaySummaryQuery`. Constructor: `ApplicationDbContext db`. Body per [`data-model.md`](./data-model.md) §5.2:
   - Compute `todayLocal = LocalCalendar.TodayIn(ianaTz, clock.UtcNow)` and `(startUtc, endUtc) = LocalCalendar.ToUtcRange(todayLocal, ianaTz)`.
   - Issue the grouped aggregate SQL via `_db.TimeEntries.Where(e => e.UserId == userId && !e.IsDeleted && e.Range.Start >= startUtc && e.Range.Start < endUtc).GroupBy(e => 1).Select(g => new { TotalSeconds = g.Sum(e => e.Range.DurationSeconds), BillableSeconds = g.Sum(e => e.IsBillable ? e.Range.DurationSeconds : 0L), EstimatedEarnings = g.Sum(e => e.IsBillable && e.HourlyRate != null ? (e.Range.DurationSeconds / 3600m) * e.HourlyRate.Amount : 0m) }).FirstOrDefaultAsync(ct)`.
   - If result is null (no rows), use zeros.
@@ -573,7 +573,7 @@
 
 ### Infrastructure — WeekSummaryQuery (sequential, depends on T036 + T038 + T011)
 
-- [ ] T041 [US2] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/WeekSummaryQuery.cs` implementing `IWeekSummaryQuery`. Body per [`data-model.md`](./data-model.md) §5.3:
+- [X] T041 [US2] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/WeekSummaryQuery.cs` implementing `IWeekSummaryQuery`. Body per [`data-model.md`](./data-model.md) §5.3:
   - `var weekStart = LocalCalendar.WeekStartIn(ianaTz, clock.UtcNow);`
   - `var weekEnd = weekStart.AddDays(6);`
   - `var (weekStartUtc, _) = LocalCalendar.ToUtcRange(weekStart, ianaTz);`
@@ -599,7 +599,7 @@
 
 ### Application — register day/week queries (sequential)
 
-- [ ] T042 [US2] Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Inside `AddInfrastructureServices`, append (in alphabetical order with the other dashboard registrations):
+- [X] T042 [US2] Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Inside `AddInfrastructureServices`, append (in alphabetical order with the other dashboard registrations):
   ```csharp
   services.AddScoped<IActiveTimerForDashboardProjection, ActiveTimerForDashboardProjection>();
   services.AddScoped<IDaySummaryQuery, DaySummaryQuery>();
@@ -609,9 +609,9 @@
 
 ### Application — tests for day/week queries (parallel; depend on T040/T041)
 
-- [ ] T043 [P] [US2] Create `tests/TrackFlow.Application.Tests/Dashboard/DaySummaryQueryTests.cs`. Since the query requires a real DB (LINQ-to-EF), mark this task **DONE with note "covered by integration test T053"**. Do not write a unit test that mocks DbContext.
+- [X] T043 [P] [US2] Create `tests/TrackFlow.Application.Tests/Dashboard/DaySummaryQueryTests.cs`. Since the query requires a real DB (LINQ-to-EF), mark this task **DONE with note "covered by integration test T053"**. Do not write a unit test that mocks DbContext.
 
-- [ ] T044 [P] [US2] Create `tests/TrackFlow.Application.Tests/Dashboard/WeekSummaryQueryTests.cs`. Same approach: mark **DONE with note "covered by integration test T053"**. The in-memory bucket math is integration-tested via the DB-backed test.
+- [X] T044 [P] [US2] Create `tests/TrackFlow.Application.Tests/Dashboard/WeekSummaryQueryTests.cs`. Same approach: mark **DONE with note "covered by integration test T053"**. The in-memory bucket math is integration-tested via the DB-backed test.
 
 **Checkpoint US2 complete**: Backend day/week queries compiled and registered. UI changes for US2 are passive — the existing `<Dashboard />` composite already receives `daySummary` and `weekSummary` props and renders them. No new frontend tasks for US2.
 
@@ -625,14 +625,14 @@
 
 ### Application DTOs (parallel)
 
-- [ ] T045 [P] [US3] Create `src/TrackFlow.Application/Dashboard/DTOs/DashboardBudgetDto.cs`:
+- [X] T045 [P] [US3] Create `src/TrackFlow.Application/Dashboard/DTOs/DashboardBudgetDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record DashboardBudgetDto(string Type, decimal Amount);
   ```
   See [`research.md`](./research.md) R-002 — distinct from Spec 003's BudgetDto.
 
-- [ ] T046 [P] [US3] Create `src/TrackFlow.Application/Dashboard/DTOs/ProjectHealthDto.cs`:
+- [X] T046 [P] [US3] Create `src/TrackFlow.Application/Dashboard/DTOs/ProjectHealthDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record ProjectHealthDto(
@@ -641,7 +641,7 @@
       int DaysUntilDeadline);
   ```
 
-- [ ] T047 [P] [US3] Create `src/TrackFlow.Application/Dashboard/DTOs/ActiveProjectDto.cs`:
+- [X] T047 [P] [US3] Create `src/TrackFlow.Application/Dashboard/DTOs/ActiveProjectDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record ActiveProjectDto(
@@ -662,7 +662,7 @@
 
 ### Application interface (parallel)
 
-- [ ] T048 [P] [US3] Create `src/TrackFlow.Application/Dashboard/IActiveProjectsQuery.cs`:
+- [X] T048 [P] [US3] Create `src/TrackFlow.Application/Dashboard/IActiveProjectsQuery.cs`:
   ```csharp
   using TrackFlow.Application.Dashboard.DTOs;
   using TrackFlow.Domain.Abstractions;
@@ -676,7 +676,7 @@
 
 ### Infrastructure — ActiveProjectsQuery (sequential, depends on T045/T046/T047/T048)
 
-- [ ] T049 [US3] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/ActiveProjectsQuery.cs` implementing `IActiveProjectsQuery`. Read [`data-model.md`](./data-model.md) §5.5 carefully. Body:
+- [X] T049 [US3] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/ActiveProjectsQuery.cs` implementing `IActiveProjectsQuery`. Read [`data-model.md`](./data-model.md) §5.5 carefully. Body:
   - Compute `todayLocal = LocalCalendar.TodayIn(ianaTz, clock.UtcNow)`.
   - **Two-step projection** (because the aggregated sums need a join + GROUP BY that EF would struggle to inline cleanly):
     - **Step 1** — fetch the active projects with their basic fields and a precomputed `LoggedHours`, `LoggedAmount`, `BillableHours` via a single LINQ projection that uses correlated subqueries:
@@ -725,7 +725,7 @@
 
 ### Application — register active-projects query
 
-- [ ] T050 [US3] Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Add:
+- [X] T050 [US3] Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Add:
   ```csharp
   services.AddScoped<IActiveProjectsQuery, ActiveProjectsQuery>();
   ```
@@ -742,7 +742,7 @@
 
 ### Application DTO (parallel)
 
-- [ ] T051 [P] [US4] Create `src/TrackFlow.Application/Dashboard/DTOs/ActivityEventDto.cs`:
+- [X] T051 [P] [US4] Create `src/TrackFlow.Application/Dashboard/DTOs/ActivityEventDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record ActivityEventDto(
@@ -760,7 +760,7 @@
 
 ### Application interface (parallel)
 
-- [ ] T052 [P] [US4] Create `src/TrackFlow.Application/Dashboard/IActivityFeedQuery.cs`:
+- [X] T052 [P] [US4] Create `src/TrackFlow.Application/Dashboard/IActivityFeedQuery.cs`:
   ```csharp
   using TrackFlow.Application.Dashboard.DTOs;
   using TrackFlow.Domain.Abstractions;
@@ -774,7 +774,7 @@
 
 ### Infrastructure — ActivityFeedQuery (sequential, depends on T010/T018/T051/T052)
 
-- [ ] T053 [US4] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/ActivityFeedQuery.cs` implementing `IActivityFeedQuery`. Read [`data-model.md`](./data-model.md) §5.4 first. Constructor takes `ApplicationDbContext db` and `ITimerEventRepository timerEvents`. Body:
+- [X] T053 [US4] Create `src/TrackFlow.Infrastructure/Dashboard/Queries/ActivityFeedQuery.cs` implementing `IActivityFeedQuery`. Read [`data-model.md`](./data-model.md) §5.4 first. Constructor takes `ApplicationDbContext db` and `ITimerEventRepository timerEvents`. Body:
   - `var lookbackUtc = clock.UtcNow.AddDays(-30);`
   - **Source 1 — TimerEvents** (per [`research.md`](./research.md) R-007):
     ```csharp
@@ -828,14 +828,14 @@
     - Emit 0–2 events per project per the FR-052 rules. `timestamp = clock.UtcNow` for every synthetic event (Q7). `id = $"ps-{p.Id}-budget"` / `"ps-{p.Id}-deadline"`. Severity always `"warning"` in Phase 1.
   - **Merge** all three lists, sort descending by `Timestamp`, then by `EventTypePriority(type)` (a private static int helper: `project-status = 0`, `timer-start = 1`, `timer-stop = 2`, `time-entry = 3`), then by `Id` ascending. Take 20. Return.
 
-- [ ] T054 [US4] Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Add:
+- [X] T054 [US4] Edit `src/TrackFlow.Infrastructure/Extensions/ServiceCollectionExtensions.cs`. Add:
   ```csharp
   services.AddScoped<IActivityFeedQuery, ActivityFeedQuery>();
   ```
 
 ### Frontend — wire deferred-action toasts (sequential, depends on T029)
 
-- [ ] T055 [US4] Edit `frontend/src/pages/dashboard/DashboardPage.tsx`. The toast surface for "Ships in Spec 005" — find any existing toast/notification helper in the codebase first: `grep -r "toast" frontend/src` or look in `frontend/src/shell/` for a notification provider. **If one exists**, import it and call `toast({ description: 'Full activity log ships in Spec 005' })` (adjust to the actual API) inside `onViewAllActivity`. **If no toast system exists**, use the browser-native fallback: `alert('Full activity log ships in Spec 005')` AND add a TODO comment `// TODO: replace with proper toast component when shell provides one`. Spec 005 will install a real toast. Same treatment for `onCreateInvoice` with text `'Invoicing ships in Spec 005'`.
+- [X] T055 [US4] Edit `frontend/src/pages/dashboard/DashboardPage.tsx`. The toast surface for "Ships in Spec 005" — find any existing toast/notification helper in the codebase first: `grep -r "toast" frontend/src` or look in `frontend/src/shell/` for a notification provider. **If one exists**, import it and call `toast({ description: 'Full activity log ships in Spec 005' })` (adjust to the actual API) inside `onViewAllActivity`. **If no toast system exists**, use the browser-native fallback: `alert('Full activity log ships in Spec 005')` AND add a TODO comment `// TODO: replace with proper toast component when shell provides one`. Spec 005 will install a real toast. Same treatment for `onCreateInvoice` with text `'Invoicing ships in Spec 005'`.
 
 **Checkpoint US4 complete**: Activity feed query implemented and the deferred-action toasts wired. UI for the feed itself is passive (the section renders `recentActivity[]`).
 
@@ -849,7 +849,7 @@
 
 ### Frontend — finalize all six callback wirings
 
-- [ ] T056 [US5] Edit `frontend/src/pages/dashboard/DashboardPage.tsx`. Verify the six callback props are wired EXACTLY as follows (per spec FR-070 → FR-075 and Q4):
+- [X] T056 [US5] Edit `frontend/src/pages/dashboard/DashboardPage.tsx`. Verify the six callback props are wired EXACTLY as follows (per spec FR-070 → FR-075 and Q4):
   - `onTimerStart={() => navigate('/time-tracker')}` — **always** routes (not call `startMutation`); when a timer is already running this still routes, satisfying FR-071 / Q4.
   - `onTimerStop={() => stopMutation.mutate(undefined)}` — stops in place (FR-012).
   - `onLogTime={() => navigate('/time-tracker')}` — FR-072.
@@ -860,7 +860,7 @@
 
 ### Frontend US5 test
 
-- [ ] T057 [P] [US5] Create `frontend/src/__tests__/pages/dashboard/DashboardPage.quickActions.test.tsx`. Mock `useDashboard` with the idle payload. Render. For each of the four buttons in the quick-actions row (read `product-plan/sections/dashboard/components/Dashboard.tsx` to learn the exact accessible names):
+- [X] T057 [P] [US5] Create `frontend/src/__tests__/pages/dashboard/DashboardPage.quickActions.test.tsx`. Mock `useDashboard` with the idle payload. Render. For each of the four buttons in the quick-actions row (read `product-plan/sections/dashboard/components/Dashboard.tsx` to learn the exact accessible names):
   - Assert the button is in the document.
   - Click the button; assert the expected side effect (mocked `useNavigate.mock.calls` for routes; mocked `alert`/`toast` calls for the deferred actions).
   - Specifically test the "Timer running…" variant: re-render with `activeTimer != null`; assert the Start button label changed and clicking still calls `navigate('/time-tracker')` (NOT `startMutation`).
@@ -875,7 +875,7 @@ This phase wires the orchestrator + controller + integration tests + final polis
 
 ### Application — DashboardDto (parallel)
 
-- [ ] T058 [P] Create `src/TrackFlow.Application/Dashboard/DTOs/DashboardDto.cs`:
+- [X] T058 [P] Create `src/TrackFlow.Application/Dashboard/DTOs/DashboardDto.cs`:
   ```csharp
   namespace TrackFlow.Application.Dashboard.DTOs;
   public sealed record DashboardDto(
@@ -888,7 +888,7 @@ This phase wires the orchestrator + controller + integration tests + final polis
 
 ### Application — IDashboardService (parallel)
 
-- [ ] T059 [P] Create `src/TrackFlow.Application/Dashboard/IDashboardService.cs`:
+- [X] T059 [P] Create `src/TrackFlow.Application/Dashboard/IDashboardService.cs`:
   ```csharp
   using TrackFlow.Application.Dashboard.DTOs;
   namespace TrackFlow.Application.Dashboard;
@@ -900,7 +900,7 @@ This phase wires the orchestrator + controller + integration tests + final polis
 
 ### Application — DashboardService (sequential, depends on every helper interface)
 
-- [ ] T060 Create `src/TrackFlow.Application/Dashboard/DashboardService.cs`. Body per [`data-model.md`](./data-model.md) §4.2. Inject via constructor (in this order): `IActiveTimerRepository activeTimers, IUserPreferencesService prefs, IActiveTimerForDashboardProjection activeTimerProj, IDaySummaryQuery daySummary, IWeekSummaryQuery weekSummary, IActiveProjectsQuery activeProjects, IActivityFeedQuery activityFeed, IClock clock`. Use `ArgumentNullException.ThrowIfNull` for each. Body:
+- [X] T060 Create `src/TrackFlow.Application/Dashboard/DashboardService.cs`. Body per [`data-model.md`](./data-model.md) §4.2. Inject via constructor (in this order): `IActiveTimerRepository activeTimers, IUserPreferencesService prefs, IActiveTimerForDashboardProjection activeTimerProj, IDaySummaryQuery daySummary, IWeekSummaryQuery weekSummary, IActiveProjectsQuery activeProjects, IActivityFeedQuery activityFeed, IClock clock`. Use `ArgumentNullException.ThrowIfNull` for each. Body:
   ```csharp
   public async Task<DashboardDto> GetAsync(Guid userId, string? requestedTz, CancellationToken ct)
   {
@@ -935,14 +935,14 @@ This phase wires the orchestrator + controller + integration tests + final polis
   - **Important**: read `UserPreferencesDto` to confirm whether it has a `TimeZone` field already (Spec 003 may have added one). If it does not, use only the `requested → "UTC"` chain and add a TODO comment. (Per spec context the field exists.)
   - Read `IActiveTimerRepository` to confirm the lookup method name; adjust the call.
 
-- [ ] T061 Edit `src/TrackFlow.Application/Extensions/ServiceCollectionExtensions.cs`. Inside `AddApplicationServices`, register:
+- [X] T061 Edit `src/TrackFlow.Application/Extensions/ServiceCollectionExtensions.cs`. Inside `AddApplicationServices`, register:
   ```csharp
   services.AddScoped<IDashboardService, DashboardService>();
   ```
 
 ### Application tests — DashboardService (sequential, depends on T060)
 
-- [ ] T062 [P] Create `tests/TrackFlow.Application.Tests/Dashboard/DashboardServiceTests.cs`. Mock every constructor dependency. Cover:
+- [X] T062 [P] Create `tests/TrackFlow.Application.Tests/Dashboard/DashboardServiceTests.cs`. Mock every constructor dependency. Cover:
   - Empty workspace: all helpers return zero/null/empty payloads; `GetAsync` returns a `DashboardDto` with `activeTimer == null`, `daySummary.totalSeconds == 0`, `weekSummary.dailyBreakdown.Count == 7`, `activeProjects.Count == 0`, `recentActivity.Count == 0`.
   - Tz resolution: `GetAsync(userId, requestedTz: "America/New_York")` calls helpers with `"America/New_York"`. `GetAsync(userId, null)` falls back to `prefs.TimeZone` when set. With both null/invalid, falls back to `"UTC"`.
   - Snapshot timer is passed identically to `DaySummary` and `WeekSummary`.
@@ -951,7 +951,7 @@ This phase wires the orchestrator + controller + integration tests + final polis
 
 ### API — DashboardController (sequential, depends on T060/T061)
 
-- [ ] T063 Create `src/TrackFlow.API/Controllers/DashboardController.cs`. Mirror the existing `UserPreferencesController.cs` pattern (read it first). Body:
+- [X] T063 Create `src/TrackFlow.API/Controllers/DashboardController.cs`. Mirror the existing `UserPreferencesController.cs` pattern (read it first). Body:
   ```csharp
   using System.Security.Claims;
   using Microsoft.AspNetCore.Authorization;
@@ -991,7 +991,7 @@ This phase wires the orchestrator + controller + integration tests + final polis
 
 ### API integration tests (sequential, depends on T063)
 
-- [ ] T064 Create `tests/TrackFlow.API.Tests/Dashboard/DashboardEndpointTests.cs`. Mirror an existing API integration test fixture (e.g., `tests/TrackFlow.API.Tests/ProjectsAndClients/ClientsEndpointsTests.cs`) — same `WebApplicationFactory` + real SQL Server pattern. Test cases:
+- [X] T064 Create `tests/TrackFlow.API.Tests/Dashboard/DashboardEndpointTests.cs`. Mirror an existing API integration test fixture (e.g., `tests/TrackFlow.API.Tests/ProjectsAndClients/ClientsEndpointsTests.cs`) — same `WebApplicationFactory` + real SQL Server pattern. Test cases:
   - **Empty workspace (SC-007)**: fresh user, no clients/projects/entries. GET returns 200 with `activeTimer: null`, all zero tiles, 7 zero `dailyBreakdown`, `activeProjects: []`, `recentActivity: []`.
   - **Happy path**: seed 1 client, 1 active project ($8000 budget, $120/hr, deadline +30d), 3 time entries (2 billable, 1 not). GET returns the populated payload. Hand-verify the daySummary numbers.
   - **30-day cutoff**: seed 5 time entries (3 today, 2 from 35 days ago). Activity feed contains the 3 recent entries, NOT the 2 old ones. (The old entries still affect aggregates that span the timeframe; the lookback is feed-specific.)
@@ -1001,9 +1001,9 @@ This phase wires the orchestrator + controller + integration tests + final polis
   - **Synthetic project-status event (FR-052)**: seed a project at 95% burn. Verify `recentActivity` contains a `type: "project-status"`, `severity: "warning"`, `title: "Budget threshold reached"` event with `timestamp` close to `now` (within 1 second of request).
   - **Overdue project synthetic event**: seed a project with `deadline = today - 3 days`. Verify event with title `"Project overdue"`.
 
-- [ ] T065 Create `tests/TrackFlow.API.Tests/Dashboard/DashboardAuthScopeTests.cs`. Seed two users A and B, each with their own projects/entries. Authenticated as A, GET returns A's data; assert no field references B's project ids or names. Authenticated as B, GET returns B's data. Unauthenticated GET returns 401.
+- [X] T065 Create `tests/TrackFlow.API.Tests/Dashboard/DashboardAuthScopeTests.cs`. Seed two users A and B, each with their own projects/entries. Authenticated as A, GET returns A's data; assert no field references B's project ids or names. Authenticated as B, GET returns B's data. Unauthenticated GET returns 401.
 
-- [ ] T066 Create `tests/TrackFlow.API.Tests/Dashboard/DashboardContractShapeTests.cs`. This is the Constitution V gate. **Read** `product-plan/sections/dashboard/types.ts`. The test deserializes a real GET response into an anonymous-typed `JsonDocument` and asserts every required property exists with the correct JSON type. Mirror the pattern used by `tests/TrackFlow.API.Tests/ProjectsAndClients/ContractShapeTests.cs` (read that first). At minimum, validate:
+- [X] T066 Create `tests/TrackFlow.API.Tests/Dashboard/DashboardContractShapeTests.cs`. This is the Constitution V gate. **Read** `product-plan/sections/dashboard/types.ts`. The test deserializes a real GET response into an anonymous-typed `JsonDocument` and asserts every required property exists with the correct JSON type. Mirror the pattern used by `tests/TrackFlow.API.Tests/ProjectsAndClients/ContractShapeTests.cs` (read that first). At minimum, validate:
   - Top-level: `activeTimer` (object or null), `daySummary` (object), `weekSummary` (object), `activeProjects` (array), `recentActivity` (array).
   - `daySummary` keys: `date`, `totalSeconds`, `billableSeconds`, `nonBillableSeconds`, `estimatedEarnings`, `goalPercent`.
   - `weekSummary.dailyBreakdown` is an array of exactly 7 items, each with `date`, `totalSeconds`, `billableSeconds`.
@@ -1012,31 +1012,31 @@ This phase wires the orchestrator + controller + integration tests + final polis
   - No EXTRA top-level fields beyond the five regions.
   Failing this test means a DTO drifted from `types.ts` and Constitution V is broken.
 
-- [ ] T067 Create `tests/TrackFlow.API.Tests/Dashboard/TimerEventsJournalTests.cs`. Seed user. Call `POST /api/v1/timer/start` with a project/task; assert exactly one `TimerEvent` row exists for the user with `Kind = Start`, same `OccurredAt` as the timer's `StartedAt`, matching `ProjectId`/`ProjectTaskId`. Call `POST /api/v1/timer/stop`; assert a second `TimerEvent` row with `Kind = Stop` exists. Both rows must be inside the same transaction as the timer / time-entry inserts (verify by querying mid-flight isn't possible — instead, verify the final row count and that an orphan Stop (no prior Start) does not append a Stop event when the underlying Stop endpoint returns 404).
+- [X] T067 Create `tests/TrackFlow.API.Tests/Dashboard/TimerEventsJournalTests.cs`. Seed user. Call `POST /api/v1/timer/start` with a project/task; assert exactly one `TimerEvent` row exists for the user with `Kind = Start`, same `OccurredAt` as the timer's `StartedAt`, matching `ProjectId`/`ProjectTaskId`. Call `POST /api/v1/timer/stop`; assert a second `TimerEvent` row with `Kind = Stop` exists. Both rows must be inside the same transaction as the timer / time-entry inserts (verify by querying mid-flight isn't possible — instead, verify the final row count and that an orphan Stop (no prior Start) does not append a Stop event when the underlying Stop endpoint returns 404).
 
-- [ ] T068 Create `tests/TrackFlow.API.Tests/Dashboard/DailyHoursGoalMigrationTests.cs`. The test fixture's DB is migrated by the existing harness. Assert: (a) every newly-created `UserPreferences` row has `DailyHoursGoal == 8`; (b) attempting `UPDATE UserPreferences SET DailyHoursGoal = 25 WHERE UserId = @id` via raw SQL throws (CHECK constraint violation); (c) `DailyHoursGoal = 0` likewise fails.
+- [X] T068 Create `tests/TrackFlow.API.Tests/Dashboard/DailyHoursGoalMigrationTests.cs`. The test fixture's DB is migrated by the existing harness. Assert: (a) every newly-created `UserPreferences` row has `DailyHoursGoal == 8`; (b) attempting `UPDATE UserPreferences SET DailyHoursGoal = 25 WHERE UserId = @id` via raw SQL throws (CHECK constraint violation); (c) `DailyHoursGoal = 0` likewise fails.
 
 ### Frontend — extend TanStack invalidation map (parallel; depends on T021)
 
-- [ ] T069 [P] Edit `frontend/src/hooks/useTimerMutations.ts` (find it — if it lives inside `useTimeTracker.ts` per the existing file, edit that). For each of `startMutation`, `stopMutation`, `updateMutation`, find the `onSuccess` handler and add one line (alphabetical with existing invalidations):
+- [X] T069 [P] Edit `frontend/src/hooks/useTimerMutations.ts` (find it — if it lives inside `useTimeTracker.ts` per the existing file, edit that). For each of `startMutation`, `stopMutation`, `updateMutation`, find the `onSuccess` handler and add one line (alphabetical with existing invalidations):
   ```ts
   queryClient.invalidateQueries({ queryKey: qk.dashboard() })
   ```
   Required import: `import { qk } from './queryKeys'` if not already present.
 
-- [ ] T070 [P] Edit `frontend/src/hooks/useTimeTracker.ts` (the file housing `useTimeEntryMutations`) — same treatment for `createMutation`, `updateMutation`, `deleteMutation`. Reuse the same `qk.dashboard()` invalidation.
+- [X] T070 [P] Edit `frontend/src/hooks/useTimeTracker.ts` (the file housing `useTimeEntryMutations`) — same treatment for `createMutation`, `updateMutation`, `deleteMutation`. Reuse the same `qk.dashboard()` invalidation.
 
-- [ ] T071 [P] Edit `frontend/src/hooks/useProjectMutations.ts` — same for `createMutation`, `patchMutation`, `setStatusMutation`, `recolorMutation` (or whatever the four mutations are actually named in the file; read it first).
+- [X] T071 [P] Edit `frontend/src/hooks/useProjectMutations.ts` — same for `createMutation`, `patchMutation`, `setStatusMutation`, `recolorMutation` (or whatever the four mutations are actually named in the file; read it first).
 
-- [ ] T072 [P] Edit `frontend/src/hooks/useTaskMutations.ts` — same for `createMutation`, `patchMutation`, `setStatusMutation`, `assignMutation`.
+- [X] T072 [P] Edit `frontend/src/hooks/useTaskMutations.ts` — same for `createMutation`, `patchMutation`, `setStatusMutation`, `assignMutation`.
 
 ### Frontend invalidation test (depends on T069–T072)
 
-- [ ] T073 Create `frontend/src/__tests__/hooks/dashboardInvalidation.test.ts`. Set up a real `QueryClient`. Pre-warm `qk.dashboard()` with a sentinel cached value. Trigger each mutation hook's `onSuccess` (you can call it directly: `await mutation.mutateAsync(...)` with the API call mocked to return a stubbed payload). After each, assert `queryClient.getQueryState(qk.dashboard())?.isInvalidated === true`. Repeat for all 14 mutations from [`research.md`](./research.md) R-019.
+- [X] T073 Create `frontend/src/__tests__/hooks/dashboardInvalidation.test.ts`. Set up a real `QueryClient`. Pre-warm `qk.dashboard()` with a sentinel cached value. Trigger each mutation hook's `onSuccess` (you can call it directly: `await mutation.mutateAsync(...)` with the API call mocked to return a stubbed payload). After each, assert `queryClient.getQueryState(qk.dashboard())?.isInvalidated === true`. Repeat for all 14 mutations from [`research.md`](./research.md) R-019.
 
 ### Frontend useDashboard polling test (parallel)
 
-- [ ] T074 [P] Create `frontend/src/__tests__/hooks/useDashboard.test.ts`. Use `vi.useFakeTimers()`. Render the hook inside a `QueryClientProvider`. Mock `fetchDashboard` to return a sentinel payload. Assertions:
+- [X] T074 [P] Create `frontend/src/__tests__/hooks/useDashboard.test.ts`. Use `vi.useFakeTimers()`. Render the hook inside a `QueryClientProvider`. Mock `fetchDashboard` to return a sentinel payload. Assertions:
   - One fetch on mount.
   - After `vi.advanceTimersByTime(60_000)`, a second fetch fires.
   - After `vi.advanceTimersByTime(60_000)` again, a third fires.
@@ -1048,20 +1048,20 @@ This phase wires the orchestrator + controller + integration tests + final polis
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T075 [P] Run the full a11y gate. Create `frontend/src/__tests__/a11y/dashboardScreens.axe.test.tsx`. Mirror the pattern in `frontend/src/__tests__/a11y/projectsAndClientsScreens.axe.test.tsx` (read it first). Render `<DashboardPage />` inside the test harness with a populated mock payload. Use `vitest-axe` to assert zero serious/critical violations at the 1280px viewport AND at 360px (resize via `window.innerWidth = 360; window.dispatchEvent(new Event('resize'))` or use the same viewport-mocking helper Spec 003 uses). Both viewports run as two `it` blocks per [`spec.md`](./spec.md) SC-005.
+- [X] T075 [P] Run the full a11y gate. Create `frontend/src/__tests__/a11y/dashboardScreens.axe.test.tsx`. Mirror the pattern in `frontend/src/__tests__/a11y/projectsAndClientsScreens.axe.test.tsx` (read it first). Render `<DashboardPage />` inside the test harness with a populated mock payload. Use `vitest-axe` to assert zero serious/critical violations at the 1280px viewport AND at 360px (resize via `window.innerWidth = 360; window.dispatchEvent(new Event('resize'))` or use the same viewport-mocking helper Spec 003 uses). Both viewports run as two `it` blocks per [`spec.md`](./spec.md) SC-005.
 
-- [ ] T076 Delete `frontend/src/pages/sections/DashboardStub.tsx` — the stub is no longer referenced by `AppRouter.tsx` after T031. Confirm by `grep -r "DashboardStub" frontend/src` — expect zero matches before deleting.
+- [X] T076 Delete `frontend/src/pages/sections/DashboardStub.tsx` — the stub is no longer referenced by `AppRouter.tsx` after T031. Confirm by `grep -r "DashboardStub" frontend/src` — expect zero matches before deleting.
 
-- [ ] T077 Run `dotnet test TrackFlow.sln` — all green expected. Run `cd frontend && npm run test -- --run` — all green expected. Run `npm run build` — typecheck + bundle clean expected.
+- [X] T077 Run `dotnet test TrackFlow.sln` — all green expected. Run `cd frontend && npm run test -- --run` — all green expected. Run `npm run build` — typecheck + bundle clean expected.
 
-- [ ] T078 Walk through every step of [`quickstart.md`](./quickstart.md). Each step must produce the expected result without console errors. If any step fails, fix and re-run.
+- [X] T078 Walk through every step of [`quickstart.md`](./quickstart.md). Each step must produce the expected result without console errors. If any step fails, fix and re-run.
 
-- [ ] T079 Append one line to `CHANGELOG.md` at repo root (read the file first to mirror existing format):
+- [X] T079 Append one line to `CHANGELOG.md` at repo root (read the file first to mirror existing format):
   ```
   - Spec 004 — Dashboard: live timer card, daily/weekly stats, weekly chart, active-projects health grid, activity feed, quick actions (post-login landing). 60 s focused polling; 30-day activity-feed lookback; synthetic project-status events at request time. Adds `UserPreferences.DailyHoursGoal` (default 8) and the append-only `TimerEvents` journal.
   ```
 
-- [ ] T080 Update `ROADMAP.md` (read first). Find the `### Spec 004 — Dashboard` section and change `**Status:** ☐ Not Started` to `**Status:** ✅ Complete`.
+- [X] T080 Update `ROADMAP.md` (read first). Find the `### Spec 004 — Dashboard` section and change `**Status:** ☐ Not Started` to `**Status:** ✅ Complete`.
 
 ---
 

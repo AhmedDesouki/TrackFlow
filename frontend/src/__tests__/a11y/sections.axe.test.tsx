@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router-dom'
-import { DashboardStub } from '../../pages/sections/DashboardStub'
 import { TimeTrackerStub } from '../../pages/sections/TimeTrackerStub'
 import { ReportsStub } from '../../pages/sections/ReportsStub'
 import { TeamStub } from '../../pages/sections/TeamStub'
@@ -14,11 +13,6 @@ const axeOptions = {
 } as const
 
 describe('Section stubs a11y', () => {
-  it('DashboardStub has no WCAG 2.1 AA violations', async () => {
-    const { container } = render(<MemoryRouter><DashboardStub /></MemoryRouter>)
-    expect(await axe(container, axeOptions)).toHaveNoViolations()
-  })
-
   it('TimeTrackerStub has no WCAG 2.1 AA violations', async () => {
     const { container } = render(<MemoryRouter><TimeTrackerStub /></MemoryRouter>)
     expect(await axe(container, axeOptions)).toHaveNoViolations()

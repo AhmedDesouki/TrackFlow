@@ -28,7 +28,12 @@
       "Bash(powershell.exe *)",
       "Bash(mkdir \"D:\\\\Side_PRJs\\\\TrackFlow\\\\specs\\\\005-dashboard\")",
       "Bash(mkdir \"D:\\\\Side_PRJs\\\\TrackFlow\\\\specs\\\\005-dashboard\\\\checklists\")",
-      "Bash(powershell *)"
+      "Bash(powershell *)",
+      "Bash(npm run *)",
+      "Bash(xargs cat)",
+      "Bash(xargs ls)",
+      "Bash(xargs grep -l \"Server=\")",
+      "Bash(dotnet user-secrets *)"
     ]
   }
 }

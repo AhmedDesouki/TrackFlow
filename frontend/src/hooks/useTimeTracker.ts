@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/AuthContext'
+import { qk } from './queryKeys'
 import {
   getActiveTimer,
   listTimeEntries,
@@ -106,7 +107,10 @@ export function useTimerMutations() {
 
   const startMutation = useMutation({
     mutationFn: (body: StartTimerBody) => startTimer(token, body),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['timer'] }) },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['timer'] })
+      void qc.invalidateQueries({ queryKey: qk.dashboard() })
+    },
   })
 
   const stopMutation = useMutation({
@@ -118,12 +122,16 @@ export function useTimerMutations() {
       void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
       void qc.invalidateQueries({ queryKey: ['clientProjects'] })
       void qc.invalidateQueries({ queryKey: ['client'] })
+      void qc.invalidateQueries({ queryKey: qk.dashboard() })
     },
   })
 
   const updateMutation = useMutation({
     mutationFn: (body: UpdateTimerBody) => updateTimer(token, body),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['timer'] }) },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['timer'] })
+      void qc.invalidateQueries({ queryKey: qk.dashboard() })
+    },
   })
 
   return { startMutation, stopMutation, updateMutation }
@@ -140,6 +148,7 @@ export function useTimeEntryMutations() {
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
       void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
+      void qc.invalidateQueries({ queryKey: qk.dashboard() })
     },
   })
 
@@ -149,6 +158,7 @@ export function useTimeEntryMutations() {
       void qc.invalidateQueries({ queryKey: ['time-entries'] })
       void qc.invalidateQueries({ queryKey: ['insights'] })
       void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
+      void qc.invalidateQueries({ queryKey: qk.dashboard() })
     },
   })
 
@@ -159,6 +169,7 @@ export function useTimeEntryMutations() {
       void qc.invalidateQueries({ queryKey: ['insights'] })
       void qc.invalidateQueries({ queryKey: ['gaps'] })
       void qc.invalidateQueries({ queryKey: ['clientTimeSummary'] })
+      void qc.invalidateQueries({ queryKey: qk.dashboard() })
     },
   })
 

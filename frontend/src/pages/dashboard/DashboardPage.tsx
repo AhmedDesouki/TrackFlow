@@ -39,9 +39,11 @@ export function DashboardPage() {
       onTimerStart={() => navigate('/time-tracker')}
       onTimerStop={() => stopMutation.mutate(undefined)}
       onLogTime={() => navigate('/time-tracker')}
-      onCreateInvoice={() => { /* wired in US5 */ }}
+      // TODO(Spec 005): replace alert with toast when invoicing ships
+      onCreateInvoice={() => alert('Invoicing ships in Spec 005')}
       onViewProject={(projectId) => navigate(`/projects?projectId=${projectId}`)}
-      onViewAllActivity={() => { /* wired in US4 */ }}
+      // TODO(Spec 005): replace alert with toast when full activity log ships
+      onViewAllActivity={() => alert('Full activity log ships in Spec 005')}
     />
   )
 }

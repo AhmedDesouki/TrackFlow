@@ -19,6 +19,7 @@ export function useCreateProject(clientId: string) {
         void queryClient.invalidateQueries({ queryKey: ['clientProjects', clientId] })
         void queryClient.invalidateQueries({ queryKey: qk.client(clientId) })
         void queryClient.invalidateQueries({ queryKey: qk.clients() })
+        void queryClient.invalidateQueries({ queryKey: qk.dashboard() })
         void queryClient.invalidateQueries({ queryKey: qk.projectOptions() })
       }
     },
@@ -36,6 +37,7 @@ export function useUpdateProject(clientId: string) {
         void queryClient.invalidateQueries({ queryKey: ['clientProjects', clientId] })
         void queryClient.invalidateQueries({ queryKey: qk.client(clientId) })
         void queryClient.invalidateQueries({ queryKey: qk.clients() })
+        void queryClient.invalidateQueries({ queryKey: qk.dashboard() })
         void queryClient.invalidateQueries({ queryKey: qk.projectOptions() })
       }
     },

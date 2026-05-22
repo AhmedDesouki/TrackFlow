@@ -5,7 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from '../../auth/AuthContext'
 import { ShellLayout } from '../../shell/ShellLayout'
-import { DashboardStub } from '../../pages/sections/DashboardStub'
+import { DashboardPage } from '../../pages/dashboard/DashboardPage'
 import { TimeTrackerStub } from '../../pages/sections/TimeTrackerStub'
 import { ProjectsAndClientsPage } from '../../pages/projects-and-clients/ProjectsAndClientsPage'
 import { ReportsStub } from '../../pages/sections/ReportsStub'
@@ -18,6 +18,35 @@ import type { NavigationItem } from '../../../../product-plan/shell/components'
 
 vi.mock('../../../../product-plan/sections/projects-and-clients/components', () => ({
   ProjectsAndClients: () => <div data-testid="projects-and-clients" />,
+}))
+
+vi.mock('../../../../product-plan/sections/dashboard/components', () => ({
+  Dashboard: () => (
+    <main>
+      <h1>Dashboard</h1>
+    </main>
+  ),
+}))
+
+vi.mock('../../hooks/useTimeTracker', () => ({
+  useTimerMutations: () => ({
+    stopMutation: { mutate: vi.fn(), isPending: false },
+  }),
+}))
+
+vi.mock('../../hooks/useDashboard', () => ({
+  useDashboard: () => ({
+    isLoading: false,
+    isError: false,
+    data: {
+      activeTimer: null,
+      daySummary: { date: '2026-01-01', totalSeconds: 0, billableSeconds: 0, nonBillableSeconds: 0, estimatedEarnings: 0, goalPercent: 0 },
+      weekSummary: { weekStart: '2026-01-01', weekEnd: '2026-01-07', totalSeconds: 0, billableSeconds: 0, nonBillableSeconds: 0, estimatedEarnings: 0, dailyBreakdown: [] },
+      activeProjects: [],
+      recentActivity: [],
+    },
+    refetch: vi.fn(),
+  }),
 }))
 
 vi.mock('../../hooks/useClients', () => ({
@@ -95,8 +124,8 @@ function renderInShell(path: string, Element: React.ComponentType) {
 }
 
 describe('Authenticated shell screens — WCAG 2.1 AA', () => {
-  it('DashboardStub in shell has no violations', async () => {
-    const { container } = renderInShell('/dashboard', DashboardStub)
+  it('DashboardPage in shell has no violations', async () => {
+    const { container } = renderInShell('/dashboard', DashboardPage)
     expect(await axe(container, axeOptions)).toHaveNoViolations()
   })
 
