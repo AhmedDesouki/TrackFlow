@@ -14,6 +14,8 @@ export function attachSessionInvalidator(fn: () => void) {
 
 async function handleResponse<T>(response: Response): Promise<ApiResult<T>> {
   if (response.ok) {
+    // 204 No Content has an empty body — resolve to null instead of choking on response.json().
+    if (response.status === 204) return { kind: 'ok', value: null as T }
     const value = await response.json() as T
     return { kind: 'ok', value }
   }
