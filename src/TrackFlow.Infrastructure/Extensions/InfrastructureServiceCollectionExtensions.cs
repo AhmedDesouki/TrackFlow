@@ -7,8 +7,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using TrackFlow.Application.Auth.Services;
 using TrackFlow.Application.Clients;
+using TrackFlow.Application.Dashboard;
 using TrackFlow.Application.Health.Services;
 using TrackFlow.Application.Projects;
+using TrackFlow.Infrastructure.Dashboard.Queries;
 using TrackFlow.Infrastructure.Projects.Queries;
 using TrackFlow.Application.TimeTracking;
 using TrackFlow.Domain.Abstractions;
@@ -112,6 +114,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IClientWithStatsQuery, Clients.Queries.ClientWithStatsQuery>();
         services.AddScoped<IClientTimeSummaryQuery, Clients.Queries.ClientTimeSummaryQuery>();
         services.AddScoped<IClientProjectsQuery, ClientProjectsQuery>();
+
+        services.AddScoped<IActiveTimerForDashboardProjection, ActiveTimerForDashboardProjection>();
 
         services.AddSingleton<IReadOnlyList<string>>(ColorPalette);
 
