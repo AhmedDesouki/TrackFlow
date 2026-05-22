@@ -6,6 +6,7 @@ using TrackFlow.Domain.Preferences;
 using TrackFlow.Domain.Projects;
 using TrackFlow.Domain.TimeTracking;
 
+
 namespace TrackFlow.Infrastructure.Persistence;
 
 public sealed class TrackFlowDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
@@ -13,6 +14,7 @@ public sealed class TrackFlowDbContext : IdentityDbContext<ApplicationUser, Iden
     public TrackFlowDbContext(DbContextOptions<TrackFlowDbContext> options) : base(options) { }
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
+    public DbSet<TimerEvent> TimerEvents => Set<TimerEvent>();
     public DbSet<ActiveTimer> ActiveTimers => Set<ActiveTimer>();
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectTask> ProjectTasks => Set<ProjectTask>();

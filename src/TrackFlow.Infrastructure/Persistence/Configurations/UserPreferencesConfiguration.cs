@@ -27,5 +27,12 @@ public sealed class UserPreferencesConfiguration : IEntityTypeConfiguration<User
             ts.Property(t => t.UpdatedAt).HasColumnName("UpdatedAt").IsRequired();
             ts.Ignore(t => t.IsDeleted);
         });
+
+        builder.Property(p => p.DailyHoursGoal)
+            .IsRequired()
+            .HasDefaultValue(8);
+        builder.ToTable(t => t.HasCheckConstraint(
+            "CK_UserPreferences_DailyHoursGoal",
+            "[DailyHoursGoal] BETWEEN 1 AND 24"));
     }
 }
