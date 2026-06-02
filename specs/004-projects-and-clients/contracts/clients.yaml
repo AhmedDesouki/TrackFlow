@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Clients (Spec 003)
+  version: "1.0.0"
+  description: |
+    Client CRUD + Overview-tab stats + Time Logged-tab read for Spec 003 — Projects
+    and Clients. Wire shapes match `product-plan/sections/projects-and-clients/types.ts`
+    `Client`, `ClientTimeSummary`, and `ProjectTimeSummaryEntry` exactly (Constitution V).
+
+paths:
+  /api/v1/clients:
+    get:
+      operationId: listClients
+      summary: List the authenticated user's clients (with optional case-insensitive search)
+      description: |
+        Returns the compact left-panel rows. Sorted by `name` ascending.
+        - `search` (optional): matches `name` (prefix) or `industry` (substring),
+          case-insensitive. Empty / absent → full list.
+        - `activeProjectCount` counts non-deleted projects whose `status = active`.
+        - `totalProjectCount` counts all non-deleted projects under the client.
+      tags: [clients]
+      parameters:
+        - in: query
+          name: search
+          required: false
+          schema: { type: string, maxLength: 120 }
+      responses:
+        "200":
+          description: Client list items, ordered by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ClientListItem" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+    post:
+      operationId: createClient
+      summary: Create a client
+      tags: [clients]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateClientRequest" }
+      responses:
+        "201":
+          description: Client created. Returns the Overview-tab payload (stats all zero).
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/clients/{id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientWithStats" }
+        "400":
+          description: Validation failure (empty name, invalid email, bad website URL).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "409":
+          description: A client with this (case-folded, trimmed) name already exists for this user (FR-001, R-018).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/clients/{id}:
+    get:
+      operationId: getClient
+      summary: Get a client with its Overview-tab stats
+      tags: [clients]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Client with derived stats.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientWithStats" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404":
+          description: Client does not exist for this user, or is soft-deleted.
+
+    patch:
+      operationId: updateClient
+      summary: Inline-edit a client's fields
+      description: |
+        All fields optional; only present fields are updated. Renaming to a name that
+        collides with another non-deleted client of this user → `409` (FR-001).
+      tags: [clients]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateClientRequest" }
+      responses:
+        "200":
+          description: Updated client (Overview-tab payload).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientWithStats" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Client does not exist for this user. }
+        "409":
+          description: Name collision on rename.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/clients/{id}/time-summary:
+    get:
+      operationId: getClientTimeSummary
+      summary: Time Logged-tab payload for a client (FR-043)
+      description: |
+        Per-project totals plus a summary row across all of the client's projects.
+        Sourced from `TimeEntries` joined through the client's projects. Soft-deleted
+        entries are excluded. Soft-deleted projects are excluded.
+      tags: [clients]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Time summary for the client.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientTimeSummary" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Client does not exist for this user. }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AvatarColor:
+      type: string
+      enum: [violet, amber, emerald, sky, rose, slate]
+
+    ClientListItem:
+      type: object
+      required: [id, name, industry, avatarColor, activeProjectCount, totalProjectCount]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 120 }
+        industry: { type: string, maxLength: 60 }
+        avatarColor: { $ref: "#/components/schemas/AvatarColor" }
+        activeProjectCount: { type: integer, minimum: 0 }
+        totalProjectCount: { type: integer, minimum: 0 }
+
+    ClientStats:
+      type: object
+      required: [projectCountByStatus, totalHours, totalAmount]
+      properties:
+        projectCountByStatus:
+          type: object
+          required: [active, onHold, completed, archived]
+          properties:
+            active: { type: integer, minimum: 0 }
+            onHold: { type: integer, minimum: 0 }
+            completed: { type: integer, minimum: 0 }
+            archived: { type: integer, minimum: 0 }
+        totalHours: { type: number, format: double, minimum: 0 }
+        totalAmount: { type: number, format: double, minimum: 0 }
+
+    ClientWithStats:
+      type: object
+      required: [id, name, industry, email, notes, avatarColor, createdAt, stats]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 120 }
+        industry: { type: string, maxLength: 60 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, nullable: true, maxLength: 40 }
+        website: { type: string, nullable: true, maxLength: 400 }
+        notes: { type: string, maxLength: 2000 }
+        avatarColor: { $ref: "#/components/schemas/AvatarColor" }
+        createdAt: { type: string, format: date-time }
+        stats: { $ref: "#/components/schemas/ClientStats" }
+
+    CreateClientRequest:
+      type: object
+      required: [name, industry, email]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        industry: { type: string, minLength: 1, maxLength: 60 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, nullable: true, maxLength: 40 }
+        website: { type: string, nullable: true, maxLength: 400 }
+        notes: { type: string, maxLength: 2000 }
+        avatarColor:
+          allOf:
+            - $ref: "#/components/schemas/AvatarColor"
+          nullable: true
+          description: Optional. Auto-assigned from the palette when omitted.
+
+    UpdateClientRequest:
+      type: object
+      description: All fields optional; only present fields are updated.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        industry: { type: string, minLength: 1, maxLength: 60 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, nullable: true, maxLength: 40 }
+        website: { type: string, nullable: true, maxLength: 400 }
+        notes: { type: string, maxLength: 2000 }
+
+    ProjectTimeSummaryEntry:
+      type: object
+      required: [projectId, projectName, hours, amount]
+      properties:
+        projectId: { type: string, format: uuid }
+        projectName: { type: string, maxLength: 120 }
+        hours: { type: number, format: double, minimum: 0 }
+        amount: { type: number, format: double, minimum: 0 }
+        billableHours: { type: number, format: double, minimum: 0 }
+        nonBillableHours: { type: number, format: double, minimum: 0 }
+
+    ClientTimeSummary:
+      type: object
+      required: [totalHours, billableHours, nonBillableHours, totalAmount, byProject]
+      properties:
+        totalHours: { type: number, format: double, minimum: 0 }
+        billableHours: { type: number, format: double, minimum: 0 }
+        nonBillableHours: { type: number, format: double, minimum: 0 }
+        totalAmount: { type: number, format: double, minimum: 0 }
+        byProject:
+          type: array
+          items: { $ref: "#/components/schemas/ProjectTimeSummaryEntry" }
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

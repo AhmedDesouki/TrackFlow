@@ -8,6 +8,8 @@ type DetailTab = 'overview' | 'projects' | 'time-logged'
 
 export function ProjectsAndClients({
   clients,
+  selectedClientId: controlledSelectedClientId,
+  onSelectClient,
   onCreateClient,
   onUpdateClient,
   onCreateProject,
@@ -16,9 +18,11 @@ export function ProjectsAndClients({
   onCreateTask,
   onUpdateTask,
 }: ProjectsAndClientsProps) {
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(
+  const isControlled = controlledSelectedClientId !== undefined
+  const [uncontrolledSelectedClientId, setUncontrolledSelectedClientId] = useState<string | null>(
     clients[0]?.id ?? null
   )
+  const selectedClientId = isControlled ? controlledSelectedClientId : uncontrolledSelectedClientId
   const [activeTab, setActiveTab] = useState<DetailTab>('projects')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -30,7 +34,8 @@ export function ProjectsAndClients({
   const selectedClient = clients.find(c => c.id === selectedClientId) ?? null
 
   const handleSelectClient = (id: string) => {
-    setSelectedClientId(id)
+    if (!isControlled) setUncontrolledSelectedClientId(id)
+    onSelectClient?.(id)
     setActiveTab('projects')
   }
 

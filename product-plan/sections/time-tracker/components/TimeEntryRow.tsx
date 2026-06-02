@@ -32,11 +32,12 @@ const BADGE_COLORS: Record<string, string> = {
 
 interface TimeEntryRowProps {
   entry: TimeEntry
+  isLast?: boolean
   onUpdate?: (patch: Partial<TimeEntry>) => void
   onDelete?: () => void
 }
 
-export function TimeEntryRow({ entry, onUpdate, onDelete }: TimeEntryRowProps) {
+export function TimeEntryRow({ entry, isLast, onUpdate, onDelete }: TimeEntryRowProps) {
   const [editingDesc, setEditingDesc] = useState(false)
   const [desc, setDesc] = useState(entry.description)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -141,7 +142,14 @@ export function TimeEntryRow({ entry, onUpdate, onDelete }: TimeEntryRowProps) {
         {menuOpen && (
           <>
             <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-            <div className="absolute right-0 top-full mt-1 z-20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden w-32">
+            <div
+              className={[
+                'absolute right-0 z-20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden w-32',
+                // Flip the menu upward on the last row so the panel's outer
+                // overflow-hidden doesn't clip it.
+                isLast ? 'bottom-full mb-1' : 'top-full mt-1',
+              ].join(' ')}
+            >
               <button
                 onClick={() => {
                   setEditingDesc(true)

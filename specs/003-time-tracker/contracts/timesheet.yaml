@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Weekly Timesheet (Spec 002)
+  version: "1.0.0"
+  description: |
+    Read-and-edit weekly grid surface (FR-023 — FR-027). The PATCH endpoint
+    implements the Q3-clarified replace-with-single-bucket-entry transaction
+    (FR-026, research R-012), with a server-side confirmation step for any
+    operation that would replace two or more existing entries.
+
+paths:
+  /api/v1/timesheet:
+    get:
+      operationId: getTimesheetWeek
+      summary: Read the weekly grid for a Mon-start week
+      tags: [timesheet]
+      parameters:
+        - in: query
+          name: weekStarting
+          required: true
+          schema: { type: string, format: date, example: "2026-05-11" }
+          description: The Monday of the requested week (yyyy-MM-dd, user's local).
+        - in: query
+          name: timeZone
+          required: true
+          schema: { type: string, example: "America/New_York" }
+      responses:
+        "200":
+          description: Weekly grid. Shape matches `TimesheetWeek` from `types.ts`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimesheetWeek" }
+        "400":
+          description: Malformed `weekStarting` (e.g., not a Monday) or unknown `timeZone`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+  /api/v1/timesheet/cell:
+    patch:
+      operationId: updateTimesheetCell
+      summary: Replace the entries underlying a single cell with one bucket entry
+      description: |
+        Quarter-hour-quantized server-side (research R-007). Multi-entry replacements
+        require an explicit confirmation step (Q3 clarification / FR-026): if the
+        cell currently has two or more underlying entries and the request does not
+        carry `confirmedReplacementCount` equal to the candidate count, the server
+        returns **409 Conflict** with `errors.confirmationRequired = [<count>]`. The
+        frontend renders a confirmation dialog (FR-026) and re-sends with the
+        confirmed count. The whole operation runs in a transaction (R-012):
+        soft-delete the candidate entries, insert one new entry, commit.
+      tags: [timesheet]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTimesheetCellRequest" }
+      responses:
+        "200":
+          description: Cell updated. Returns the new entry's id and the cell's normalized hours value.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UpdateTimesheetCellResponse" }
+        "400":
+          description: Validation failure (bad inputs, unknown project, negative hours).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: Project or task does not exist for this user.
+        "409":
+          description: |
+            Confirmation required: the cell has two or more candidate entries to
+            replace and the request did not supply a matching `confirmedReplacementCount`.
+            The problem details include `errors.confirmationRequired` with the actual
+            candidate count so the client can render the dialog.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TimesheetWeek:
+      type: object
+      required: [weekStarting, days, rows]
+      properties:
+        weekStarting: { type: string, format: date }
+        days:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items: { type: string, enum: [Mon, Tue, Wed, Thu, Fri, Sat, Sun] }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/TimesheetRow" }
+
+    TimesheetRow:
+      type: object
+      required: [project, task, hours, isBillable]
+      properties:
+        project: { $ref: "./timer.yaml#/components/schemas/ProjectRef" }
+        task:
+          oneOf:
+            - { $ref: "./timer.yaml#/components/schemas/TaskRef" }
+            - { type: "null" }
+        hours:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items: { type: number, minimum: 0, multipleOf: 0.25 }
+        isBillable: { type: boolean }
+
+    UpdateTimesheetCellRequest:
+      type: object
+      required: [projectId, localDate, hoursValue, timeZone]
+      properties:
+        projectId: { type: string, format: uuid }
+        taskId: { type: string, format: uuid, nullable: true }
+        localDate: { type: string, format: date }
+        timeZone: { type: string }
+        hoursValue:
+          type: number
+          minimum: 0
+          description: |
+            Decimal hours. The server rounds to the nearest 0.25 (research R-007).
+            A value of `0` clears the cell (soft-deletes all candidate entries; no
+            new entry is created).
+        confirmedReplacementCount:
+          type: integer
+          minimum: 0
+          description: |
+            Required when the candidate count is two or more. Echoes back the
+            candidate count the user just confirmed in the UI dialog (FR-026).
+
+    UpdateTimesheetCellResponse:
+      type: object
+      required: [newEntryId, hoursValue]
+      properties:
+        newEntryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            The id of the freshly created bucket entry. `null` when `hoursValue` was
+            `0` (the cell was cleared).
+        hoursValue:
+          type: number
+          minimum: 0
+          multipleOf: 0.25
+          description: The hours value the server actually persisted after rounding.
+        replacedEntryIds:
+          type: array
+          items: { type: string, format: uuid }
+          description: |
+            The ids of the previously underlying entries that were soft-deleted by
+            this operation, for client-side cache invalidation.
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

@@ -68,7 +68,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 000 — Foundation
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Create .NET solution with 4 projects (Domain, Application, Infrastructure, API)
@@ -87,7 +87,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 001 — Shell
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Integrate the exported `AppShell`, `MainNav`, and `UserMenu` components
@@ -103,7 +103,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 002 — Time Tracker
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Domain entities: `TimeEntry`, `Timer`
@@ -121,7 +121,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 003 — Projects and Clients
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Domain entities: `Client`, `Project`, `Task`
@@ -139,7 +139,7 @@ Each spec follows the spec-kit cycle:
 
 ### Spec 004 — Dashboard
 
-**Status:** ☐ Not Started
+**Status:** ✅ Complete
 **Scope:**
 
 - Aggregated metrics: hours this week, billable percentage, active projects, earnings

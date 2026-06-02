@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Gap Suggestions (Spec 002)
+  version: "1.0.0"
+  description: |
+    Derived intervals of untracked time on the user's current local day (FR-016,
+    FR-017). A "gap" is the contiguous interval between two adjacent non-deleted
+    entries (or between the last entry and the current moment when no timer is
+    running) whose duration strictly exceeds 15 minutes.
+
+    Gap suggestions are computed at query time; they are NOT a stored entity. The
+    auxiliary `GapDismissals` table records a per-user, per-local-day decision to
+    hide a specific gap (FR-018); the dismissal expires the moment the user's
+    local-day rolls over (research R-009).
+
+paths:
+  /api/v1/gaps/today:
+    get:
+      operationId: getGapsToday
+      summary: List today's gap suggestions, excluding dismissed ones
+      tags: [gaps]
+      parameters:
+        - in: query
+          name: timeZone
+          required: true
+          schema: { type: string, example: "America/New_York" }
+          description: IANA time-zone identifier (research R-001).
+      responses:
+        "200":
+          description: Gap suggestions for the user's current local day, ordered by `startedAt` asc.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/GapSuggestion" }
+        "400":
+          description: Unknown `timeZone`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+  /api/v1/gaps/{gapKey}/dismiss:
+    post:
+      operationId: dismissGap
+      summary: Dismiss a specific gap for the rest of the user's current local day
+      description: |
+        `gapKey` is the deterministic identifier emitted by the GET response (a
+        SHA-256 hash of the bounding entry IDs and the gap's UTC second boundaries —
+        research R-009). The dismissal stores a `GapDismissals` row keyed by
+        `(UserId, LocalDate, GapKey)`. The dismissal is honored for the rest of the
+        current local day and is naturally forgotten on the next day.
+      tags: [gaps]
+      parameters:
+        - in: path
+          name: gapKey
+          required: true
+          schema: { type: string, minLength: 64, maxLength: 64 }
+        - in: query
+          name: timeZone
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Dismissal recorded. Idempotent — re-dismissal is a no-op. }
+        "400":
+          description: Unknown `timeZone` or malformed `gapKey`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    GapSuggestion:
+      type: object
+      required: [id, afterEntryId, beforeEntryId, startedAt, endedAt, durationSeconds, label]
+      properties:
+        id:
+          type: string
+          description: |
+            Same value as `gapKey` accepted by the dismiss endpoint — a SHA-256 hash
+            of the bounding entry IDs and the UTC-second boundaries. Stable across
+            reads while the bounding entries remain unchanged.
+        afterEntryId: { type: string, format: uuid, nullable: true }
+        beforeEntryId: { type: string, format: uuid, nullable: true }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        durationSeconds: { type: integer, minimum: 901, description: "> 900 seconds (15 min, exclusive)." }
+        label:
+          type: string
+          example: "45 min untracked"
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

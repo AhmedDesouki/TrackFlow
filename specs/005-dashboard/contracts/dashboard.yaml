@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow — Dashboard
+  description: |
+    Read-only aggregate endpoint that powers the Dashboard section at
+    `/dashboard`. Composes data from the existing Time Tracker (Spec 002)
+    and Projects & Clients (Spec 003) entities. No new write endpoints.
+  version: 0.1.0
+
+servers:
+  - url: /api/v1
+
+paths:
+  /dashboard:
+    get:
+      operationId: getDashboard
+      summary: Get the full dashboard payload for the authenticated user.
+      description: |
+        Returns the five regions of the dashboard in a single payload:
+        `activeTimer`, `daySummary`, `weekSummary`, `activeProjects`, and
+        `recentActivity`. All values are scoped to the authenticated user.
+      tags: [Dashboard]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: tz
+          required: false
+          schema:
+            type: string
+            example: "America/New_York"
+          description: |
+            IANA time-zone identifier used to compute day / week boundaries.
+            Resolution chain (per Spec 004 R-016):
+              1. If present and valid, use this value.
+              2. Else fall back to `UserPreferences.TimeZone`.
+              3. Else fall back to `"UTC"`.
+            Invalid values silently fall back to step 2/3 (no 400).
+      responses:
+        "200":
+          description: The dashboard payload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardDto"
+        "401":
+          description: Not authenticated.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    DashboardDto:
+      type: object
+      required:
+        - activeTimer
+        - daySummary
+        - weekSummary
+        - activeProjects
+        - recentActivity
+      properties:
+        activeTimer:
+          oneOf:
+            - $ref: "#/components/schemas/ActiveTimer"
+            - type: "null"
+        daySummary:
+          $ref: "#/components/schemas/DaySummary"
+        weekSummary:
+          $ref: "#/components/schemas/WeekSummary"
+        activeProjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActiveProject"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityEvent"
+
+    # --- Active timer (dashboard's flat shape; distinct from Spec 002's nested ActiveTimerDto, see R-001) ---
+    ActiveTimer:
+      type: object
+      required:
+        - id
+        - projectId
+        - projectName
+        - clientName
+        - description
+        - startedAt
+        - elapsedSeconds
+        - billable
+        - hourlyRate
+      properties:
+        id:                { type: string, format: uuid }
+        projectId:         { type: string, format: uuid, nullable: true }
+        projectName:       { type: string, nullable: true }
+        clientName:        { type: string, nullable: true }
+        description:       { type: string }
+        startedAt:         { type: string, format: date-time }
+        elapsedSeconds:    { type: integer, format: int64, minimum: 0 }
+        billable:          { type: boolean }
+        hourlyRate:        { type: number, format: float, minimum: 0 }
+
+    # --- Day summary ---
+    DaySummary:
+      type: object
+      required:
+        - date
+        - totalSeconds
+        - billableSeconds
+        - nonBillableSeconds
+        - estimatedEarnings
+        - goalPercent
+      properties:
+        date:                { type: string, format: date }
+        totalSeconds:        { type: integer, format: int64, minimum: 0 }
+        billableSeconds:     { type: integer, format: int64, minimum: 0 }
+        nonBillableSeconds:  { type: integer, format: int64, minimum: 0 }
+        estimatedEarnings:   { type: number, format: float, minimum: 0 }
+        goalPercent:         { type: integer, minimum: 0, maximum: 100 }
+
+    # --- Week summary ---
+    DayBreakdown:
+      type: object
+      required: [date, totalSeconds, billableSeconds]
+      properties:
+        date:               { type: string, format: date }
+        totalSeconds:       { type: integer, format: int64, minimum: 0 }
+        billableSeconds:    { type: integer, format: int64, minimum: 0 }
+
+    WeekSummary:
+      type: object
+      required:
+        - weekStart
+        - weekEnd
+        - totalSeconds
+        - billableSeconds
+        - nonBillableSeconds
+        - estimatedEarnings
+        - dailyBreakdown
+      properties:
+        weekStart:           { type: string, format: date }
+        weekEnd:             { type: string, format: date }
+        totalSeconds:        { type: integer, format: int64, minimum: 0 }
+        billableSeconds:     { type: integer, format: int64, minimum: 0 }
+        nonBillableSeconds:  { type: integer, format: int64, minimum: 0 }
+        estimatedEarnings:   { type: number, format: float, minimum: 0 }
+        dailyBreakdown:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            $ref: "#/components/schemas/DayBreakdown"
+
+    # --- Budget (dashboard's flat shape; distinct from Spec 003 BudgetDto, see R-002) ---
+    DashboardBudget:
+      type: object
+      required: [type, amount]
+      properties:
+        type:    { type: string, enum: [time, money] }
+        amount:  { type: number, format: float, exclusiveMinimum: 0 }
+
+    # --- Project health ---
+    ProjectHealth:
+      type: object
+      required: [burnPercent, isOverBudget, daysUntilDeadline]
+      properties:
+        burnPercent:        { type: number, format: float, minimum: 0 }   # uncapped — FR-042
+        isOverBudget:       { type: boolean }
+        daysUntilDeadline:  { type: integer }                              # negative = overdue
+
+    # --- Active project ---
+    ActiveProject:
+      type: object
+      required:
+        - id
+        - name
+        - clientName
+        - status
+        - budget
+        - hourlyRate
+        - loggedHours
+        - loggedAmount
+        - billableHours
+        - deadline
+        - teamMembers
+        - health
+        - colorAccent
+      properties:
+        id:              { type: string, format: uuid }
+        name:            { type: string }
+        clientName:      { type: string }
+        status:          { type: string, enum: [active] }   # only 'active' surfaces here per FR-044
+        budget:          { $ref: "#/components/schemas/DashboardBudget" }
+        hourlyRate:      { type: number, format: float, minimum: 0 }
+        loggedHours:     { type: number, format: float, minimum: 0 }
+        loggedAmount:    { type: number, format: float, minimum: 0 }
+        billableHours:   { type: number, format: float, minimum: 0 }
+        deadline:        { type: string, format: date }
+        teamMembers:
+          type: array
+          items: { type: string }
+        health:          { $ref: "#/components/schemas/ProjectHealth" }
+        colorAccent:     { type: string, enum: [violet, amber, emerald, sky, rose, slate] }
+
+    # --- Activity event ---
+    ActivityEvent:
+      type: object
+      required:
+        - id
+        - type
+        - timestamp
+        - title
+        - description
+        - projectName
+        - clientName
+      properties:
+        id:                { type: string }                                       # e.g., "te-{guid}", "tev-{guid}", "ps-{guid}-budget"
+        type:              { type: string, enum: [timer-start, timer-stop, time-entry, project-status] }
+        timestamp:         { type: string, format: date-time }
+        title:             { type: string }
+        description:       { type: string }
+        projectName:       { type: string, nullable: true }
+        clientName:        { type: string, nullable: true }
+        durationSeconds:   { type: integer, format: int64, minimum: 0 }            # present on time-entry, timer-stop
+        billable:          { type: boolean }                                       # present on time-entry, timer-start
+        severity:          { type: string, enum: [info, warning, success] }        # present on project-status

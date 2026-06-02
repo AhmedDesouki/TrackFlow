@@ -76,6 +76,10 @@ export interface Client {
 
 export interface ProjectsAndClientsProps {
   clients: Client[];
+  /** Controlled selection: when provided, the parent owns which client is selected. */
+  selectedClientId?: string | null;
+  /** Called when the user picks a client in the list panel. */
+  onSelectClient?: (clientId: string) => void;
   /** Called when user submits the new-client quick-add form */
   onCreateClient?: (client: Omit<Client, 'id' | 'projects' | 'timeSummary' | 'createdAt'>) => void;
   /** Called when user saves an inline edit on a client field */

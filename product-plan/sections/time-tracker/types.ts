@@ -86,7 +86,7 @@ export interface InsightsSummary {
 
 export interface TimesheetRow {
   project: ProjectRef
-  task: TaskRef
+  task: TaskRef | null
   hours: number[]
   isBillable: boolean
 }
@@ -128,4 +128,9 @@ export interface TimeTrackerProps {
 
   /** Save an edited hour value in the timesheet grid */
   onTimesheetCellUpdate?: (rowIndex: number, dayIndex: number, hours: number) => void
+
+  /** Initial tab to display on mount (default: 'tracker') */
+  initialTab?: 'tracker' | 'timesheet'
+  /** Called whenever the active tab changes */
+  onTabChange?: (tab: 'tracker' | 'timesheet') => void
 }

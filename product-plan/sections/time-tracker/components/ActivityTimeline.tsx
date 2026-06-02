@@ -79,11 +79,13 @@ export function ActivityTimeline({
 
       {/* Timeline items */}
       <div>
-        {items.map((item, idx) =>
-          item.kind === 'entry' ? (
-            <div key={item.entry.id} className={idx < items.length - 1 ? 'border-b border-slate-100 dark:border-slate-800/50' : ''}>
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1
+          return item.kind === 'entry' ? (
+            <div key={item.entry.id} className={!isLast ? 'border-b border-slate-100 dark:border-slate-800/50' : ''}>
               <TimeEntryRow
                 entry={item.entry}
+                isLast={isLast}
                 onUpdate={(patch) => onEntryUpdate?.(item.entry.id, patch)}
                 onDelete={() => onEntryDelete?.(item.entry.id)}
               />
@@ -108,7 +110,7 @@ export function ActivityTimeline({
               />
             </div>
           )
-        )}
+        })}
       </div>
     </div>
   )

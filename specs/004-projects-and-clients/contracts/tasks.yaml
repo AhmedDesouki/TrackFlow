@@ -1,0 +1,134 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Tasks (Spec 003 extended)
+  version: "1.0.0"
+  description: |
+    Extended Task surface for Spec 003. Supersedes Spec 002's task create/update
+    request shapes. The path layout is preserved from Spec 002
+    (`/projects/{projectId}/tasks` for create; `/tasks/{id}` for patch/delete).
+
+paths:
+  /api/v1/projects/{projectId}/tasks:
+    post:
+      operationId: createTask
+      summary: Add a task under a project
+      description: |
+        `assignee`, when non-null, MUST exactly match an entry in the parent
+        project's `teamMembers` (Q4 / FR-024). Mismatch → 400 with
+        `errors.assignee`.
+      tags: [tasks]
+      parameters:
+        - in: path
+          name: projectId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTaskRequest" }
+      responses:
+        "201":
+          description: Task created.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/tasks/{id}
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+        "400":
+          description: Validation failure (empty name, bad assignee, negative estimatedHours, dueDate < startDate, etc.)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Project does not exist for this user. }
+        "409": { description: A task with this name already exists in this project. }
+
+  /api/v1/tasks/{id}:
+    patch:
+      operationId: updateTask
+      summary: Inline-edit a task's fields (FR-022)
+      description: |
+        All fields optional; only present fields are updated. `status` accepts any
+        of the three values without precedence checks (Q2 / FR-021 — free
+        transitions). `assignee`, when present and non-null, MUST be in the parent
+        project's current `teamMembers`.
+      tags: [tasks]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTaskRequest" }
+      responses:
+        "200":
+          description: Updated task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+        "400":
+          description: Validation failure.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404": { description: Task does not exist for this user. }
+        "409": { description: Name collision in this project on rename. }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TaskType:
+      type: string
+      enum: [category, deliverable]
+
+    TaskStatus:
+      type: string
+      enum: [open, in-progress, done]
+
+    Task:
+      $ref: "./projects.yaml#/components/schemas/Task"
+
+    CreateTaskRequest:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        type: { $ref: "#/components/schemas/TaskType" }
+        status:
+          allOf: [ { $ref: "#/components/schemas/TaskStatus" } ]
+          default: open
+        billable:
+          type: boolean
+          default: true
+        assignee: { type: string, nullable: true, maxLength: 120 }
+        estimatedHours: { type: number, format: double, nullable: true, minimum: 0 }
+        dueDate: { type: string, format: date, nullable: true }
+
+    UpdateTaskRequest:
+      type: object
+      description: All fields optional; only present fields are updated.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        billable: { type: boolean }
+        assignee: { type: string, nullable: true, maxLength: 120 }
+        estimatedHours: { type: number, format: double, nullable: true, minimum: 0 }
+        dueDate: { type: string, format: date, nullable: true }
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

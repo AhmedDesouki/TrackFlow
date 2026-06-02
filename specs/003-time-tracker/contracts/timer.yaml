@@ -1,0 +1,211 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — Active Timer (Spec 002)
+  version: "1.0.0"
+  description: |
+    Active-timer lifecycle. Server is the single source of truth for elapsed time
+    (Q2 clarification / FR-006): closing the tab, signing out, switching devices,
+    or losing network does NOT pause the timer; only an explicit POST /stop ends it.
+
+    A user has at most one active timer at any moment (FR-002 / SC-005). The
+    `POST /timer/start` endpoint is idempotent: a second concurrent call returns
+    the already-running timer with `200 OK` instead of creating a duplicate.
+
+paths:
+  /api/v1/timer:
+    get:
+      operationId: getActiveTimer
+      summary: Read the authenticated user's running timer, if any
+      tags: [timer]
+      responses:
+        "200":
+          description: A timer is running.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActiveTimer" }
+        "204":
+          description: No timer is running.
+        "401":
+          description: Missing or invalid Bearer token.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+    patch:
+      operationId: updateActiveTimer
+      summary: Update the running timer's description / project / task / billable flag
+      tags: [timer]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTimerRequest" }
+      responses:
+        "200":
+          description: Updated timer.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActiveTimer" }
+        "400":
+          description: Validation failure (e.g., `isBillable: true` without a rate; unknown project).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "404":
+          description: No timer is running for this user.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/timer/start:
+    post:
+      operationId: startTimer
+      summary: Start a new timer, OR return the existing one (idempotent)
+      description: |
+        If the user has no running timer, creates one with `startedAt = server clock`
+        and returns **201 Created** with a `Location: /api/v1/timer` header.
+        If a timer is already running, returns **200 OK** with the existing timer
+        unchanged — the body fields on the request are IGNORED on the idempotent path.
+        To mutate an already-running timer, call `PATCH /api/v1/timer` (R-002, R-016).
+      tags: [timer]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StartTimerRequest" }
+      responses:
+        "201":
+          description: A new timer was created.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/timer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActiveTimer" }
+        "200":
+          description: A timer was already running; returned unchanged.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActiveTimer" }
+        "400":
+          description: Validation failure on optional fields (e.g., unknown project).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401":
+          description: Missing or invalid Bearer token.
+
+  /api/v1/timer/stop:
+    post:
+      operationId: stopTimer
+      summary: Stop the running timer; atomically create the resulting TimeEntry
+      description: |
+        Reads the active timer, constructs a TimeEntry with `endedAt = server clock`,
+        inserts the entry, hard-deletes the active-timer row, all inside one transaction
+        (R-003). Returns the newly created TimeEntry. Rejects stops with zero elapsed
+        seconds (FR-007) — the timer is left running.
+      tags: [timer]
+      responses:
+        "201":
+          description: Timer stopped; the new completed TimeEntry is returned.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimeEntry" }
+        "401":
+          description: Missing or invalid Bearer token.
+        "404":
+          description: No timer is running for this user.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "422":
+          description: Stop attempted with zero elapsed seconds (FR-007).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ActiveTimer:
+      type: object
+      required: [id, isRunning, startedAt, elapsedSeconds, description, project, task, isBillable, hourlyRate]
+      properties:
+        id: { type: string, format: uuid }
+        isRunning: { type: boolean, enum: [true] }
+        startedAt: { type: string, format: date-time, description: ISO 8601 UTC. }
+        elapsedSeconds: { type: integer, description: "Server-computed at read time = DateDiffSecond(startedAt, UtcNow)." }
+        description: { type: string }
+        project: { oneOf: [ { $ref: "#/components/schemas/ProjectRef" }, { type: "null" } ] }
+        task: { oneOf: [ { $ref: "#/components/schemas/TaskRef" }, { type: "null" } ] }
+        isBillable: { type: boolean }
+        hourlyRate: { type: number, nullable: true }
+
+    StartTimerRequest:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid, nullable: true }
+        taskId: { type: string, format: uuid, nullable: true }
+        description: { type: string, maxLength: 2000 }
+        isBillable: { type: boolean }
+
+    UpdateTimerRequest:
+      type: object
+      description: |
+        All fields optional; missing fields are NOT updated. When `isBillable` is
+        switched to `true`, the server falls back to the project's `defaultHourlyRate`
+        as the rate snapshot if the request does not supply `hourlyRate`. When set to
+        `false`, `hourlyRate` is cleared.
+      properties:
+        description: { type: string, maxLength: 2000 }
+        projectId: { type: string, format: uuid, nullable: true }
+        taskId: { type: string, format: uuid, nullable: true }
+        isBillable: { type: boolean }
+        hourlyRate: { type: number, nullable: true }
+
+    TimeEntry:
+      type: object
+      required: [id, startedAt, endedAt, durationSeconds, description, project, task, isBillable, hourlyRate, earnings]
+      properties:
+        id: { type: string, format: uuid }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        durationSeconds: { type: integer }
+        description: { type: string }
+        project: { oneOf: [ { $ref: "#/components/schemas/ProjectRef" }, { type: "null" } ] }
+        task: { oneOf: [ { $ref: "#/components/schemas/TaskRef" }, { type: "null" } ] }
+        isBillable: { type: boolean }
+        hourlyRate: { type: number, nullable: true }
+        earnings: { type: number, nullable: true }
+
+    ProjectRef:
+      type: object
+      required: [id, name, color]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        color: { type: string, enum: [violet, amber, emerald, sky, rose, slate] }
+
+    TaskRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

@@ -1,0 +1,40 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+dotnet_diagnostic.CA1062.severity = error
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA2007.severity = error
+dotnet_diagnostic.IDE0005.severity = warning
+
+[tests/**/*.cs]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA2007.severity = none
+
+[src/**/Persistence/Migrations/*.cs]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1814.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[src/TrackFlow.API/**/*.cs]
+dotnet_diagnostic.CA1515.severity = none
+
+[*.{json,yml,yaml,ts,tsx,js,jsx,css}]
+indent_style = space
+indent_size = 2
+
+[*.{csproj,props,targets}]
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab

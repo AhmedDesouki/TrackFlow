@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: TrackFlow API — User Preferences (Spec 003)
+  version: "1.0.0"
+  description: |
+    Single-row per-user preference set. Phase 1 holds only `lastSelectedClientId`
+    (FR-005). Persisted server-side per Constitution VIII so the same endpoint
+    serves the future React Native and desktop clients without modification.
+
+paths:
+  /api/v1/user/preferences:
+    get:
+      operationId: getUserPreferences
+      summary: Read the authenticated user's preferences
+      description: |
+        Returns the user's preferences. When no preferences row exists yet, returns
+        a 200 with an empty object (`{ lastSelectedClientId: null }`) rather than a
+        404 — first-time consumers should not need to handle a 404 round-trip.
+
+        `lastSelectedClientId` is returned as `null` when the referenced client has
+        been soft-deleted (the projection joins through `!Client.IsDeleted`).
+      tags: [preferences]
+      responses:
+        "200":
+          description: User preferences.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserPreferences" }
+        "401": { description: Missing or invalid Bearer token. }
+
+    put:
+      operationId: updateUserPreferences
+      summary: Update the authenticated user's preferences (upsert)
+      description: |
+        Upserts the user's preferences. Missing fields are not modified.
+        Passing `lastSelectedClientId: null` explicitly clears the selection.
+      tags: [preferences]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateUserPreferencesRequest" }
+      responses:
+        "200":
+          description: Updated preferences.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserPreferences" }
+        "400":
+          description: Validation failure (e.g., malformed UUID).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "401": { description: Missing or invalid Bearer token. }
+        "404":
+          description: |
+            `lastSelectedClientId` references a client that does not exist for this user
+            or is soft-deleted. (The server validates the FK before persisting.)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserPreferences:
+      type: object
+      required: [lastSelectedClientId]
+      properties:
+        lastSelectedClientId: { type: string, format: uuid, nullable: true }
+
+    UpdateUserPreferencesRequest:
+      type: object
+      properties:
+        lastSelectedClientId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Pass `null` explicitly to clear the selection.
+
+    ProblemDetails:
+      $ref: "../../001-foundation/contracts/auth.yaml#/components/schemas/ProblemDetails"
+
+security:
+  - BearerAuth: []

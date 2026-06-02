@@ -151,15 +151,26 @@ Every architectural decision should keep these possible:
 
 <!-- SPECKIT START -->
 
-**Active spec**: `001-foundation` — Spec 000 — Foundation (Phase 1).
+**Active spec**: `005-dashboard` — Spec 004 — Dashboard (Phase 1).
 
 For technologies, project structure, conventions, and shell commands relevant to the
 currently active spec, read in order:
 
-1. `specs/001-foundation/plan.md` — Technical Context, Constitution Check, source layout
-2. `specs/001-foundation/research.md` — package choices and rationale (R-001 to R-014)
-3. `specs/001-foundation/data-model.md` — `Timestamps` value object, `ApplicationUser`, DTOs
-4. `specs/001-foundation/contracts/` — OpenAPI shapes for `/api/v1/health`, `/api/v1/auth/*`, `/api/v1/whoami`
-5. `specs/001-foundation/quickstart.md` — first-run commands and demo script
+1. `specs/005-dashboard/plan.md` — Technical Context, Constitution Check, Onion + frontend layout, complexity tracking for the new `TimerEvent` entity and the `DashboardErrorState` component
+2. `specs/005-dashboard/research.md` — R-001/R-002 distinct dashboard DTO shapes (ActiveTimer + Budget), R-003 `LocalCalendar` pure helper, R-004 single-snapshot running-timer contribution, R-005 shared `ProjectHealthExpression`, R-006 `TimerEvent` journal, R-016 tz resolution chain, R-018 polling isolation from Spec 002's `useActiveTimer`, R-019 cross-spec TanStack Query invalidation graph extension
+3. `specs/005-dashboard/data-model.md` — extended `UserPreferences.DailyHoursGoal`; new `TimerEvent` entity + `TimerEventKind` enum; EF Core schema (single migration `20260521_AddDailyHoursGoalAndTimerEvents`); five LINQ projection points for `ActiveTimer / DaySummary / WeekSummary / ActiveProjects / ActivityFeed`
+4. `specs/005-dashboard/contracts/` — `dashboard.yaml` (the single new aggregate read endpoint), `user-preferences-extension.md` (additive `dailyHoursGoal` field on the existing UserPreferences row)
+5. `specs/005-dashboard/quickstart.md` — migration command, the 12-step end-of-spec demo (empty state → start/stop timer → goal indicator → synthetic project-status event → deferred Spec 005 actions → polling behavior → full-page error+retry), troubleshooting matrix
+
+Spec 003 — Projects and Clients (`specs/004-projects-and-clients/`) ships the
+`Client` / `Project` / `ProjectTask` / `UserPreferences` entities and the
+per-project `burnPercent` / `daysUntilDeadline` projection this spec reuses via the
+shared `ProjectHealthExpression`; do not silently amend its contracts. Spec 002 —
+Time Tracker (`specs/003-time-tracker/`) ships the `Timer` / `TimeEntry` entities
+the dashboard aggregates; this spec extends `TimerService.Start` / `Stop` to also
+append a `TimerEvent` per call but adds no public API change to Spec 002. Spec 001
+— Shell (`specs/002-shell/`) ships the `/dashboard` route, the post-login redirect,
+and the a11y CI gate this spec extends; Spec 000 — Foundation
+(`specs/001-foundation/`) ships the auth surface.
 
 <!-- SPECKIT END -->
